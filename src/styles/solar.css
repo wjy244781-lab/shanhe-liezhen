@@ -1,0 +1,612 @@
+.seasonGallery.air0 {
+  --sky: #8cd2af;
+  --mist: #32694c;
+}
+.seasonGallery.air1 {
+  --sky: #87dedc;
+  --mist: #236664;
+}
+.seasonGallery.air2 {
+  --sky: #f2c37e;
+  --mist: #83512d;
+}
+.seasonGallery.air3 {
+  --sky: #accff2;
+  --mist: #33547f;
+}
+.solarCount,
+.solarCount b,
+.fullLook,
+.solarTitle > div,
+.solarActions,
+.artTurn,
+.silkConfirm,
+.solarWallet > div:first-child {
+  display: flex;
+  align-items: center;
+}
+.solarCount {
+  gap: 18px;
+  font: 600 14px var(--serif);
+  color: var(--mute);
+}
+.solarCount b {
+  gap: 7px;
+  color: var(--sun);
+}
+.seasonGallery .panelBody {
+  height: min(695px, 80dvh);
+  display: grid;
+  grid-template-columns: 43% minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  background: radial-gradient(ellipse at 100% 0, var(--mist), transparent 78%), #0b1c1e;
+}
+.solarPainting {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-width: 0;
+  background: #132928;
+}
+.solarPainting > .portrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: appear 0.35s ease-out;
+}
+.solarPainting:after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  box-shadow: inset 0 0 55px #08171d8a;
+  border: 5px double #f2dca64d;
+}
+.solarSky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+.fullLook {
+  position: absolute;
+  right: 4.5%;
+  top: 3.5%;
+  gap: 6px;
+  background: #091a20c9;
+  color: var(--ivory);
+  font: 600 13px var(--serif);
+  border: 1px solid #f5da9999;
+  padding: 8px 13px;
+  border-radius: 2px;
+}
+.fullLook:hover,
+.silkReward:hover {
+  background: #573723;
+}
+.solarTitle {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 30% 8% 7%;
+  background: linear-gradient(transparent, #0410169a 38%, #061319f5);
+  text-shadow: 0 2px 5px #000;
+  pointer-events: none;
+}
+.solarTitle > div {
+  gap: 13px;
+}
+.solarTitle b,
+.solarSix b {
+  font: 600 15px/1.3 var(--serif);
+  border: 1px solid #e8c083;
+  background: #8e3026;
+  padding: 3px 8px 3px 10px;
+  letter-spacing: 2px;
+  color: var(--ivory);
+  box-shadow: 0 2px 6px #260d0380;
+}
+.solarTitle span {
+  letter-spacing: 0.2em;
+  font: 600 19px var(--serif);
+}
+.solarTitle h2 {
+  font: 400 clamp(40px, 4.2vw, 62px)/1.3 var(--brush);
+  letter-spacing: 0.06em;
+  color: var(--sun);
+  margin: 5px 0;
+}
+.solarTitle p {
+  font: 600 15px/1.65 var(--serif);
+  color: var(--pale);
+  letter-spacing: 0.025em;
+  margin: 0;
+}
+.solarChoice {
+  display: grid;
+  grid-template-rows: auto minmax(233px, 1fr) auto auto;
+  gap: clamp(11px, 2.3dvh, 22px);
+  min-height: 0;
+  min-width: 0;
+  padding: clamp(14px, 3dvh, 26px) clamp(20px, 3.4vw, 52px);
+  overflow: auto;
+}
+.solarMonths {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--line);
+}
+.solarMonths button {
+  font: 400 29px/1.6 var(--brush);
+  border-bottom: 2px solid transparent;
+  color: var(--mute);
+  position: relative;
+}
+.solarMonths button:hover {
+  color: var(--ivory);
+}
+.solarMonths button[aria-pressed='true'] {
+  color: var(--sun);
+  border-color: var(--sun);
+  background: linear-gradient(transparent, #ecca7b24);
+  text-shadow: 0 2px 7px #000;
+}
+.solarMonths button[aria-pressed='true']:after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  position: absolute;
+  bottom: -4px;
+  left: calc(50% - 3px);
+  transform: rotate(45deg);
+  background: var(--sun);
+}
+.solarSix {
+  display: grid;
+  position: relative;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(11px, 1.5vw, 20px);
+  padding: 5px;
+  min-width: 0;
+}
+.solarSix button {
+  isolation: isolate;
+  position: relative;
+  min-height: 0;
+  box-shadow: 0 5px 12px #0006;
+  border: 1px solid #bfa671;
+  transition: border-color 0.18s;
+  overflow: hidden;
+  background: #1b3737;
+}
+.solarSix .portrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.25s;
+}
+@media (hover: hover) {
+  .solarSix button:hover .portrait {
+    transform: scale(1.05);
+  }
+}
+.solarSix button[aria-pressed='true'] {
+  outline: 2px solid var(--sun);
+  outline-offset: 3px;
+  border-color: var(--ivory);
+  box-shadow: 0 0 20px #ffcf643d;
+}
+.solarSix button span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 26px 0 8px;
+  text-align: center;
+  background: linear-gradient(transparent, #051319e6);
+  font: 600 16px var(--serif);
+  letter-spacing: 0.13em;
+  text-shadow: 0 2px 4px #000;
+  color: var(--ivory);
+}
+.solarSix b {
+  position: absolute;
+  top: 0;
+  left: 7%;
+  font: 600 13px var(--serif);
+  writing-mode: vertical-rl;
+  padding: 6px 3px 5px;
+  letter-spacing: 2px;
+  background: #5f211bd6;
+  border-top: 0;
+}
+.solarSix svg {
+  position: absolute;
+  right: 4%;
+  top: 4%;
+  background: #113e39da;
+  border: 1px solid var(--sky);
+  color: var(--sky);
+}
+.solarWallet {
+  display: grid;
+  gap: 9px;
+}
+.solarWallet > div:first-child {
+  gap: 10px;
+  font-size: 13px;
+  color: var(--pale);
+}
+.solarWallet b,
+.solarWallet i {
+  color: var(--sky);
+  font-style: normal;
+  white-space: nowrap;
+}
+.solarWallet b {
+  font: 600 17px var(--serif);
+}
+.solarWallet i {
+  margin-left: auto;
+}
+.solarMeter {
+  height: 4px;
+  background: #030e10;
+  box-shadow: 0 1px 0 #ffe7b526;
+}
+.solarMeter i {
+  display: block;
+  background: linear-gradient(90deg, var(--sky), var(--sun));
+  height: 100%;
+  transition: width 0.3s;
+}
+.solarActions,
+.artTurn {
+  justify-content: space-between;
+  gap: 6px;
+}
+.solarActions span,
+.solarActions .link {
+  font-size: 14px;
+  color: var(--pale);
+}
+.solarActions .link:hover {
+  color: var(--sun);
+}
+.solarActions .btn {
+  min-width: 145px;
+}
+.wearSolar small {
+  font: 600 12px var(--serif);
+  border-left: 1px solid #69421a66;
+  padding-left: 10px;
+}
+.silkConfirm {
+  gap: 15px;
+  margin-bottom: 14px;
+  text-align: left;
+}
+.silkConfirm b {
+  font: 600 18px var(--serif);
+  color: var(--sun);
+}
+.silkConfirm p {
+  margin: 8px 0 0;
+}
+.silkConfirm .portrait {
+  width: 69px;
+  height: 92px;
+  border: 1px solid var(--gold);
+  flex: none;
+}
+.silkReward {
+  font: 600 13px var(--serif);
+  background: #6b322980;
+  color: var(--sun);
+  padding: 4px 10px;
+  border: 1px solid #fab57680;
+}
+.drawer:has(> .artZoom) {
+  width: min(96vw, 760px);
+  height: 96dvh;
+  max-height: 96dvh;
+  background:
+    linear-gradient(145deg, #10252b, #050f15) padding-box,
+    var(--frame) border-box;
+}
+.artZoom {
+  position: relative;
+  margin: 0 5px 5px;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  flex: 1;
+  min-height: 0;
+  touch-action: pan-y pinch-zoom;
+}
+.solarPrint {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.solarPrint img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: appear 0.35s;
+}
+.artTurn {
+  padding: 5px 16px;
+  background: linear-gradient(90deg, #243934, #142d2d, #243934);
+  border-top: 1px solid var(--line);
+  font: 600 15px var(--serif);
+  letter-spacing: 0.1em;
+  color: var(--gold);
+}
+.artTurn .iconBtn {
+  width: 54px;
+  height: 38px;
+}
+.wardrobe:has(.lookGrid button:nth-child(5)) .lookGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  width: min(330px, 100%);
+}
+.wardrobe:has(.lookGrid button:nth-child(5)) .lookPane p {
+  font: 600 14px/1.7 var(--serif);
+  text-align: center;
+}
+.wardrobe .lookPane .goAlbum {
+  margin: 0 6px;
+}
+.wardrobe .bigPortrait > .portrait.solar,
+.heroInfo .bigPortrait > .portrait.solar {
+  width: 100%;
+}
+@media (max-width: 930px) and (min-width: 701px) {
+  .seasonGallery .panelBody {
+    height: min(600px, 79dvh);
+    grid-template-columns: 42% minmax(0, 1fr);
+  }
+  .solarChoice {
+    padding-inline: 17px;
+    gap: 14px;
+  }
+  .solarSix {
+    gap: 13px;
+  }
+  .solarTitle {
+    padding: 34% 6% 8%;
+  }
+  .solarTitle p {
+    font-size: 13px;
+  }
+  .solarWallet > div:first-child {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .solarWallet b {
+    font-size: 15px;
+  }
+  .solarSix b {
+    font-size: 11px;
+    left: 4%;
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 700px) {
+  .seasonGallery .panelSub {
+    display: none;
+  }
+  .seasonGallery .panelBody {
+    height: auto;
+    display: block;
+  }
+  .solarPainting {
+    height: clamp(257px, 43dvh, 472px);
+  }
+  .solarTitle {
+    padding: 24% 6% 5%;
+  }
+  .solarTitle span {
+    font-size: 16px;
+  }
+  .solarTitle b {
+    font-size: 13px;
+    padding: 2px 5px;
+  }
+  .solarTitle > div {
+    gap: 9px;
+  }
+  .solarTitle h2 {
+    font-size: clamp(34px, 9.8vw, 48px);
+    margin: 2px 0;
+  }
+  .solarTitle p {
+    font-size: 13px;
+  }
+  .fullLook {
+    font-size: 12px;
+    padding: 6px 9px;
+    top: 4%;
+    right: 4%;
+  }
+  .solarChoice {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: visible;
+    padding: 5px 14px 15px;
+  }
+  .solarCount {
+    gap: 12px;
+    font-size: 12px;
+  }
+  .solarCount b {
+    gap: 4px;
+  }
+  .solarMonths button {
+    font-size: 24px;
+    line-height: 1.55;
+  }
+  .solarSix {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    padding: 6px 6px 8px;
+    margin-inline: -4px;
+  }
+  .solarSix button {
+    flex: none;
+    width: clamp(71px, 20vw, 100px);
+    aspect-ratio: 0.74;
+    scroll-snap-align: center;
+  }
+  .solarSix b {
+    left: 4%;
+    font-size: 10px;
+    padding: 3px 1px;
+    letter-spacing: 0;
+  }
+  .solarSix button span {
+    font-size: 12px;
+    padding: 18px 0 4px;
+    letter-spacing: 0.05em;
+  }
+  .solarSix svg {
+    width: 15px;
+    height: 15px;
+  }
+  .solarWallet > div:first-child {
+    gap: 6px;
+    font-size: 12px;
+  }
+  .solarWallet b {
+    font-size: 14px;
+  }
+  .solarActions span,
+  .solarActions .link {
+    font-size: 13px;
+  }
+  .solarActions .btn {
+    min-width: 117px;
+    padding-inline: 13px;
+  }
+  .drawer:has(> .artZoom) > header h2 {
+    font-size: clamp(17px, 5.1vw, 25px);
+  }
+  .wardrobe:has(.lookGrid button:nth-child(5)) .lookGrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    width: min(98%, 500px);
+  }
+  .wardrobe:has(.lookGrid button:nth-child(5)) .lookGrid small {
+    font-size: clamp(10px, 2.7vw, 12px);
+    letter-spacing: 0;
+  }
+}
+@media (max-width: 375px) {
+  .bookPage .panelSub {
+    display: none;
+  }
+  .solarCount {
+    gap: 7px;
+    font-size: 11px;
+  }
+  .seasonGallery .panelHead {
+    gap: 6px;
+    padding-inline: 6px;
+  }
+  .seasonGallery .panelTitle {
+    font-size: 20px;
+  }
+  .solarActions .btn {
+    padding-inline: 9px;
+    font-size: 14px;
+  }
+  .solarActions .link {
+    font-size: 12px;
+  }
+  .solarWallet > div:first-child {
+    font-size: 11px;
+  }
+  .wearSolar small {
+    font-size: 11px;
+    padding-left: 5px;
+  }
+}
+@media (min-width: 701px) and (max-height: 575px) {
+  .seasonGallery .panelBody {
+    height: 81dvh;
+    grid-template-columns: 35% minmax(0, 1fr);
+  }
+  .solarChoice {
+    gap: 9px;
+    grid-template-rows: auto minmax(95px, 1fr) auto auto;
+    padding: 5px 14px 10px;
+  }
+  .solarMonths button {
+    font-size: 21px;
+    line-height: 1.4;
+  }
+  .solarSix {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: 1fr;
+    gap: 10px;
+  }
+  .solarSix b {
+    font-size: 10px;
+    padding: 3px 1px;
+    letter-spacing: 0;
+  }
+  .solarSix button span {
+    font-size: 11px;
+    letter-spacing: 0;
+    padding: 13px 0 5px;
+  }
+  .solarSix svg {
+    width: 14px;
+    height: 14px;
+  }
+  .solarTitle {
+    padding: 20% 6% 5%;
+  }
+  .solarTitle span,
+  .solarTitle b {
+    font-size: 12px;
+  }
+  .solarTitle h2 {
+    font-size: 29px;
+    margin: 3px 0;
+  }
+  .solarTitle p {
+    font-size: 11px;
+  }
+  .fullLook {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+  .solarWallet {
+    gap: 6px;
+  }
+  .solarActions .btn {
+    min-height: 33px;
+  }
+  .artTurn {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: none;
+    border: none;
+  }
+  .artTurn .iconBtn {
+    pointer-events: auto;
+  }
+  .artTurn span {
+    display: none;
+  }
+}

@@ -106,6 +106,7 @@ export type Battle = {
 export type Report = {
   treasure?: number
   merit?: number
+  silk?: number
   stratagem?: number
   id: number
   time: number

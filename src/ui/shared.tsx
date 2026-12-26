@@ -23,6 +23,7 @@ import {
 } from '../engine/types'
 import type { FrontierPlan } from '../engine/expansion'
 import type { Prefs } from '../sound'
+import { raiment } from '../engine/solar'
 export type Page =
   | 'city'
   | 'heroes'
@@ -61,6 +62,7 @@ export type Page =
   | 'intel'
   | 'roster'
   | 'outfit'
+  | 'solar'
 export interface Screen {
   name: Page
   building?: Building
@@ -337,6 +339,12 @@ export function Panel({
   )
 }
 export const portraits = (id: number, dress = '') => {
+  if (dress === 'solar' && raiment(id))
+    return {
+      backgroundImage: 'url("./art/solar' + id + '.webp")',
+      backgroundPosition: 'center 20%',
+      backgroundSize: 'cover',
+    } as CSSProperties
   const h = heroes[id] || heroes[0],
     n = panelColumns(h.panel)
   const m = n - 1

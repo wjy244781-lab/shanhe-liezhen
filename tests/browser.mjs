@@ -59,7 +59,7 @@ async function snap(p, n) {
   const overflow = await p.evaluate(() =>
     [
       ...document.querySelectorAll(
-        '.mentor,.adviserDesk,.reviewPaper,.directive,.coachOdds,.coachFacts,.studyRow,.highlights,.meritIndex,.treasuryList,.treasureDetail,.treasureHero,.treasureBody,.treasureAttributes,.refineLine,.onBearer,.relicStep,.heroGear,.council,.councilFooter,.chapterActions,.chapterCouncil,.chapterTreasure,.bearerList,.bearerQuery,.finalBanner,.rivalBoard,.rivalRows,.rivalNumbers,.rivalName,.rivalTimes,.difficulty,.draftBook,.draftList,.draftRow,.draftSave,.draftDetails,.draftTrio,.draftFilter,.draftEnd,.riverPage,.riverPrep,.riverOrders,.fleetCover,.riverRewards,.riverCurrent,.riverRanking,.shipOptions,.riverGoal,.sorties,.prediction,.forecast,.simRow,.forecastFoot,.formHint,.frontierMap,.frontierSheet,.planSteps,.planOptions,.goalChip,.albumBody,.volumeList,.albumIntro,.albumSelect,.albumRewards,.folio,.battleStats,.statsGrid,.archiveBody,.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
+        '.solarChoice,.solarCount,.artZoom,.solarActions,.solarWallet,.lookGrid,.silkConfirm,.mentor,.adviserDesk,.reviewPaper,.directive,.coachOdds,.coachFacts,.studyRow,.highlights,.meritIndex,.treasuryList,.treasureDetail,.treasureHero,.treasureBody,.treasureAttributes,.refineLine,.onBearer,.relicStep,.heroGear,.council,.councilFooter,.chapterActions,.chapterCouncil,.chapterTreasure,.bearerList,.bearerQuery,.finalBanner,.rivalBoard,.rivalRows,.rivalNumbers,.rivalName,.rivalTimes,.difficulty,.draftBook,.draftList,.draftRow,.draftSave,.draftDetails,.draftTrio,.draftFilter,.draftEnd,.riverPage,.riverPrep,.riverOrders,.fleetCover,.riverRewards,.riverCurrent,.riverRanking,.shipOptions,.riverGoal,.sorties,.prediction,.forecast,.simRow,.forecastFoot,.formHint,.frontierMap,.frontierSheet,.planSteps,.planOptions,.goalChip,.albumBody,.volumeList,.albumIntro,.albumSelect,.albumRewards,.folio,.battleStats,.statsGrid,.archiveBody,.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
       ),
     ]
       .filter(
@@ -562,6 +562,108 @@ async function army() {
   await p.close()
   console.log('营建点将台、连续研习、第二军编成与指定出征通过')
 }
+async function solar() {
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+    [820, 390],
+    [768, 1024],
+    [320, 640],
+    [360, 710],
+  ]) {
+    const p = await open(width, height)
+    if (width === 360) await p.emulateMedia({ reducedMotion: 'reduce' })
+    const world = createWorld('lord', '东山客', Date.now(), 718, 'solo')
+    await p.evaluate((snapshot) => localStorage.setItem('slz.local.1', JSON.stringify(snapshot)), world)
+    await p.reload()
+    await btn(p, '继续征战').click()
+    await dock(p, 'heroes')
+    await btn(p, '四时衣冠').click()
+    assert.equal(await shown(p, '.solarTitle h2').innerText(), '青雷破晓')
+    await btn(p, '前往列传').waitFor()
+    assert.equal(await p.locator('.solarPainting .solarSky').count(), width === 360 ? 0 : 1)
+    await snap(p, width + '-spring')
+    await btn(p, '夏').click()
+    await name(p, '流萤照弦').waitFor()
+    await snap(p, width + '-summer')
+    await btn(p, '秋').click()
+    await btn(p, '关羽 · 丹桂照关').click()
+    await name(p, '丹桂照关').waitFor()
+    await snap(p, width + '-autumn')
+    await btn(p, '冬').click()
+    await btn(p, '诸葛亮 · 雪霁观辰').click()
+    await btn(p, '全幅鉴赏').click()
+    await shown(p, '.solarPrint img').evaluate((img) => img.decode())
+    await snap(p, width + '-zoom')
+    if (width === 390) {
+      const touch = await p.context().newCDPSession(p)
+      const point = (x) => [{ x, y: 400, id: 1 }]
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(300) })
+      for (let x = 260; x >= 100; x -= 40)
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point(x) })
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await touch.detach()
+    } else await p.keyboard.press('ArrowRight')
+    await shown(p, 'img[alt*=孤鹤封江]').waitFor()
+    await btn(p, '下一幅').click()
+    await shown(p, 'img[alt*=寒鸦裁雪]').waitFor()
+    await btn(p, '下一幅').click()
+    await shown(p, 'img[alt*=一川新柳]').waitFor()
+    if (width === 1440) {
+      const seen = new Set()
+      for (let n = 0; n < 24; n++) {
+        const image = shown(p, '.solarPrint img')
+        const src = await image.evaluate(async (el) => {
+          await el.decode()
+          return el.src
+        })
+        assert.ok(!seen.has(src))
+        seen.add(src)
+        await btn(p, '下一幅').click()
+      }
+      assert.equal(seen.size, 24)
+    }
+    await p.keyboard.press('Escape')
+    await btn(p, '赵云 · 青雷破晓').click()
+    await btn(p, '前往列传').click()
+    await btn(p, '战前军议').click()
+    await btn(p, '分粮壮行').click()
+    await btn(p, '采纳军议').click()
+    await shown(p, '.campaignDetail .gold').click()
+    await btn(p, '跳过').click()
+    await shown(p, '.silkReward').waitFor()
+    await snap(p, width + '-silk')
+    await shown(p, '.silkReward').click()
+    await shown(p, '.wearSolar').click()
+    await snap(p, width + '-unlock')
+    await shown(p, '.askBox .gold').click()
+    await name(p, '正在穿戴').waitFor()
+    const officer = (await save(p)).players.lord.roster[0]
+    assert.deepEqual(officer.styles, ['solar'])
+    assert.equal(officer.dress, 'solar')
+    await snap(p, width + '-worn')
+    await shown(p, '.solarActions .link').click()
+    await shown(p, '.lookGrid .active.solar, .lookGrid .active .solar').waitFor()
+    await snap(p, width + '-wardrobe')
+    await shown(p, '.lookGrid button').click()
+    await btn(p, '穿戴').click()
+    await name(p, '正在穿戴').waitFor()
+    await shown(p, '.lookGrid button:last-child').click()
+    await btn(p, '穿戴').click()
+    await name(p, '正在穿戴').waitFor()
+    await p.reload()
+    await btn(p, '继续征战').click()
+    await dock(p, 'heroes')
+    await p.getByLabel('搜索武将').filter({ visible: true }).first().fill('惊蛰')
+    await shown(p, '.galleryList .heroCard .solar').waitFor()
+    assert.equal(await p.locator('.galleryList .heroCard').count(), 1)
+    await btn(p, '赵云').click()
+    assert.match(await shown(p, '.bigPortrait .solar i').getAttribute('style'), /solar0.webp/)
+    await snap(p, width + '-heroSolar')
+    await p.close()
+  }
+  console.log('四时衣冠通过 · 六种窗口、全幅翻页与 24 图解码、首战绣笺、确认并穿戴、换装与保存、节气检索')
+}
 async function counsel() {
   for (const [width, height] of [
     [1440, 900],
@@ -1040,6 +1142,7 @@ try {
     archives,
     rivals,
     treasures,
+    solar,
     counsel,
     army,
     frontier,

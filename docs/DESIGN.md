@@ -12,7 +12,7 @@
 | 武将编队怎样影响战斗 | [官方编队指南](https://www.infinitebordersgame.com/news/wiki/20231208/39979_1124747.html) 和 [兵种指南](https://www.infinitebordersgame.com/news/wiki/20231208/39979_1124754.html) | 前中后三个位置，枪、骑、弓、盾循环克制。战前选择五种阵型，天气、地形和兵书改变收益。 |
 | 如何兼顾招募与定向收集 | [官方武将成长指南](https://www.infinitebordersgame.com/news/wiki/20231208/39979_1124674.html) | 三类招募、心愿、功勋指定兑换、同名信物和可查的保底计数。模拟充值需确认，账簿可复核。 |
 | 多人怎样配合攻城 | [官方攻城指南](https://www.infinitebordersgame.com/news/wiki/20231211/39979_1125173.html) | 盟友借地、协防、集结、共同削减耐久。围绕洛阳和另外两座城关争夺赛季胜利。 |
-| 服饰和长期目标 | [官方衣装活动公告](https://www.infinitebordersgame.com/news/notice/20250902/39306_1257294.html) | 每位武将有独立重绘的典藏衣装，另有两种绘卷效果。外观跨季保留，战斗数值不变。 |
+| 服饰和长期目标 | [官方衣装活动公告](https://www.infinitebordersgame.com/news/notice/20250902/39306_1257294.html) | 每位武将有独立重绘的典藏衣装，另有两种绘卷效果。24 位武将还可凭列传星级解锁节气衣装。外观跨季保留，战斗数值不变。 |
 | 不同地域与外交 | [官方内容公告](https://www.infinitebordersgame.com/news/notice/20260106/39306_1280386.html) | 九州画境、渡口绕行与城关、互不侵犯盟约、同盟科技与结算。 |
 
 ## 实现边界

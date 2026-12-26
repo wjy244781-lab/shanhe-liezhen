@@ -369,6 +369,11 @@ function Playback({ report }: { report: Report }) {
                 </button>
               )}
               <div className="row center wrap">
+                {report.silk && (
+                  <button className="silkReward" onClick={() => open('solar')}>
+                    绣笺 ×{report.silk} ›
+                  </button>
+                )}
                 {!!report.xp && <Tag>经验 +{report.xp}</Tag>}
                 {report.loot && <CostLine cost={report.loot} />}
               </div>

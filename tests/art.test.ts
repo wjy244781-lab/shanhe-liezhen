@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import sharp from 'sharp'
 import { readFile } from 'node:fs/promises'
 import { heroes, backs, panelColumns } from '../src/engine/roster'
+import { calendar } from '../src/engine/solar'
 import { roster } from '../scripts/roster'
 
 test('图鉴与游戏同源，全部普通及典藏画像可解码且无空白或整块重复', async (t) => {
@@ -45,6 +46,24 @@ test('图鉴与游戏同源，全部普通及典藏画像可解码且无空白�
   }
   assert.equal(seen.size, 2 * heroes.length)
   t.diagnostic(backs.length * 2 + ' 张图集，' + seen.size + ' 个不同画像区域')
+})
+
+test('二十四张节气全幅立绘原尺寸可解码、非空且各不相同', async (t) => {
+  const art = await readFile('docs/ART.md', 'utf8')
+  const unique = new Set<string>()
+  for (const look of calendar) {
+    const name = 'solar' + look.id + '.webp'
+    assert.ok(art.includes('## ' + name), name)
+    const image = sharp('public/art/' + name)
+    const { width, height } = await image.metadata()
+    assert.equal(width, 1024, name)
+    assert.equal(height, 1536, name)
+    const crop = await image.resize(36, 54).greyscale().raw().toBuffer()
+    assert.ok(Math.max(...crop) - Math.min(...crop) > 64, name)
+    unique.add(crop.toString('base64'))
+  }
+  assert.equal(unique.size, 24)
+  t.diagnostic('24 张 1024 × 1536 的独立节气画像')
 })
 
 test('二十四关场景和宝物图集逐格校验，画面独立且没有空白条目', async (t) => {

@@ -1,3 +1,4 @@
+import { raiment, silkWallet } from './solar'
 import { heroes, costumeNames, pools, clans, type Clan, type Rarity } from './roster'
 import { addOfficer, pay, record, grant } from './economy'
 import {
@@ -63,8 +64,15 @@ export const freeInterval = 6 * 3600000
 export const pityMax = 30
 export const rates = (pack: Pack) => (pack === packs[2] ? [0.91, 0.09, 0] : [0.66, 0.28, 0.06])
 export const stylePrice = (_id: number, style: string): Cost =>
-  style === 'paint' ? { jade: 1280 } : style === 'foil' ? { badge: 20 } : { jade: 360 }
+  style === 'solar' || style === ''
+    ? {}
+    : style === 'paint'
+      ? { jade: 1280 }
+      : style === 'foil'
+        ? { badge: 20 }
+        : { jade: 360 }
 export function stylesFor(id: number) {
+  const look = raiment(id)
   return [
     { id: '', label: '本相', desc: '初见时的装束。' },
     ...(id < costumeNames.length
@@ -72,6 +80,7 @@ export function stylesFor(id: number) {
       : []),
     { id: 'ink', label: '水墨丹心', desc: '水墨绘卷 · 宣纸、飞墨与朱印。' },
     { id: 'foil', label: '金箔流光', desc: '流光绘卷 · 金箔纹饰与浮动光尘。' },
+    ...(look ? [{ id: 'solar', label: look.title, desc: look.term + ' · ' + look.line }] : []),
   ]
 }
 export function drawCost(p: Player, banner: Pack, n: number, now: number): Cost {
@@ -131,7 +140,8 @@ export function shopping(p: Player, a: Action, now: number, random: RNG): Reply 
       )
       if (s && !h.styles.includes(s)) {
         rule(a.buy === true, '请先解锁此外观')
-        pay(p, stylePrice(id, s))
+        if (s === 'solar') rule(silkWallet(p).available > 0, '绣笺不足，列传累计每两星可得一张')
+        else pay(p, stylePrice(id, s))
         h.styles.push(s)
         record(p, 'skin')
       }

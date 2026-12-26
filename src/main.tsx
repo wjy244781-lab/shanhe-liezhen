@@ -21,6 +21,8 @@ import './styles/offline.css'
 import './styles/rivals.css'
 import './styles/treasures.css'
 import './styles/counsel.css'
+import './styles/solar.css'
+import { SolarGallery } from './ui/Solar'
 import { Treasures } from './ui/Treasures'
 import { RivalBoard } from './ui/RivalBoard'
 import { River } from './ui/River'
@@ -84,6 +86,8 @@ function ScreenView({ page }: { page: Screen }) {
       return <Counsel />
     case 'analysis':
       return <AfterAction />
+    case 'solar':
+      return <SolarGallery />
     case 'treasures':
       return <Treasures />
     case 'river':

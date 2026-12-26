@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdtemp, readFile, rm, stat } from 'node:fs/promises'
+import { mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { tmpdir } from 'node:os'
@@ -24,6 +24,23 @@ try {
   execFileSync('unzip', ['-q', file, '-d', tmp])
   assert.ok(!existsSync(join(dir, 'data')))
   assert.ok(!existsSync(join(dir, 'backups')))
+  const list = async (root) =>
+    (await readdir(root, { recursive: true, withFileTypes: true }))
+      .filter((item) => item.isFile())
+      .map((item) => join(item.parentPath, item.name).slice(root.length + 1))
+      .sort()
+  const web = join(dir, 'web')
+  const source = join('dist', 'web')
+  const files = await list(web)
+  assert.deepEqual(files, await list(source))
+  for (const item of files) {
+    assert.ok(
+      (await readFile(join(web, item))).equals(await readFile(join(source, item))),
+      '解压后文件与构建产物不一致 ' + item,
+    )
+  }
+  assert.equal(await readFile(join(dir, 'server.mjs'), 'utf8'), await readFile('dist/server.mjs', 'utf8'))
+  console.log('✓ 解压后核验 ' + files.length + ' 个网页文件及服务器内容')
   assert.equal(await readFile(join(dir, 'backup.mjs'), 'utf8'), await readFile('scripts/backup.mjs', 'utf8'))
   for (const book of ['PLAY.md', 'OPERATIONS.md', 'ROSTER.md']) {
     assert.equal(await readFile(join(dir, book), 'utf8'), await readFile(join('docs', book), 'utf8'))
@@ -52,6 +69,14 @@ try {
   await p.waitForFunction(() => !!localStorage.getItem('slz.local.1'))
   await p.evaluate(() => document.fonts.ready)
   await p.waitForTimeout(600)
+  await p.locator('.dockBtn.heroes:visible').first().click()
+  await p.getByRole('button', { name: '四时衣冠', exact: true }).click()
+  await p.getByRole('button', { name: '全幅鉴赏', exact: true }).click()
+  const width = await p.locator('.solarPrint img').evaluate(async (image) => {
+    await image.decode()
+    return image.naturalWidth
+  })
+  assert.equal(width, 1024)
   assert.deepEqual(errors, [])
   await p.close()
   service = await serverHarness(join(dir, 'server.mjs'))

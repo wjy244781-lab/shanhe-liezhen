@@ -1,3 +1,5 @@
+import { raiment } from '../engine/solar'
+import { Sky, SilkAction } from './Solar'
 import { TreasureIcon } from './Treasures'
 import { equipped, potency, treasures, affix } from '../engine/treasures'
 import { DraftBook } from './DraftBook'
@@ -72,9 +74,17 @@ export function Gallery({
   const filtered = list.filter(
     (h) =>
       (!text ||
-        [h.name, h.skill, h.role, h.arm, h.clan, arts[h.art].name, costumeNames[h.id]].some((v) =>
-          v.includes(text),
-        )) &&
+        [
+          h.name,
+          h.skill,
+          h.role,
+          h.arm,
+          h.clan,
+          arts[h.art].name,
+          costumeNames[h.id],
+          raiment(h.id)?.title ?? '',
+          raiment(h.id)?.term ?? '',
+        ].some((v) => v.includes(text))) &&
       (clan === '全部' || h.clan === clan) &&
       (arm === '兵种' || h.arm === arm[0]) &&
       (rank === '星级' || h.rarity === Number(rank[0])),
@@ -180,9 +190,14 @@ export function Heroes() {
       wide
       className="bookPage"
       head={
-        <Btn tiny primary onClick={() => open('draw')}>
-          招募
-        </Btn>
+        <>
+          <Btn tiny className="silkEntry" onClick={() => open('solar')}>
+            四时衣冠
+          </Btn>
+          <Btn tiny primary onClick={() => open('draw')}>
+            招募
+          </Btn>
+        </>
       }
     >
       <Tabs options={['麾下', '图鉴', '画册', '羁绊']} value={tab} onChange={change} />
@@ -257,6 +272,7 @@ export function HeroInfo() {
     >
       <div className="bigPortrait">
         <Portrait id={h.id} dress={o.dress} />
+        {o.dress === 'solar' && <Sky air={raiment(id)?.air} />}
         <div className="artName">
           <h2>{h.name}</h2>
           <Stars n={h.rarity} />
@@ -502,7 +518,7 @@ export function Outfit() {
     equipped = o?.dress === chosen.id
   const cost = stylePrice(id, chosen.id)
   function wear() {
-    if (bought) send({ type: 'style', id, style: chosen.id })
+    if (bought) send({ type: 'style', id, style: chosen.id }, true)
     else
       confirm(
         '解锁「' + chosen.label + '」',
@@ -510,7 +526,7 @@ export function Outfit() {
           <CostLine cost={cost} check labels />
           <p>本次解锁后立即穿戴，无战斗加成。</p>
         </>,
-        () => send({ type: 'style', id, style: chosen.id, buy: true }),
+        () => send({ type: 'style', id, style: chosen.id, buy: true }, true),
         '解锁并穿戴',
       )
   }
@@ -528,33 +544,49 @@ export function Outfit() {
     >
       <div className="bigPortrait">
         <Portrait key={look} id={id} dress={chosen.id} />
+        {chosen.id === 'solar' && <Sky air={raiment(id)?.air} />}
       </div>
       <div className="lookPane">
         <h2>{chosen.label}</h2>
         <p>{chosen.desc}</p>
         <div className="lookGrid">
           {styles.map((s) => (
-            <button key={s.id} onClick={() => setLook(s.id)} className={chosen.id === s.id ? 'active' : ''}>
+            <button
+              key={s.id}
+              aria-pressed={chosen.id === s.id}
+              aria-label={s.label}
+              onClick={() => setLook(s.id)}
+              className={chosen.id === s.id ? 'active' : ''}
+            >
               <Portrait id={id} dress={s.id} />
               <small>{s.label}</small>
               {o?.dress === s.id && <Check size={15} />}
             </button>
           ))}
         </div>
-        {o ? (
-          <Btn primary disabled={equipped} onClick={wear}>
+        {chosen.id === 'solar' ? (
+          <SilkAction id={id} wardrobe />
+        ) : o ? (
+          <Btn primary disabled={equipped} aria-live="polite" onClick={wear}>
             {equipped ? '正在穿戴' : bought ? '穿戴' : '解锁并穿戴'}
             {!bought && <CostLine cost={cost} />}
           </Btn>
         ) : (
           <Btn onClick={() => open('hero', { id })}>武将详情</Btn>
         )}
-        <button
-          className="link goAlbum"
-          onClick={() => open('heroes', { tab: '画册', id: backs.indexOf(h.panel) })}
-        >
-          同卷画册 ›
-        </button>
+        <div className="row center wrap">
+          {raiment(id) && (
+            <button className="link goAlbum" onClick={() => open('solar', { id })}>
+              四时衣冠 ›
+            </button>
+          )}
+          <button
+            className="link goAlbum"
+            onClick={() => open('heroes', { tab: '画册', id: backs.indexOf(h.panel) })}
+          >
+            同卷画册 ›
+          </button>
+        </div>
       </div>
     </Panel>
   )

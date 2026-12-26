@@ -1,3 +1,4 @@
+import { silkEarned } from './solar'
 import { battlePlan, grade, spoils } from './episodes'
 import { equipped, potency } from './treasures'
 import {
@@ -589,7 +590,9 @@ export function challenge(w: World, p: Player, a: Action): Reply {
   const won = fightScene.win
   const loot: Cost = !practice && won ? stageReward(n) : {}
   const merit = grade(fightScene)
+  const previousSilk = silkEarned(p)
   const treasure = won ? spoils(p, n, merit, loot) : undefined
+  const silk = silkEarned(p) - previousSilk
   if (won) grant(p, loot)
   const xp = practice ? 0 : won ? 90 + 20 * n : 20
   if (!practice) {
@@ -607,6 +610,7 @@ export function challenge(w: World, p: Player, a: Action): Reply {
     chosen?.name,
     merit ? merit + ' 星' : '',
     treasure ? '获得' + treasure.name : '',
+    silk ? '获得绣笺 ×' + silk : '',
     '演武无实际兵损',
   ]
     .filter(Boolean)
@@ -619,6 +623,7 @@ export function challenge(w: World, p: Player, a: Action): Reply {
       merit,
       stratagem,
       ...(treasure ? { treasure: treasure.id } : {}),
+      ...(silk ? { silk } : {}),
       won,
       text,
       loot,

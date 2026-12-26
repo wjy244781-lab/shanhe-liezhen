@@ -1,3 +1,4 @@
+import { silkWallet, validDress } from './solar'
 import { treasures, maxRefine, inheritTreasures } from './treasures'
 /** Import is a trust boundary. Validate events before running the offline clock.
  * A save is a plain, versioned snapshot. Derived map overlays are rebuilt. */
@@ -89,7 +90,7 @@ function force(f: Force) {
           (record(u.equipment) &&
             num(u.equipment.id, treasures.length - 1) &&
             num(u.equipment.lv, maxRefine, 1))) &&
-        (u.dress === undefined || ['', 'paint', 'ink', 'foil'].includes(u.dress)) &&
+        (u.dress === undefined || u.dress === '' || validDress(u.id, u.dress)) &&
         num(u.hp) &&
         num(u.lv, 60, 1) &&
         num(u.rank, 5) &&
@@ -184,8 +185,9 @@ function checkPlayer(w: World, p: Player) {
           num(h.copies) &&
           num(h.ability, maxSkill, 1) &&
           validIds(h.manual) &&
-          list(h.styles, 3) &&
-          h.styles.every((s) => ['paint', 'ink', 'foil'].includes(s)) &&
+          list(h.styles, 4) &&
+          new Set(h.styles).size === h.styles.length &&
+          h.styles.every((s) => validDress(Number(id), s)) &&
           (h.dress === '' || h.styles.includes(h.dress)),
       ),
     '将册资料有误',
@@ -224,6 +226,7 @@ function checkPlayer(w: World, p: Player) {
     const holders = inventory.flatMap((t) => (t.holder === undefined ? [] : [t.holder]))
     rule(holders.length === new Set(holders).size, '同一武将重复佩戴')
   }
+  rule(silkWallet(p).available >= 0, '节气衣装与列传星级不符')
   const drafts = p.drafts
   if (drafts !== undefined)
     rule(
@@ -294,6 +297,7 @@ function checkPlayer(w: World, p: Player) {
           (r.xp === undefined || num(r.xp)) &&
           (r.treasure === undefined || num(r.treasure, treasures.length - 1)) &&
           (r.merit === undefined || num(r.merit, 3)) &&
+          (r.silk === undefined || num(r.silk, 2, 1)) &&
           (r.stratagem === undefined || num(r.stratagem, 2)) &&
           (r.loot === undefined || cost(r.loot)) &&
           (r.recon === undefined || force(r.recon)) &&

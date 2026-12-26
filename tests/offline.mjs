@@ -225,8 +225,16 @@ try {
     await p.evaluate(() => JSON.parse(localStorage.getItem('slz.local.1')).players.lord.draws.length),
     10,
   )
+  await p.locator('.dockBtn.heroes:visible').first().click()
+  await click('四时衣冠')
+  await click('全幅鉴赏')
+  const solarSize = await p.locator('.solarPrint img').evaluate(async (img) => {
+    await img.decode()
+    return [img.naturalWidth, img.naturalHeight]
+  })
+  assert.deepEqual(solarSize, [1024, 1536])
   assert.deepEqual(errors, [])
-  console.log('移除不影响存档，关闭服务并断网后重开、十连、续玩、音轨分段和典藏画面均通过')
+  console.log('移除不影响存档，关闭服务并断网后重开、十连、续玩、音轨分段、节气全幅和典藏画面均通过')
 } catch (err) {
   if (p) {
     console.error(

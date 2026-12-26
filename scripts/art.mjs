@@ -51,7 +51,7 @@ for (const name of all) {
 }
 await writeFile(
   'docs/ART.md',
-  '# 《山河列阵》原画档案\n\n以下是内置 imagegen 生成的游戏原画与图集所用提示词。原画位于 public/art，已转为 WebP。启动图标位于 public/icons，按设备尺寸编成 PNG。skin0 至 skin45 分别参考 leads、crowns、blades、orchid、star1 至 star3、moon1 至 moon10、river1 至 river9、moon11 至 moon30 中对应位置的原创立绘。\n\n' +
+  '# 《山河列阵》原画档案\n\n以下是内置 imagegen 生成的游戏原画与图集所用提示词。原画位于 public/art，已转为 WebP。启动图标位于 public/icons，按设备尺寸编成 PNG。skin0 至 skin45 分别参考 leads、crowns、blades、orchid、star1 至 star3、moon1 至 moon10、river1 至 river9、moon11 至 moon30 中对应位置的原创立绘。solar0 至 solar23 是武将编号 0 至 23 的二十四节气衣装，各自参考上述前四幅图集内对应人物的面部特征，独立重绘衣装、背景与动作。\n\n' +
     meta.join('\n'),
 )
 if (process.argv.includes('--review')) {

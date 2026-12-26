@@ -114,9 +114,20 @@ try {
   assert.equal((await c.act(raid)).world.players[c.id].stock.badge, baselineC + 12)
   const quest = { type: 'challenge', stage: 0, plan: '锋矢', slot: 0, stratagem: 1 },
     storyKey = randomUUID()
+  const wearSeason = { type: 'style', id: 0, style: 'solar', buy: true }
+  await b.act(wearSeason, 400)
   const first = await c.act(quest, 200, storyKey)
   assert.deepEqual((await c.act(quest, 200, storyKey)).reply, first.reply)
-  assert.equal(first.world.players[c.id].reports[0].treasure, 0)
+  let cleared = first
+  for (let i = 0; i < 3 && !cleared.world.players[c.id].reports[0].merit; i++) cleared = await c.act(quest)
+  assert.equal(cleared.world.players[c.id].reports[0].treasure, 0)
+  for (let i = 0; i < 3 && !cleared.world.players[c.id].reports[0].silk; i++) cleared = await c.act(quest)
+  assert.equal(cleared.world.players[c.id].reports[0].silk, 1)
+  const wearKey = randomUUID()
+  const [fitA, fitB] = await Promise.all([c.act(wearSeason, 200, wearKey), c.act(wearSeason, 200, wearKey)])
+  assert.deepEqual(fitA.reply, fitB.reply)
+  assert.deepEqual(fitA.world.players[c.id].roster[0].styles, ['solar'])
+  await c.act({ ...wearSeason, id: 2 }, 400)
   await b.act({ type: 'equip', id: 0, hero: 0, from: -1, replace: -1 }, 400)
   await c.act({ type: 'equip', id: 0, hero: 0, from: -1, replace: -1 })
   const refine = { type: 'refine', id: 0, lv: 1 },
@@ -130,6 +141,10 @@ try {
   assert.equal((await b.poll()).marches[0].lord, a.id)
   await app.restart()
   const gw = await a.poll()
+  const redress = await c.act(wearSeason, 200, wearKey)
+  assert.deepEqual(redress.reply, fitA.reply)
+  assert.deepEqual(redress.world.players[c.id].roster[0].styles, ['solar'])
+  assert.equal(redress.world.players[c.id].roster[0].dress, 'solar')
   assert.deepEqual((await c.poll()).players[c.id].treasures, [{ id: 0, lv: 2, holder: 0 }])
   assert.equal(gw.players[a.id].stock.jade, balance + 1980)
   assert.equal((await a.act(raid, 200, unique)).world.river.records[a.id].attempts, 1)

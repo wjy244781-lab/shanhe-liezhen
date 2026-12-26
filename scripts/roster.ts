@@ -1,4 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises'
+import { calendar } from '../src/engine/solar.ts'
 import { volumes } from '../src/engine/albums.ts'
 import { heroes, arts, clans, links, costumeNames, pools } from '../src/engine/roster.ts'
 import { strict as assert } from 'node:assert'
@@ -21,6 +22,14 @@ export const roster = [
   clans.map((c) => c + ' ' + heroes.filter((h) => h.clan === c).length + ' 人').join('　·　'),
   '',
   '人物取材于汉末三国、两晋史传、古典小说及民间传说。阵营、兵种、星级和战法用于游戏。可用 Ctrl+F 查找姓名、衣装和战法，也可在游戏内「武将」的图鉴与画册浏览，点开典藏画像试穿。每人还有水墨与流光两种绘卷效果。',
+  '',
+  '## 四时衣冠',
+  '',
+  '每累计两颗列传星，可得一张绣笺。绣笺可以任选一件已招募武将的节气衣装，衣装与星级跨赛季保留。衣装只改变画像和氛围效果。',
+  '',
+  '| 节气 | 武将 | 衣装 | 题词 |',
+  '| --- | --- | --- | --- |',
+  ...calendar.map((t) => '| ' + [t.term, heroes[t.id].name, t.title, t.line].join(' | ') + ' |'),
   '',
   ...volumes.flatMap((v, i) => [
     '## 卷 ' + (i + 1) + '　' + v.title,
