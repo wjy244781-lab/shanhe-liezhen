@@ -1,0 +1,159 @@
+.offlinePack {
+  overflow: auto;
+  min-height: 0;
+  margin: 0 4px 4px;
+}
+.packHead {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 21px 26px;
+  background:
+    linear-gradient(90deg, #0b2324eb 20%, #112622a1 72%, #0b191245),
+    url(./art/archive.webp) 69% center/cover;
+  border-bottom: 1px solid var(--line);
+}
+.packHead img {
+  border-radius: 16px;
+  border: 1px solid #eac584;
+  box-shadow: 0 4px 14px #050a0b75;
+}
+.packHead h3 {
+  color: var(--sun);
+  font: 400 26px var(--brush);
+  margin: 0 0 7px;
+}
+.packHead p,
+.packBody p {
+  font-size: 14px;
+  line-height: 1.65;
+  color: #c9cbbc;
+  margin: 0;
+}
+.packBody {
+  padding: 20px 26px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.packStatus div,
+.packStatus span,
+.packInstall h4,
+.packActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.packStatus div {
+  justify-content: space-between;
+  color: #d7c39e;
+  font-size: 14px;
+}
+.packStatus span:first-child {
+  color: #addcc4;
+}
+.packStatus progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  accent-color: #e5bf71;
+  margin: 10px 0 0;
+  border: none;
+  border-radius: 2px;
+  overflow: hidden;
+  background: #0a191b;
+}
+.packStatus progress::-webkit-progress-bar {
+  background: #091717;
+}
+.packStatus progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #479485, #a3dfb4);
+}
+.packActions .btn:first-child {
+  flex: 1;
+}
+.packConfirm .row {
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+.packBody .packWarning {
+  color: #ffc29b;
+}
+.packInstall {
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  display: grid;
+  gap: 10px;
+}
+.packInstall h4 {
+  margin: 0;
+  color: var(--sun);
+  font-size: 17px;
+}
+.packInstall p:last-child {
+  font-size: 13px;
+  color: #aeb6a9;
+}
+@media (max-width: 460px), (max-height: 500px) {
+  .packHead,
+  .packBody {
+    padding: 13px 16px;
+    gap: 12px;
+  }
+  .packHead img {
+    width: 56px;
+    height: 56px;
+    border-radius: 13px;
+  }
+  .packHead h3 {
+    font-size: 22px;
+  }
+  .packHead p {
+    font-size: 13px;
+  }
+  .packBody .btn {
+    padding-inline: 12px;
+  }
+  .packStatus div {
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 690px) and (max-height: 520px) {
+  .drawer:has(.offlinePack) {
+    width: min(680px, 93vw);
+  }
+  .packBody {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 24px;
+  }
+  .packBody > :not(.packInstall) {
+    grid-column: 1;
+  }
+  .packBody .packInstall {
+    grid-column: 2;
+    grid-row: 1 / 6;
+    align-content: start;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .packHead {
+    padding: 9px 15px;
+  }
+  .packHead img {
+    width: 48px;
+    height: 48px;
+  }
+  .packHead > div {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .packHead h3 {
+    margin: 0;
+  }
+  .packBody p {
+    font-size: 13px;
+  }
+}

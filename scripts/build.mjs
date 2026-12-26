@@ -1,3 +1,4 @@
+import { buildOffline } from './offline.mjs'
 import { build } from 'esbuild'
 import { mkdir, readFile, writeFile, cp } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -45,4 +46,14 @@ const licenses = await Promise.all(
 await writeFile(
   out + '/THIRD-PARTY.txt',
   licenses.join('\n\n--------------------\n\n') + '\n\nFont licenses are included in the fonts/ directory.\n',
+)
+const { version } = JSON.parse(await readFile('package.json', 'utf8'))
+const offline = await buildOffline(out, version)
+console.log(
+  'Offline cache · ' +
+    Object.keys(offline.assets).length +
+    ' files · ' +
+    (offline.bytes / 1048576).toFixed(1) +
+    ' MiB · ' +
+    offline.revision.slice(0, 12),
 )

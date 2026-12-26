@@ -1,9 +1,10 @@
+import { Offline } from './Offline'
 import { hasSave, activeSlot } from '../archives'
 import { Archives } from './Archives'
 import { startZone, zones } from '../engine/map'
 import { version } from '../../package.json'
 import { useState, useEffect, type FormEvent } from 'react'
-import { Volume2, VolumeX, ChevronRight, LibraryBig, LogOut, BookOpen } from 'lucide-react'
+import { Download, Volume2, VolumeX, ChevronRight, LibraryBig, LogOut, BookOpen } from 'lucide-react'
 import { client, request, errorMessage, type Session, type Account, filePlay } from '../client'
 import { type Prefs } from '../sound'
 import { Btn, IconBtn, Drawer, Tag } from './shared'
@@ -37,6 +38,7 @@ export function Lobby({
 }) {
   const [online, show] = useState(false)
   const [help, guide] = useState(false)
+  const [resources, cache] = useState(false)
   const [account, login] = useState<Account>({})
   const [reg, register] = useState(false),
     [user, setUser] = useState(''),
@@ -105,6 +107,11 @@ export function Lobby({
           汉末 · 群雄篇
         </span>
         <div className="row">
+          {!filePlay && (
+            <IconBtn className="round" title="离线资源" onClick={() => cache(true)}>
+              <Download size={21} />
+            </IconBtn>
+          )}
           <IconBtn className="round" title="游玩说明" onClick={() => guide(true)}>
             <BookOpen size={21} />
           </IconBtn>
@@ -151,6 +158,7 @@ export function Lobby({
           <ChevronRight size={14} />
         </button>
       </div>
+      {resources && <Offline close={() => cache(false)} />}
       {archives && <Archives close={() => manage(false)} />}
       <footer className="lobbyFoot">
         <span>山河列阵　V{version}</span>

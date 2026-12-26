@@ -56,6 +56,12 @@ try {
   await p.close()
   service = await serverHarness(join(dir, 'server.mjs'))
   assert.deepEqual(await (await fetch(service.url + '/api/health')).json(), { ok: true, version })
+  const manifest = await (await fetch(service.url + '/manifest.webmanifest')).json()
+  for (const i of manifest.icons) assert.ok((await fetch(new URL(i.src, service.url))).ok)
+  const worker = await fetch(service.url + '/offline.js')
+  assert.match(worker.headers.get('content-type'), /javascript/)
+  assert.match(worker.headers.get('cache-control'), /no-cache/)
+  assert.equal(await worker.text(), await readFile('dist/web/offline.js', 'utf8'))
   const run = (...args) =>
     JSON.parse(
       execFileSync(process.execPath, [join(dir, 'backup.mjs'), ...args], {

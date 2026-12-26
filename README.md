@@ -12,6 +12,7 @@
 
 - **单人**　在新版 Chrome 或 Edge 打开 `web/index.html`。点击「单人征战」，或从「征战存档」选择三卷中的一卷并自选起兵州。第一军已经就绪，可以点左侧主线箭头选择第一块地。进度保存在浏览器。移动目录或升级前从「设置」导出存档。
 - **联机**　服务器需要 Node.js 22.14 或更新版本。运行包内 `start.cmd`、`./start.sh` 或 `node server.mjs`，访问 [本机游戏](http://127.0.0.1:4180/)，注册后创建或加入战局。与其他设备联机见[部署说明](docs/OPERATIONS.md)。
+- **手机与离线网页**　从 HTTPS 站点或开服电脑上的回环地址进入游戏，点击标题页右上角的下载图标。下载完成后，即使服务器关闭，也可在同一浏览器打开原地址单人游玩。支持安装的浏览器可添加到主屏幕。见[离线说明](docs/OPERATIONS.md#安装和离线资源)。
 
 ## 实际画面
 
@@ -41,6 +42,8 @@
 
 [荆襄水营](docs/screens/32-river-army.jpg) · [荀灌典藏](docs/screens/35-costume.jpg) · [五阵推荐](docs/screens/33-recommend.jpg) · [手机阵容簿](docs/screens/34-drafts.jpg)
 
+[离线资源](docs/screens/36-offline.jpg) · [横屏布局](docs/screens/37-landscape.jpg) · [停服后十连](docs/screens/38-disconnected.jpg)
+
 ## 游戏内容
 
 - 54 × 60 的六边形地图，九州、45 座城关和五路电脑势力。一局最多 11 位真人，支持组建同盟、共享前线、协防、定时集结、停战及分频道聊天。
@@ -66,6 +69,7 @@ npm start
 | `npm run roster` | 根据游戏数据重新生成武将与衣装索引 |
 | `npm run check` | 严格 TypeScript 类型检查 |
 | `npm test` | 核心规则、抽卡分布、地图连通、战斗和跨季通关 |
+| `npm run test:offline` | 离线下载、取消与修复、升级回退、断网招募、音轨分段和存档续玩 |
 | `npm run test:room` | 11 账号满员联机、重试与热备份恢复 |
 | `npm run backup` | 备份当前联机数据库。校验与恢复见联机说明 |
 | `npm run verify` | 类型检查、单元测试、发行构建、联机与浏览器回归 |

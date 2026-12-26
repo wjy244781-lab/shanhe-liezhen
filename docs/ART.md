@@ -1,6 +1,6 @@
 # 《山河列阵》原画档案
 
-以下是内置 imagegen 生成的游戏原画与图集所用提示词。发行文件位于 public/art，已转为 WebP。skin0 至 skin45 分别参考 leads、crowns、blades、orchid、star1 至 star3、moon1 至 moon10、river1 至 river9、moon11 至 moon30 中对应位置的原创立绘。
+以下是内置 imagegen 生成的游戏原画与图集所用提示词。原画位于 public/art，已转为 WebP。启动图标位于 public/icons，按设备尺寸编成 PNG。skin0 至 skin45 分别参考 leads、crowns、blades、orchid、star1 至 star3、moon1 至 moon10、river1 至 river9、moon11 至 moon30 中对应位置的原创立绘。
 
 ## archive.webp
 
@@ -25,6 +25,14 @@ Use case: stylized-concept. A transparent game sprite sheet of EXACTLY SIX metic
 ## court.webp
 
 Use case: historical-scene. Original cinematic 16:9 wide HD hand-painted splash art for an ancient Three Kingdoms city management screen. Bird's eye isometric elevated view over the prosperous capital of a Chinese warlord in the late Han dynasty. A radiant grand terracotta red and gold Chinese palace on stepped white stone terraces in the middle background, a large unbroken central avenue leading all the way down to the camera through red lacquered pillars, a great walled gate in the left midground, many detailed courtyards of green tile roofs, glinting fountains and canals, barracks and stables on the left, forge and library to the right, colorful autumn maples, tiny walking people, distant receding teal mountains in golden mist behind, long deep shadows, soft golden late afternoon sun rays at top left. Detailed realistic painterly Chinese landscape, exquisite architecture, warm vermilion gold and blue green. Full bleed, absolutely no writing, labels, icons, interface, lettering, logo or watermark.
+
+## crest-mask · 圆形裁切图标
+
+Edit this square illustrated game icon by zooming out a lot, keeping the same crouching golden tiger in full with jade inlay. Preserve the tiger exactly and extend the deep cinnabar red lacquer texture uniformly to all edges, no border, no lettering or labels. Very important: for a ROUND icon safe zone, the entire tiger should be only 64% as wide as the square canvas and centered horizontally and vertically. Leave a clear EMPTY margin of red equal to 18% of the canvas width on BOTH LEFT AND RIGHT sides and generous space top and bottom. Do not draw any circle, no frames. A single unbroken square red field containing the smaller, centered tiger.
+
+## crest-warrior · 虎符图标
+
+Create a truly iconic, painted Chinese historical grand strategy game app icon. Square full-bleed image. NO lettering, NO typography, no numbers, no watermark, no UI, no border, no rounded corners. A single solid, exquisitely crafted ancient Han dynasty gilded bronze tiger-shaped military tally seen from the side in profile, facing RIGHT, crouched ready to spring, jaws open and tail arched up on left. Bold broad stylised silhouette with feline head and curled tail clearly separated, golden cut metal, very few strong angular inlaid turquoise cloud patterns following the shoulder and flank, tiny jade eye. The tiger is the only focal point, isolated central on deep rich cinnabar crimson red lacquer ground gently mottled to darker wine red at the edges. Dramatic pale gold sunlight edges along top of its back and ears. Very graphic like a master carved ancient relief with chiseled planes and thick strokes. Keep the entire animal, all ears nose paws and tail inside the central 72 percent of the square, enough red breathing space around to survive a circular app mask. High contrast, extremely legible at 48px. No environment, no ground line, no people, no brand, no calligraphy. Beautiful painterly premium sense of weight and historical craftsmanship, with a powerful simple shape, not photoreal, not cute.
 
 ## crowns.webp
 

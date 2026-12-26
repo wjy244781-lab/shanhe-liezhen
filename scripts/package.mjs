@@ -31,6 +31,7 @@ try {
         '想和朋友联机，请安装 Node.js 22.14 或更高版本。无需安装其他依赖。',
         'Windows 可运行 start.cmd，Linux 或 macOS 在本目录运行 ./start.sh。',
         '启动后浏览器打开 http://127.0.0.1:4180/ 。邀请其他设备前先阅读 OPERATIONS.md。',
+        '网页离线可在标题右上角下载，需 HTTPS 或本机回环地址。详情见 OPERATIONS.md。',
         '账号和联机存档在 data 目录。关闭服务可在服务窗口按 Ctrl+C。',
         '',
         '备份联机战局可运行 node backup.mjs create。校验和恢复步骤见 OPERATIONS.md。',

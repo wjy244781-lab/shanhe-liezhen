@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "scope": "./",
+  "start_url": "./",
+  "name": "山河列阵 · 逐鹿九州",
+  "short_name": "山河列阵",
+  "description": "招募名将，营建郡城，三军逐鹿河洛。支持离线单人与在线联机。",
+  "display": "standalone",
+  "lang": "zh-Hans",
+  "background_color": "#101d1c",
+  "theme_color": "#112828",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "./icons/tiger-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/tiger-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/tiger-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

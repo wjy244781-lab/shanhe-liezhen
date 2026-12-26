@@ -16,6 +16,22 @@ for (const name of all) {
   const file = path.join(src, name + '.png')
   const img = sharp(file)
   const { width, height, hasAlpha } = await img.metadata()
+  if (name === 'crest-mask' || name === 'crest-warrior') {
+    await mkdir('public/icons', { recursive: true })
+    const masked = name === 'crest-mask'
+    for (const size of masked ? [512] : [192, 512]) {
+      const filename = 'tiger-' + (masked ? 'mask-' : '') + size + '.png'
+      await img
+        .clone()
+        .resize(size, size)
+        .removeAlpha()
+        .png({ palette: true, quality: 98, effort: 8 })
+        .toFile('public/icons/' + filename)
+    }
+    const prompt = await readFile(path.join(src, name + '.txt'), 'utf8')
+    meta.push('## ' + name + ' · ' + (masked ? '圆形裁切图标' : '虎符图标') + '\n\n' + prompt.trim() + '\n')
+    continue
+  }
   const dest = out + '/' + name + '.webp'
   const prev = await stat(dest).catch(() => null)
   if (!prev || prev.mtimeMs < (await stat(file)).mtimeMs) {
@@ -35,7 +51,7 @@ for (const name of all) {
 }
 await writeFile(
   'docs/ART.md',
-  '# 《山河列阵》原画档案\n\n以下是内置 imagegen 生成的游戏原画与图集所用提示词。发行文件位于 public/art，已转为 WebP。skin0 至 skin45 分别参考 leads、crowns、blades、orchid、star1 至 star3、moon1 至 moon10、river1 至 river9、moon11 至 moon30 中对应位置的原创立绘。\n\n' +
+  '# 《山河列阵》原画档案\n\n以下是内置 imagegen 生成的游戏原画与图集所用提示词。原画位于 public/art，已转为 WebP。启动图标位于 public/icons，按设备尺寸编成 PNG。skin0 至 skin45 分别参考 leads、crowns、blades、orchid、star1 至 star3、moon1 至 moon10、river1 至 river9、moon11 至 moon30 中对应位置的原创立绘。\n\n' +
     meta.join('\n'),
 )
 if (process.argv.includes('--review')) {
