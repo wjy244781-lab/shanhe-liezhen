@@ -1,3 +1,4 @@
+import type { Difficulty } from './engine/types'
 import { createWorld, advance, soloId } from './engine/world'
 import { transact } from './engine/game'
 import { rule, type World, type Action, type Reply } from './engine/types'
@@ -194,11 +195,21 @@ export class Client {
     load?: World,
     home?: number,
     slot: Slot = this.session && !this.session.code ? this.slot : activeSlot(),
+    difficulty: Difficulty = '逐鹿',
   ) {
     const prior = load ? validateSolo(load) : reset ? null : readSlot(slot)
     const w =
       prior ??
-      createWorld(soloId, name, Date.now(), Math.floor(entropy() * 4294967296), 'solo', '河洛风云', home)
+      createWorld(
+        soloId,
+        name,
+        Date.now(),
+        Math.floor(entropy() * 4294967296),
+        'solo',
+        '河洛风云',
+        home,
+        difficulty,
+      )
     advance(w, Date.now())
     this.stop()
     this.slot = slot

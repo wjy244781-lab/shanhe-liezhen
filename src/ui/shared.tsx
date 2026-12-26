@@ -40,6 +40,7 @@ export type Page =
   | 'quests'
   | 'guild'
   | 'season'
+  | 'rivals'
   | 'shop'
   | 'profile'
   | 'map'

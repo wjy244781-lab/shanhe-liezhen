@@ -1,3 +1,4 @@
+import { createWorld, advance } from '../src/engine/world.ts'
 import { duels } from './duel.ts'
 import { frontier as plan } from '../src/engine/expansion.ts'
 import { throne } from '../src/engine/map.ts'
@@ -58,7 +59,7 @@ async function snap(p, n) {
   const overflow = await p.evaluate(() =>
     [
       ...document.querySelectorAll(
-        '.draftBook,.draftList,.draftRow,.draftSave,.draftDetails,.draftTrio,.draftFilter,.draftEnd,.riverPage,.riverPrep,.riverOrders,.fleetCover,.riverRewards,.riverCurrent,.riverRanking,.shipOptions,.riverGoal,.sorties,.prediction,.forecast,.simRow,.forecastFoot,.formHint,.frontierMap,.frontierSheet,.planSteps,.planOptions,.goalChip,.albumBody,.volumeList,.albumIntro,.albumSelect,.albumRewards,.folio,.battleStats,.statsGrid,.archiveBody,.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
+        '.rivalBoard,.rivalRows,.rivalNumbers,.rivalName,.rivalTimes,.difficulty,.draftBook,.draftList,.draftRow,.draftSave,.draftDetails,.draftTrio,.draftFilter,.draftEnd,.riverPage,.riverPrep,.riverOrders,.fleetCover,.riverRewards,.riverCurrent,.riverRanking,.shipOptions,.riverGoal,.sorties,.prediction,.forecast,.simRow,.forecastFoot,.formHint,.frontierMap,.frontierSheet,.planSteps,.planOptions,.goalChip,.albumBody,.volumeList,.albumIntro,.albumSelect,.albumRewards,.folio,.battleStats,.statsGrid,.archiveBody,.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
       ),
     ]
       .filter(
@@ -123,7 +124,7 @@ async function stockSite() {
   await shown(p, '.drawer .heroCard').click()
   assert.equal((await save(p)).players.lord.selected, 6)
   await name(p, '招募十次').click()
-  await shown(p, '.reveal:not(.single) .heroCard').waitFor()
+  await p.locator('.reveal:not(.single) .heroCard').nth(9).waitFor()
   await p.waitForTimeout(1220)
   assert.equal(await p.locator('.reveal .heroCard').count(), 10)
   await snap(p, '08-ten')
@@ -561,6 +562,54 @@ async function army() {
   await p.close()
   console.log('营建点将台、连续研习、第二军编成与指定出征通过')
 }
+async function rivals() {
+  for (const [w, h, level] of [
+    [1440, 900, '鏖兵'],
+    [390, 844, '安民'],
+    [820, 390, '逐鹿'],
+    [360, 710, '鏖兵'],
+  ]) {
+    const p = await open(w, h)
+    await btn(p, '征战存档').click()
+    await btn(p, level).click()
+    await snap(p, w + '-difficulty')
+    await btn(p, '在此起兵').click()
+    await p.locator('.board').waitFor()
+    assert.equal((await save(p)).difficulty, level)
+    const link = async () => {
+      await p.locator('.seasonLink').click()
+      await btn(p, '诸侯军情').click()
+      await p.locator('.rivalBoard').waitFor()
+      assert.equal(await p.locator('.rivalRows article').count(), 5)
+    }
+    await link()
+    await snap(p, w + '-rivals')
+    await btn(p, '名帖·鹰扬军').click()
+    await name(p, '诸侯名帖').waitFor()
+    await btn(p, '返回').click()
+    await btn(p, '定位·锦官营').click()
+    await p.locator('.rivalRows').waitFor({ state: 'hidden' })
+    await p.reload()
+    await btn(p, '继续征战').click()
+    await p.locator('.board').waitFor()
+    assert.equal((await save(p)).difficulty, level)
+    if (w === 1440 || w === 390) {
+      await btn(p, '设置').click()
+      await btn(p, '保存并返回标题').click()
+      const initial = Date.now() - 45 * 60000 - 34000
+      const world = createWorld('lord', '云麾', initial, 1951, 'solo', '河洛风云', undefined, '鏖兵')
+      for (let m = 1; m <= 45; m++) advance(world, initial + m * 60000)
+      advance(world, Date.now())
+      await p.evaluate((w) => localStorage.setItem('slz.local.1', JSON.stringify(w)), world)
+      await p.reload()
+      await btn(p, '继续征战').click()
+      await link()
+      await snap(p, w + '-rivals-later')
+    }
+    await p.close()
+  }
+  console.log('诸侯军情通过 · 三档难度、名帖、定位、读档、四种窗口及发展中战局')
+}
 async function archives() {
   const p = await open(1440, 900)
   const archive = async () => btn(p, '征战存档').click()
@@ -669,7 +718,7 @@ async function mobile(w, h) {
     }
     if (page === 'draw') {
       await name(p, '招募十次').click()
-      await shown(p, '.reveal:not(.single) .heroCard').waitFor()
+      await p.locator('.reveal:not(.single) .heroCard').nth(9).waitFor()
       await p.waitForTimeout(1100)
       await snap(p, w + '-ten')
     }
@@ -826,6 +875,7 @@ try {
   const cases = {
     solo: stockSite,
     archives,
+    rivals,
     army,
     frontier,
     forecasts,

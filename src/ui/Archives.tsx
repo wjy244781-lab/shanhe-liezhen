@@ -4,7 +4,8 @@ import { client, errorMessage } from '../client'
 import { activeSlot, inspectSlot, downloadSave, slots, type Slot } from '../archives'
 import { readSaveFile } from '../engine/save'
 import { zones, tiles, towns, starts, dist, throne } from '../engine/map'
-import type { World } from '../engine/types'
+import { difficulties, type Difficulty, type World } from '../engine/types'
+import { challengeDetails } from '../engine/rivals'
 import { Avatar, Btn, Drawer, Tag, fmt } from './shared'
 
 const zoneArt = (z: number) => 'url(./art/' + (z === 7 ? 'valley' : 'province' + z) + '.webp)'
@@ -29,7 +30,8 @@ function Overview({ w }: { w: World }) {
           <Tag>{zones[tiles[l.home].zone]}</Tag>
         </h3>
         <p>
-          第 {w.season} 季　{w.finished ? '已结算' : l.lands + ' 块领地'}　势力 {fmt(l.power)}
+          {w.difficulty ?? '逐鹿'} · 第 {w.season} 季　{w.finished ? '已结算' : l.lands + ' 块领地'}　势力{' '}
+          {fmt(l.power)}
         </p>
         <small>
           {Object.keys(p.roster).length} 位武将　{dateTime(w.now)}
@@ -38,10 +40,11 @@ function Overview({ w }: { w: World }) {
     </article>
   )
 }
-type Confirm = { message: string; world?: World; home?: number; name?: string }
+type Confirm = { message: string; difficulty?: Difficulty; world?: World; home?: number; name?: string }
 export function Archives({ close }: { close: () => void }) {
   const [slot, pickSlot] = useState<Slot>(activeSlot)
   const [home, pickHome] = useState(starts[0])
+  const [difficulty, setDifficulty] = useState<Difficulty>('逐鹿')
   const [name, rename] = useState('云麾')
   const [creating, start] = useState(false)
   const [error, warn] = useState('')
@@ -54,7 +57,7 @@ export function Archives({ close }: { close: () => void }) {
   const nearest = province.slice().sort((a, b) => dist(a.id, home) - dist(b.id, home))[0]
   const proceed = (target: Confirm) => {
     try {
-      client.startSolo(target.name, true, target.world, target.home, slot)
+      client.startSolo(target.name, true, target.world, target.home, slot, target.difficulty)
     } catch (e) {
       check(undefined)
       warn(errorMessage(e))
@@ -164,6 +167,16 @@ export function Archives({ close }: { close: () => void }) {
                     </button>
                   ))}
                 </div>
+                <div className="difficulty">
+                  <div className="zonePick" role="group" aria-label="战局难度">
+                    {difficulties.map((v) => (
+                      <button key={v} aria-pressed={difficulty === v} onClick={() => setDifficulty(v)}>
+                        {v}
+                      </button>
+                    ))}
+                  </div>
+                  <p>{challengeDetails[difficulty].tip}</p>
+                </div>
                 <div className="row">
                   <input
                     value={name}
@@ -179,12 +192,15 @@ export function Archives({ close }: { close: () => void }) {
                       use({
                         name: name.trim(),
                         home,
+                        difficulty,
                         message:
                           '将以「' +
                           name.trim() +
                           '」之名从' +
                           zones[origin.zone] +
-                          '重新起兵，替换本卷武将、衣装和进度。',
+                          '重新起兵，难度「' +
+                          difficulty +
+                          '」，替换本卷武将、衣装和进度。',
                       })
                     }
                   >

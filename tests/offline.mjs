@@ -200,7 +200,7 @@ try {
   await p.locator('.board').waitFor()
   await p.locator('.dockBtn.draw:visible').first().click()
   await p.getByText('招募十次', { exact: true }).first().click()
-  await p.locator('.reveal .heroCard').first().waitFor()
+  await p.locator('.reveal:not(.single) .heroCard').nth(9).waitFor()
   assert.equal(await p.locator('.reveal .heroCard').count(), 10)
   await p.waitForTimeout(1200)
   await p.screenshot({ path: join(screens, '390-offline-ten.jpg'), quality: 92 })

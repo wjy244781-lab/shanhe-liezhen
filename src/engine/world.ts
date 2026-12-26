@@ -1,7 +1,7 @@
 import {
+  type Difficulty,
   seeded,
   rule,
-  clamp,
   words,
   type Player,
   type World,
@@ -12,31 +12,13 @@ import {
   type Guild,
 } from './types'
 import { mix } from './roster'
-import { forceValue } from './battle'
-import { spawnOptions, tiles, neighbors, throne, dist, ally, zones } from './map'
-import {
-  buildingIds,
-  accrue,
-  maxOrders,
-  orderSpan,
-  nowDay,
-  addOfficer,
-  grant,
-  holdings,
-  maxTroops,
-  landLimit,
-} from './economy'
+import { rivalTurn, rivals, rivalInterval } from './rivals'
+import { spawnOptions, tiles, neighbors, ally, zones } from './map'
+import { buildingIds, accrue, maxOrders, orderSpan, nowDay, addOfficer, grant, maxTroops } from './economy'
 import { form, canRead, note, notice } from './guild'
-import { newPeace, recalc, arrive, depart, forceOf, garrison, updateClaimant } from './war'
+import { newPeace, recalc, arrive, updateClaimant } from './war'
 export const soloId = 'lord'
 export const maxHumans = 11
-const botDefs = [
-  ['朔风骑', 12, 1, 50, 33],
-  ['渡江军', 17, 8, 41, 5],
-  ['鹰扬军', 4, 2, 24, 16],
-  ['锦官营', 8, 6, 1, 11],
-  ['并州狼骑', 6, 0, 144, 145],
-] as const
 export const seasonLength = 7 * 86400000
 const hour = 3600000
 export const onlineLimit = (w: World) => Object.values(w.lords).filter((l) => !l.bot).length
@@ -101,7 +83,7 @@ export function addPlayer(w: World, id: string, name: string, slot?: number, bot
   rule(home !== undefined, '该战局没有空闲的出生点')
   const p = (w.players[id] = initPlayer(id, w.now)),
     cpu = bot >= 0
-  const lead = cpu ? botDefs[bot][1] : 0
+  const lead = cpu ? rivals[bot].army[0] : 0
   const l: Lord = {
     id,
     name,
@@ -116,10 +98,12 @@ export function addPlayer(w: World, id: string, name: string, slot?: number, bot
     hall: 1,
     stage: 0,
     honor: 0,
-    bio: cpu ? '电脑诸侯' : '',
+    bio: cpu ? rivals[bot].bio : '',
   }
   w.lords[id] = l
-  const ids = cpu ? [lead, botDefs[bot][3], botDefs[bot][4]] : [0, 3, 2, 60, 61, 62, 68, 70, 84, 91, 109, 145]
+  const ids = cpu
+    ? [...rivals[bot].army, ...rivals[bot].guard]
+    : [0, 3, 2, 60, 61, 62, 68, 70, 84, 91, 109, 145]
   for (const n of ids) addOfficer(p, n)
   p.teams[0].ids = ids.slice(0, 3)
   p.teams[0].troops = maxTroops(p, 0)
@@ -140,9 +124,12 @@ export function createWorld(
   mode: World['mode'] = 'solo',
   title = '河洛风云',
   home?: number,
+  difficulty: Difficulty = '逐鹿',
 ) {
   const w: World = {
     version: 1,
+    difficulty: mode === 'solo' ? difficulty : '逐鹿',
+    aiTurn: 0,
     name: title,
     mode,
     creator: id,
@@ -166,65 +153,15 @@ export function createWorld(
   }
   addPlayer(w, id, words(name, 10, 1), home)
   const slots = [1, 4, 2, 3, 5, 6, 7, 0].map((i) => spawnOptions[i]).filter((a) => !w.land[a])
-  botDefs.forEach(([label], i) => addPlayer(w, 'npc' + i, label, slots[i], i))
+  const rng = seeded(mix(seed ^ 0x17653))
+  for (let i = slots.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1))
+    ;[slots[i], slots[j]] = [slots[j], slots[i]]
+  }
+  rivals.forEach(({ label }, i) => addPlayer(w, 'npc' + i, label, slots[i], i))
   form(w, 'npc1', '赤帆盟')
   form(w, 'npc2', '北辰盟')
   return w
-}
-function ai(w: World) {
-  const age = Math.floor((w.now - w.start) / 60000)
-  const rng = seeded(mix(w.seed + Math.floor(w.now / 5000)))
-  for (const l of Object.values(w.lords)) {
-    if (!l.bot) continue
-    const p = w.players[l.id],
-      s = p.teams[0]
-    if (s.order) continue
-    const lv = clamp(1 + Math.floor(age / 6), 1, 10)
-    const rank = clamp(1 + Math.floor(age / 1.8), 1, 32)
-    p.built.hall = lv
-    p.built.barracks = lv
-    p.built.college = Math.ceil(lv / 2)
-    for (const h of Object.values(p.roster)) {
-      h.lv = Math.max(rank, h.lv)
-      h.ability = Math.ceil(rank / 5)
-    }
-    s.troops = maxTroops(p, 0)
-    p.orders = maxOrders
-    p.stock.grain = 50000
-    recalc(w, p)
-    const guild = w.leagues[l.guild],
-      goal = guild?.target
-    const focus = goal !== undefined && guild.targetAt + 300000 > w.now ? goal : throne
-    const land = holdings(w, l.id)
-    const candidates = [...new Set(land.flatMap((t) => neighbors[t.id]))].filter(
-      (i) => !ally(w, l.id, w.land[i]?.by),
-    )
-    const value = forceValue(forceOf(w, p, 0))
-    const scored = candidates
-      .map((id) => {
-        const t = tiles[id],
-          owner = w.land[id]?.by
-        if (owner && (w.lords[owner].peace > w.now || w.land[id].until > w.now)) return { id, score: -1000 }
-        if (owner && age < 20) return { id, score: -1000 }
-        const ratio = forceValue(garrison(w, t)) / value
-        let score = -dist(id, focus) * 1.15 + Math.min(3, t.lv) * 0.6 + rng() * 2 - ratio * 4
-        if (t.town) score += 8
-        if (owner && !w.lords[owner].bot) score += 3
-        if (id === focus) score += 16
-        if (ratio > 1.05 || (w.lords[l.id].lands >= landLimit(p) && !t.town)) score -= 200
-        return { id, score }
-      })
-      .sort((a, b) => b.score - a.score)
-    for (const { id, score } of scored.slice(0, 4)) {
-      if (score < -150) break
-      try {
-        depart(w, p, 0, id, '征战', tiles[id].town ? '冲车' : '锋矢')
-        break
-      } catch {
-        /* a treaty or a second march made the target invalid */
-      }
-    }
-  }
 }
 export function finish(w: World, id: string, cause: string) {
   if (w.finished) return
@@ -277,6 +214,7 @@ export function nextSeason(w: World, id: string) {
   delete w.finished
   delete w.claimant
   w.votes = []
+  w.aiTurn = 0
   w.aiAt = w.now + 45000
   w.marches = []
   for (const g of Object.values(w.leagues)) {
@@ -392,8 +330,8 @@ export function advance(w: World, now: number) {
       })
     }
     if (!w.finished && w.aiAt <= at) {
-      w.aiAt = at + (w.mode === 'solo' ? 68000 : 95000)
-      ai(w)
+      w.aiAt = at + rivalInterval(w)
+      rivalTurn(w)
       changed = true
     }
     if (!w.finished && w.holdAt && w.holdAt <= at && w.claimant) {

@@ -1,0 +1,236 @@
+.difficulty .zonePick {
+  grid-template-columns: repeat(3, 1fr);
+}
+.difficulty .zonePick button {
+  padding: 7px;
+  letter-spacing: 3px;
+}
+.difficulty p {
+  margin-top: 6px;
+  color: #d8c69f;
+  font-size: 14px;
+}
+.checkRivals {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid #c3a7796b;
+  background:
+    linear-gradient(90deg, #172f2b 0%, #172f2bd9 35%, #10232469 60%, #0c191cde 95%),
+    url(./art/warCouncil.webp) 50% 53% / cover;
+  text-align: left;
+}
+.checkRivals b {
+  font: 400 23px var(--brush);
+  color: var(--sun);
+}
+.checkRivals span {
+  margin-left: auto;
+  font-size: 15px;
+  color: #fae1b0;
+}
+.rivalCover {
+  padding: 19px 28px 21px;
+  min-height: 146px;
+  background:
+    linear-gradient(90deg, #07171aef, #0c292aa3 42%, #0d1c2214 75%),
+    url(./art/warCouncil.webp) 57% 54% / cover;
+  text-shadow: 0 2px 4px #080e13;
+}
+.rivalCover h2 {
+  font: 400 35px var(--brush);
+  margin: 10px 0 4px;
+  color: #ffe1a0;
+}
+.rivalCover p,
+.rivalNote {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #ddd7bc;
+}
+.rivalTimes,
+.rivalName,
+.rivalName b,
+.rivalNumbers {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rivalTimes {
+  justify-content: space-between;
+  background: #1d3935;
+  border-block: 1px solid var(--line);
+  padding: 10px 22px;
+  font-size: 15px;
+  color: #d8d8bd;
+}
+.rivalTimes b {
+  color: var(--sun);
+  font-weight: 500;
+}
+.rivalRows article {
+  display: grid;
+  grid-template-columns: minmax(173px, 1.1fr) minmax(168px, 1fr) minmax(118px, 1fr) 110px;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 21px;
+  border-bottom: 1px solid var(--line);
+}
+.rivalName {
+  text-align: left;
+}
+.rivalName > span:last-child {
+  display: grid;
+  gap: 5px;
+}
+.rivalName b {
+  white-space: nowrap;
+  gap: 3px;
+  color: #ffe2ab;
+  font-size: 18px;
+  font-weight: 500;
+}
+.rivalName small,
+.rivalRows article p,
+.rivalNumbers {
+  font-size: 13px;
+  color: #b6c6b8;
+  line-height: 1.5;
+}
+.rivalNumbers {
+  justify-content: space-evenly;
+  gap: 6px;
+}
+.rivalNumbers span {
+  white-space: nowrap;
+  display: grid;
+  text-align: center;
+  gap: 4px;
+}
+.rivalNumbers b {
+  color: #f9e5bc;
+  font-weight: 400;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.rivalRows article > .btn {
+  justify-self: end;
+  padding: 7px 10px;
+  gap: 5px;
+  font-size: 14px;
+}
+.rivalNote {
+  padding: 14px 24px;
+  color: #bdc5b6;
+}
+@media (max-width: 780px) {
+  .rivalRows article {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 8px;
+    padding: 13px 15px;
+  }
+  .rivalNumbers {
+    justify-content: end;
+    gap: 17px;
+  }
+  .rivalRows article p {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .rivalRows article > .btn {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+@media (max-width: 490px) {
+  .rivalCover {
+    padding: 13px 16px 14px;
+    min-height: 123px;
+    background-position: 58% center;
+  }
+  .rivalCover h2 {
+    font-size: 28px;
+  }
+  .rivalTimes {
+    padding: 10px;
+    font-size: 13px;
+    gap: 4px;
+  }
+  .rivalRows article {
+    grid-template-columns: minmax(0, 1fr) 129px;
+    gap: 8px 4px;
+    padding: 12px;
+  }
+  .rivalName {
+    gap: 7px;
+  }
+  .rivalName b {
+    font-size: 16px;
+  }
+  .rivalNumbers {
+    gap: 10px;
+  }
+  .rivalNumbers span {
+    gap: 3px;
+    font-size: 12px;
+  }
+  .rivalNumbers b {
+    font-size: 14px;
+  }
+  .rivalNote {
+    padding: 14px;
+  }
+  .rivalRows article > .btn {
+    font-size: 13px;
+    padding: 6px;
+  }
+}
+@media (max-width: 370px) {
+  .rivalName .avatar {
+    max-width: 41px;
+    max-height: 41px;
+  }
+  .rivalName small,
+  .rivalRows article p,
+  .rivalTimes {
+    font-size: 12px;
+  }
+  .rivalNumbers {
+    gap: 7px;
+  }
+  .difficulty p {
+    font-size: 13px;
+  }
+}
+@media (max-width: 490px) {
+  .rivalRows article p {
+    grid-column: 1/-1;
+    padding-right: 97px;
+  }
+  .rivalRows article > .btn {
+    z-index: 1;
+  }
+  .rivalName b svg {
+    display: none;
+  }
+  .rivalName .avatar {
+    max-width: 47px;
+    max-height: 47px;
+  }
+  .rivalName b {
+    font-size: 16px;
+  }
+}
+@media (max-width: 365px) {
+  .rivalRows article {
+    grid-template-columns: minmax(0, 1fr) 116px;
+  }
+  .rivalName b {
+    font-size: 14px;
+  }
+  .rivalName .avatar {
+    max-width: 39px;
+    max-height: 39px;
+  }
+}

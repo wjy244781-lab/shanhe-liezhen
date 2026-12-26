@@ -417,7 +417,7 @@ function settle(w: World, p: Player, i: number, o: Order) {
         record(p, 'pvp')
         l.honor += 60
       } else if (t.town && leftWall > 0) {
-        w.damage[t.id] = { hp: leftWall, recover: w.now + 300000 }
+        w.damage[t.id] = { by: p.id, hp: leftWall, recover: w.now + 300000 }
         text += '城防 -' + siege + '，尚余 ' + leftWall + '。五分钟内继续进攻。'
       } else {
         claim(w, t.id, p.id)

@@ -44,7 +44,7 @@ export type Tile = {
   wall: number
 }
 export type Claim = { by: string; since: number; fort: number; develop: number; until: number }
-export type Siege = { hp: number; recover: number }
+export type Siege = { by?: string; hp: number; recover: number }
 export type Officer = {
   lv: number
   xp: number
@@ -222,7 +222,11 @@ export type Tally = {
 }
 export type RiverRecord = { attempts: number; points: number; best: number; wins: number }
 export type RiverEvent = { day: number; seats: number; records: Record<string, RiverRecord> }
+export const difficulties = ['安民', '逐鹿', '鏖兵'] as const
+export type Difficulty = (typeof difficulties)[number]
 export type World = {
+  difficulty?: Difficulty
+  aiTurn?: number
   river?: RiverEvent
   version: 1
   seed: number

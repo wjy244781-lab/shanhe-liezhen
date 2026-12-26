@@ -17,6 +17,8 @@ import './styles/forecast.css'
 import './styles/river.css'
 import './styles/drafts.css'
 import './styles/offline.css'
+import './styles/rivals.css'
+import { RivalBoard } from './ui/RivalBoard'
 import { River } from './ui/River'
 import { Frontier } from './ui/Frontier'
 import { frontier } from './engine/expansion'
@@ -80,6 +82,8 @@ function ScreenView({ page }: { page: Screen }) {
       return <Campaign />
     case 'quests':
       return <Quests />
+    case 'rivals':
+      return <RivalBoard />
     case 'season':
       return <Season />
     case 'profile':

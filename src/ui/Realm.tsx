@@ -1,3 +1,4 @@
+import { rivalStage } from '../engine/rivals'
 import { RiverLink } from './River'
 import { version } from '../../package.json'
 import { useState } from 'react'
@@ -139,7 +140,9 @@ export function Season() {
       }
     >
       <div className="seasonHead">
-        <Tag>第 {w.season} 季</Tag>
+        <Tag>
+          第 {w.season} 季 · {w.difficulty ?? '逐鹿'}
+        </Tag>
         <h2>{end ? '山河已定' : holder ? holder.name + ' 即将定鼎' : '问鼎洛阳'}</h2>
         <p>
           {end
@@ -151,6 +154,11 @@ export function Season() {
       </div>
       <div className="inset stack">
         {code && <RoomCode />}
+        <button className="checkRivals" aria-label="诸侯军情" onClick={() => open('rivals')}>
+          <b>诸侯军情</b>
+          <span>{end ? '已结算' : rivalStage(w)}</span>
+          <ChevronRight size={17} />
+        </button>
         {end ? (
           <>
             <Heading title="论功行赏" aside={<Tag>{p.medals[0]}</Tag>} />

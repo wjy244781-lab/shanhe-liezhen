@@ -2,6 +2,7 @@
  * A save is a plain, versioned snapshot. Derived map overlays are rebuilt. */
 import {
   own,
+  difficulties,
   rule,
   type World,
   type Player,
@@ -287,6 +288,8 @@ function inspect(w: World) {
       w.start > 0 &&
       w.start <= w.now &&
       at(w.aiAt) &&
+      (w.difficulty === undefined || difficulties.includes(w.difficulty)) &&
+      (w.aiTurn === undefined || num(w.aiTurn, 100000)) &&
       at(w.holdAt),
     '请选择本游戏的单人存档',
   )
@@ -337,7 +340,11 @@ function inspect(w: World) {
     ) &&
       Object.entries(w.damage).every(
         ([n, d]) =>
-          tileKey(n) && tiles[Number(n)].town && num(d.hp, tiles[Number(n)].wall, 1) && at(d.recover),
+          tileKey(n) &&
+          tiles[Number(n)].town &&
+          num(d.hp, tiles[Number(n)].wall, 1) &&
+          at(d.recover) &&
+          (d.by === undefined || own(w.lords, d.by)),
       ),
     '地块状态有误',
   )
