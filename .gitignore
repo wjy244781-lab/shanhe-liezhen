@@ -4,6 +4,7 @@ build/
 out/
 .local/
 data/
+backups/
 release/
 playwright-report/
 test-results/

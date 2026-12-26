@@ -6,10 +6,10 @@ import { tmpdir } from 'node:os'
 export async function serverHarness(file = 'dist/server.mjs') {
   const data = await mkdtemp(join(tmpdir(), 'shanhe-qa-'))
   let processRef, base
-  async function start() {
+  async function start(storage = data) {
     const service = spawn(process.execPath, [resolve(file)], {
       stdio: ['ignore', 'pipe', 'pipe'],
-      env: { ...process.env, GAME_DATA: data, PORT: '0', HOST: '127.0.0.1', SECURE_COOKIE: '0' },
+      env: { ...process.env, GAME_DATA: storage, PORT: '0', HOST: '127.0.0.1', SECURE_COOKIE: '0' },
     })
     processRef = service
     let stderr = ''
@@ -53,9 +53,9 @@ export async function serverHarness(file = 'dist/server.mjs') {
       return base
     },
     data,
-    async restart() {
+    async restart(storage = data) {
       await stop()
-      await start()
+      await start(storage)
     },
     close,
   }

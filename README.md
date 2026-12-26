@@ -55,13 +55,15 @@ npm run build
 npm start
 ```
 
-开发时可用 `npm run dev` 监听文件并重建。客户端输出至 `dist/web`，服务器为 `dist/server.mjs`。服务默认监听 127.0.0.1 的 4180 端口。联机数据写入当前目录下的 `data/`，打包时不会包含该目录。
+开发时可用 `npm run dev` 监听文件并重建。客户端输出至 `dist/web`，服务器为 `dist/server.mjs`。服务默认监听 127.0.0.1 的 4180 端口。联机数据写入当前目录下的 `data/`。发行包内附有 `backup.mjs`，可在开服时制作并校验备份。打包时不会包含存档或备份。
 
 | 命令 | 检查内容 |
 | --- | --- |
 | `npm run roster` | 根据游戏数据重新生成武将与衣装索引 |
 | `npm run check` | 严格 TypeScript 类型检查 |
 | `npm test` | 核心规则、抽卡分布、地图连通、战斗和跨季通关 |
+| `npm run test:room` | 11 账号满员联机、重试与热备份恢复 |
+| `npm run backup` | 备份当前联机数据库。校验与恢复见联机说明 |
 | `npm run verify` | 类型检查、单元测试、发行构建、联机与浏览器回归 |
 | `npm run package` | 构建、生成可直接游玩的 ZIP 和 SHA-256 文件 |
 | `npm run test:package` | 校验摘要、解压、断网打开单人游戏和独立启动服务器 |

@@ -78,6 +78,7 @@ export function Lobby({
   function enter(path: 'join' | 'create', room?: string) {
     action(async () => {
       const s = await request<Session>(path, {
+        asId: account.id,
         title,
         name: name || account.name?.slice(0, 10),
         code: room || code.trim(),
@@ -244,7 +245,7 @@ export function Lobby({
                   disabled={pending}
                   onClick={() =>
                     action(async () => {
-                      await request('logout', {})
+                      await request('logout', { asId: account.id })
                       login({})
                     })
                   }

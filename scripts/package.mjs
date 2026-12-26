@@ -14,6 +14,7 @@ try {
   await mkdir(path)
   await cp('dist/web', join(path, 'web'), { recursive: true })
   await cp('dist/server.mjs', join(path, 'server.mjs'))
+  await cp('scripts/backup.mjs', join(path, 'backup.mjs'))
   await cp('docs/ROSTER.md', join(path, 'ROSTER.md'))
   await cp('docs/PLAY.md', join(path, 'PLAY.md'))
   await cp('docs/OPERATIONS.md', join(path, 'OPERATIONS.md'))
@@ -32,6 +33,7 @@ try {
         '启动后浏览器打开 http://127.0.0.1:4180/ 。邀请其他设备前先阅读 OPERATIONS.md。',
         '账号和联机存档在 data 目录。关闭服务可在服务窗口按 Ctrl+C。',
         '',
+        '备份联机战局可运行 node backup.mjs create。校验和恢复步骤见 OPERATIONS.md。',
         '所有充值均为模拟操作，不会收取费用。',
       ].join('\r\n') +
       '\r\n',

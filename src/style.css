@@ -1334,3 +1334,31 @@ th {
     pointer-events: auto;
   }
 }
+
+.syncIssue {
+  position: absolute;
+  z-index: 60;
+  left: 50%;
+  top: max(12px, env(safe-area-inset-top));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  padding: 10px 18px;
+  white-space: nowrap;
+  color: var(--ivory);
+  background: #441e16f7;
+  border: 1px solid #daa76a;
+  box-shadow: 0 4px 14px #120c0a82;
+  font-size: 14px;
+}
+.syncIssue i {
+  width: 7px;
+  height: 7px;
+  margin-right: 9px;
+  background: #ff9e63;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #ff7f4b;
+}
+.syncIssue b {
+  color: var(--sun);
+}

@@ -218,6 +218,7 @@ async function api(req: IncomingMessage, res: ServerResponse, path: string, url:
   }
   if (!user) throw new HttpError(401, '登录已过期，请重新登录')
   const id = user.id
+  if (b.asId !== undefined && b.asId !== id) throw new HttpError(409, '登录账号已切换，请重新进入战局')
   limit(id, 200, 10000)
   if (path === 'logout') {
     write('DELETE FROM session WHERE hash=?', user.h)
@@ -237,7 +238,7 @@ async function api(req: IncomingMessage, res: ServerResponse, path: string, url:
     return respond(req, res, { code, world: view(w, id), id })
   }
   const code = words(b.code, 8, 8).toUpperCase()
-  if (!['join', 'act', 'poll'].includes(path)) throw new HttpError(404, '无此接口')
+  if (!['join', 'act', 'poll', 'resolve'].includes(path)) throw new HttpError(404, '无此接口')
   const read = path === 'poll'
   if (!read) limit('act' + id, 60, 10000)
   const data = tx(() => {
@@ -245,7 +246,8 @@ async function api(req: IncomingMessage, res: ServerResponse, path: string, url:
     const member = !!query('SELECT 1 FROM member WHERE uid=? AND room=?', id, code)
     if (!member && path !== 'join') throw new HttpError(403, '请先加入战局')
     let w = readWorld(code)
-    advance(w, now)
+    const previous = w.now
+    const changed = advance(w, now)
     let reply: unknown
     if (path === 'join' && !member) {
       rule(onlineLimit(w) < maxHumans, '战局已满')
@@ -254,18 +256,25 @@ async function api(req: IncomingMessage, res: ServerResponse, path: string, url:
       sync(w)
       write('INSERT INTO member VALUES(?,?)', id, code)
     }
-    if (path === 'act') {
+    if (path === 'act' || path === 'resolve') {
       const nonce = words(b.nonce, 48, 12)
       const prev = query('SELECT reply FROM receipt WHERE room=? AND uid=? AND nonce=?', code, id, nonce)
       if (prev) reply = JSON.parse(prev.reply)
       else {
-        const result = transact(w, id, b.action as Action, now, random)
-        w = result.world
-        reply = result.reply
+        // If neither attempt arrived, close the nonce in the same transaction as
+        // this check. A delayed packet cannot execute after we report failure.
+        if (path === 'resolve') reply = { aborted: true, text: '上次军令未送达，未执行' }
+        else {
+          const result = transact(w, id, b.action as Action, now, random)
+          w = result.world
+          reply = result.reply
+        }
         write('INSERT INTO receipt VALUES(?,?,?,?,?)', code, id, nonce, now, JSON.stringify(reply))
       }
     }
-    save(code, w)
+    // Passive income is fully derived from the last timestamp. Persist every
+    // command and timed transition, but coalesce idle polling across viewers.
+    if (!read || changed || w.now - previous >= 15000) save(code, w)
     return { id, code, world: view(w, id), reply }
   })
   if (!read) signal(code)

@@ -365,6 +365,7 @@ export function advance(w: World, now: number) {
       }
       const day = nowDay(at)
       if (p.day !== day) {
+        changed = true
         p.day = day
         p.daily = {}
         p.dailyTaken = []

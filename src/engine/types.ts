@@ -246,7 +246,14 @@ export type World = {
   votes: string[]
 }
 export type Action = { type: string; [key: string]: unknown }
-export type Reply = { text: string; draw?: ResultCard[]; report?: number; rewards?: Cost; focus?: number }
+export type Reply = {
+  aborted?: boolean
+  text: string
+  draw?: ResultCard[]
+  report?: number
+  rewards?: Cost
+  focus?: number
+}
 export type RNG = () => number
 export const own = (o: object, k: PropertyKey) => Object.prototype.hasOwnProperty.call(o, k)
 export function rule(ok: unknown, message: string): asserts ok {

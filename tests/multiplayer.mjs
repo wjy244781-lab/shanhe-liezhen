@@ -1,37 +1,8 @@
+import { Player } from './api-client.mjs'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { serverHarness } from './server-harness.mjs'
 const app = await serverHarness()
-class Player {
-  cookie = ''
-  async api(path, body, expected = 200) {
-    const r = await fetch(app.url + '/api/' + path, {
-      method: body ? 'POST' : 'GET',
-      headers: { 'X-Shanhe': '1', 'Content-Type': 'application/json', Cookie: this.cookie, Origin: app.url },
-      body: body ? JSON.stringify(body) : undefined,
-    })
-    const data = await r.json()
-    assert.equal(r.status, expected, path + ' ' + (data.error || ''))
-    if (r.headers.has('set-cookie')) {
-      const raw = r.headers.get('set-cookie')
-      assert.match(raw, /HttpOnly/)
-      this.cookie = raw.split(';')[0]
-    }
-    return data
-  }
-  act(action, expected, nonce = randomUUID()) {
-    return this.api('act', { code: this.code, action, nonce }, expected)
-  }
-  async enter(code, name) {
-    this.code = code
-    const s = await this.api('join', { code, name })
-    assert.equal(s.id, this.id)
-    return s.world
-  }
-  async poll() {
-    return (await this.api('poll', { code: this.code })).world
-  }
-}
 try {
   assert.equal((await (await fetch(app.url + '/api/health')).json()).ok, true)
   const page = await fetch(app.url)
@@ -40,9 +11,9 @@ try {
   const piece = await fetch(app.url + '/music/valley.mp3', { headers: { range: 'bytes=0-599' } })
   assert.equal(piece.status, 206)
   assert.equal((await piece.arrayBuffer()).byteLength, 600)
-  const a = new Player(),
-    b = new Player(),
-    c = new Player()
+  const a = new Player(app),
+    b = new Player(app),
+    c = new Player(app)
   assert.deepEqual(await a.api('session'), {})
   const password = randomUUID()
   const acc = await a.api('register', { name: '望江楼', password })
@@ -92,6 +63,9 @@ try {
   const pinned = (await a.act({ type: 'plan', tile: rally + 1, approach: '稳进' })).world
   assert.equal(pinned.players[a.id].goal.tile, rally + 1)
   assert.deepEqual(Object.keys((await b.poll()).players), [b.id])
+  await a.api('poll', { code, asId: b.id }, 409)
+  await a.api('act', { code, asId: b.id, action: { type: 'login' }, nonce: randomUUID() }, 409)
+  assert.equal((await a.poll()).players[a.id].checkin, -1)
   const timestamp = (await a.poll()).leagues[g].targetAt
   assert.ok(timestamp > 0)
   assert.equal((await c.poll()).leagues[g].target, undefined)
@@ -109,6 +83,14 @@ try {
   const paid = await Promise.all(Array.from({ length: 4 }, () => a.act(tier, 200, voucher)))
   assert.ok(paid.every((result) => result.world.players[a.id].stock.jade === balance + 1980))
   assert.equal((await a.poll()).players[a.id].transactions.length, 1)
+  const committed = await a.api('resolve', { code, nonce: voucher, asId: a.id })
+  assert.deepEqual(committed.reply, paid[0].reply)
+  const cancelledKey = randomUUID()
+  const cancelled = await a.api('resolve', { code, nonce: cancelledKey, asId: a.id })
+  assert.equal(cancelled.reply.aborted, true)
+  const late = await a.act(tier, 200, cancelledKey)
+  assert.deepEqual(late.reply, cancelled.reply)
+  assert.equal(late.world.players[a.id].transactions.length, 1)
   const nonce = randomUUID(),
     pull = { type: 'draw', banner: '群星入汉', n: 10, clan: '吴' }
   const same = await Promise.all(Array.from({ length: 3 }, () => a.act(pull, 200, nonce)))

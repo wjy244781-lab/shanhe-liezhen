@@ -310,6 +310,11 @@ function App() {
             onViewport={(id, x, y, z) => viewport({ id, x, y, z })}
           />
           <Hud view={view} board={board} />
+          {code && (!client.connected || client.reconciling) && (
+            <button className="syncIssue" aria-label="重新同步" onClick={() => void client.refresh()}>
+              <i /> {client.reconciling ? '核对上次军令中' : '联机暂时中断'}　<b>重试</b>
+            </button>
+          )}
           {stack.map((s, i) => (
             <AppContext.Provider
               value={{ ...ctx, page: s, depth: i + 1 }}

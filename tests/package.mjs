@@ -23,6 +23,8 @@ let service, browser
 try {
   execFileSync('unzip', ['-q', file, '-d', tmp])
   assert.ok(!existsSync(join(dir, 'data')))
+  assert.ok(!existsSync(join(dir, 'backups')))
+  assert.equal(await readFile(join(dir, 'backup.mjs'), 'utf8'), await readFile('scripts/backup.mjs', 'utf8'))
   for (const book of ['PLAY.md', 'OPERATIONS.md', 'ROSTER.md']) {
     assert.equal(await readFile(join(dir, book), 'utf8'), await readFile(join('docs', book), 'utf8'))
   }
@@ -54,6 +56,19 @@ try {
   await p.close()
   service = await serverHarness(join(dir, 'server.mjs'))
   assert.deepEqual(await (await fetch(service.url + '/api/health')).json(), { ok: true, version })
+  const run = (...args) =>
+    JSON.parse(
+      execFileSync(process.execPath, [join(dir, 'backup.mjs'), ...args], {
+        cwd: dir,
+        env: { ...process.env, GAME_DATA: service.data, GAME_BACKUPS: join(tmp, 'backups') },
+        encoding: 'utf8',
+      }),
+    )
+  const copy = run('create')
+  assert.equal(run('check', copy.dir).sha256, copy.sha256)
+  const recovered = join(tmp, 'recovered')
+  assert.equal(run('restore', copy.dir, recovered).sha256, copy.sha256)
+  await service.restart(recovered)
   const html = await (await fetch(service.url)).text()
   assert.match(html, /山河列阵/)
   console.log(

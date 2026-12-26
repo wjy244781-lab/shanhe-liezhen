@@ -610,6 +610,77 @@ async function mobile(w, h) {
   await p.close()
   console.log(w + '×' + h + ' 离线包手机视口与触摸通过')
 }
+async function receipt() {
+  const p = await open(1280, 768)
+  await btn(p, '联机征战').click()
+  await btn(p, '初次征战，注册账号').click()
+  await p.locator('[autocomplete=username]').fill('飞鸿客')
+  await p.locator('[type=password]').fill('local-qa-receipt')
+  await btn(p, '注册并登录').click()
+  await btn(p, '创建战局').click()
+  await p.locator('.board').waitFor()
+  let forwarded = true,
+    actionCount = 0,
+    requests = [],
+    settled = []
+  await p.route('**/api/act', async (route) => {
+    const data = route.request().postDataJSON()
+    if (data.action.type !== 'charge') return route.continue()
+    requests.push(data)
+    // Drop both replies after the commit, then drop both requests before the commit.
+    if (forwarded) {
+      const response = await route.fetch()
+      assert.equal(response.status(), 200)
+    }
+    actionCount++
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '{' })
+  })
+  await p.route('**/api/resolve', async (route) => {
+    const res = await route.fetch()
+    settled.push(await res.json())
+    await route.fulfill({ response: res })
+  })
+  await dock(p, 'shop')
+  await name(p, '模拟充值').click()
+  async function charge() {
+    await shown(p, '.storeItem .gold').click()
+    await btn(p, '确认模拟').click()
+    await btn(p, '重新同步').waitFor()
+  }
+  await charge()
+  await snap(p, '1280-check-receipt')
+  assert.equal(actionCount, 2)
+  assert.equal(requests[0].nonce, requests[1].nonce)
+  await btn(p, '重新同步').click()
+  await btn(p, '重新同步').waitFor({ state: 'hidden' })
+  const own = settled[0].world.players[settled[0].id]
+  assert.equal(own.transactions.length, 1)
+  assert.equal(own.stock.jade, 4040)
+  assert.equal(requests[0].asId, settled[0].id)
+  forwarded = false
+  await charge()
+  assert.equal(actionCount, 4)
+  assert.equal(requests[2].nonce, requests[3].nonce)
+  assert.notEqual(requests[0].nonce, requests[2].nonce)
+  await p.reload()
+  await btn(p, '联机征战').click()
+  await shown(p, '.roomList button').click()
+  await p.locator('.board').waitFor()
+  await p.waitForFunction(() => !Object.keys(sessionStorage).some((k) => k.startsWith('slz.order.')))
+  const result = settled.at(-1)
+  assert.equal(result.reply.aborted, true)
+  assert.equal(result.world.players[result.id].transactions.length, 1)
+  assert.equal(result.world.players[result.id].stock.jade, 4040)
+  // A stale tab must never render the response for a different account.
+  await p.route('**/api/poll', async (route) => {
+    const r = await route.fetch()
+    const body = await r.json()
+    await route.fulfill({ json: { ...body, id: 'changed' } })
+  })
+  await shown(p, '.entrance').waitFor()
+  await p.close()
+  console.log('回执核对通过 · 提交后两次丢回包只执行一次，送达前双中断在刷新后核销，身份发生变化退回标题')
+}
 async function online() {
   const a = await open(1280, 720),
     b = await open(390, 844)
@@ -696,6 +767,7 @@ try {
     portrait: () => mobile(390, 844),
     landscape: () => mobile(820, 390),
     online,
+    receipt,
   }
   for (const c of process.argv.slice(2)) assert.ok(Object.hasOwn(cases, c), '未知浏览器测试 ' + c)
   for (const [name, run] of Object.entries(cases))
