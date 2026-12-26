@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useState, useLayoutEffect, useMemo, useRef } from 'react'
+import { Albums } from './Albums'
+import { backs, costumeNames } from '../engine/roster'
 import { ArrowDown, ArrowUp, Check, Plus, Search, Shirt, X } from 'lucide-react'
 import { heroes, arts, armEdge, arms, clans, bonds, links, techniques, type Hero } from '../engine/roster'
 import {
@@ -66,15 +68,62 @@ export function Gallery({
   const [order, sort] = useState('默认')
   const filtered = list.filter(
     (h) =>
-      (!text || [h.name, h.skill, h.role, h.arm, h.clan].some((v) => v.includes(text))) &&
+      (!text ||
+        [h.name, h.skill, h.role, h.arm, h.clan, arts[h.art].name, costumeNames[h.id]].some((v) =>
+          v.includes(text),
+        )) &&
       (clan === '全部' || h.clan === clan) &&
       (arm === '兵种' || h.arm === arm[0]) &&
       (rank === '星级' || h.rarity === Number(rank[0])),
   )
+  if (order === '未得') filtered.sort((a, b) => Number(!!p.roster[a.id]) - Number(!!p.roster[b.id]))
+  if (order === '星级') filtered.sort((a, b) => b.rarity - a.rarity)
+  if (order === '最新') filtered.reverse()
   if (order === '等级') filtered.sort((a, b) => (p.roster[b.id]?.lv ?? 0) - (p.roster[a.id]?.lv ?? 0))
   if (order === '进阶') filtered.sort((a, b) => (p.roster[b.id]?.rank ?? 0) - (p.roster[a.id]?.rank ?? 0))
   if (order === '信物') filtered.sort((a, b) => (p.roster[b.id]?.copies ?? 0) - (p.roster[a.id]?.copies ?? 0))
   if (order === '已得') filtered.sort((a, b) => Number(!!p.roster[b.id]) - Number(!!p.roster[a.id]))
+  // The world clock updates twice per second. Keep card subtrees between ticks for unchanged lineups.
+  const pick = useRef(onClick)
+  useLayoutEffect(() => {
+    pick.current = onClick
+  }, [onClick])
+  const signature =
+    filtered
+      .map(({ id }) => {
+        const o = p.roster[id]
+        return o ? [id, o.lv, o.rank, o.copies, o.dress, assigned(p, id)].join('/') : String(id)
+      })
+      .join(',') +
+    '|' +
+    chosen?.join(',')
+  const cards = useMemo(
+    () =>
+      filtered.map((h) => {
+        const o = p.roster[h.id],
+          slot = assigned(p, h.id)
+        return (
+          <Card
+            key={h.id}
+            id={h.id}
+            officer={o}
+            missing={!o && mode === 'normal'}
+            active={chosen?.includes(h.id)}
+            extra={
+              mode === 'redeem' ? (
+                <span className="cardFlag">勋 {[12, 45, 140][h.rarity - 3]}</span>
+              ) : slot >= 0 && mode === 'normal' ? (
+                <span className="cardFlag">第{nums[slot]}军</span>
+              ) : o?.copies ? (
+                <span className="cardFlag">信物 {o.copies}</span>
+              ) : null
+            }
+            onClick={() => pick.current(h.id)}
+          />
+        )
+      }),
+    [mode, signature],
+  )
   return (
     <>
       <div className="filterBar">
@@ -82,7 +131,7 @@ export function Gallery({
           <Search size={15} />
           <input
             aria-label="搜索武将"
-            placeholder="武将 / 战法"
+            placeholder="武将 / 战法 / 衣装"
             value={text}
             onChange={(e) => search(e.target.value.trim())}
           />
@@ -106,37 +155,13 @@ export function Gallery({
         )}
         {mode !== 'wish' && (
           <select value={order} aria-label="排序" onChange={(e) => sort(e.target.value)}>
-            {['默认', '等级', '进阶', '信物', '已得'].map((s) => (
+            {['默认', '等级', '进阶', '信物', '已得', '未得', '星级', '最新'].map((s) => (
               <option key={s}>{s}</option>
             ))}
           </select>
         )}
       </div>
-      <div className="galleryList">
-        {filtered.map((h) => {
-          const o = p.roster[h.id],
-            slot = assigned(p, h.id)
-          return (
-            <Card
-              key={h.id}
-              id={h.id}
-              officer={o}
-              missing={!o && mode === 'normal'}
-              active={chosen?.includes(h.id)}
-              extra={
-                mode === 'redeem' ? (
-                  <span className="cardFlag">勋 {[12, 45, 140][h.rarity - 3]}</span>
-                ) : slot >= 0 && mode === 'normal' ? (
-                  <span className="cardFlag">第{nums[slot]}军</span>
-                ) : o?.copies ? (
-                  <span className="cardFlag">信物 {o.copies}</span>
-                ) : null
-              }
-              onClick={() => onClick(h.id)}
-            />
-          )
-        })}
-      </div>
+      <div className="galleryList">{cards}</div>
       {!filtered.length && <Empty>没有符合条件的武将</Empty>}
     </>
   )
@@ -157,8 +182,10 @@ export function Heroes() {
         </Btn>
       }
     >
-      <Tabs options={['麾下', '图鉴', '羁绊']} value={tab} onChange={change} />
-      {tab !== '羁绊' ? (
+      <Tabs options={['麾下', '图鉴', '画册', '羁绊']} value={tab} onChange={change} />
+      {tab === '画册' ? (
+        <Albums start={page?.id} />
+      ) : tab !== '羁绊' ? (
         <Gallery list={tab === '麾下' ? roster : heroes} onClick={(id) => open('hero', { id })} />
       ) : (
         <div className="inset">
@@ -321,6 +348,14 @@ export function HeroInfo() {
                 </div>
               )}
               <div className="row wrap">
+                {h.rarity === 5 && (
+                  <Btn tiny disabled={p.selected === h.id} onClick={() => send({ type: 'wish', id: h.id })}>
+                    {p.selected === h.id ? '当前心愿' : '设为心愿'}
+                  </Btn>
+                )}
+                <Btn tiny onClick={() => open('heroes', { tab: '画册', id: backs.indexOf(h.panel) })}>
+                  所在画卷
+                </Btn>
                 {links
                   .filter((v) => v.members.includes(id))
                   .map((v) => (
@@ -443,7 +478,7 @@ export function Outfit() {
     h = heroes[id],
     o = p.roster[id]
   const styles = stylesFor(id)
-  const [look, setLook] = useState(o?.dress || 'paint')
+  const [look, setLook] = useState(page?.tab ?? (o?.dress || 'paint'))
   const chosen = styles.find((s) => s.id === look) ?? styles[0]
   const bought = !chosen.id || o?.styles.includes(chosen.id),
     equipped = o?.dress === chosen.id
@@ -494,8 +529,14 @@ export function Outfit() {
             {!bought && <CostLine cost={cost} />}
           </Btn>
         ) : (
-          <Btn onClick={() => open('draw')}>前往招募</Btn>
+          <Btn onClick={() => open('hero', { id })}>武将详情</Btn>
         )}
+        <button
+          className="link goAlbum"
+          onClick={() => open('heroes', { tab: '画册', id: backs.indexOf(h.panel) })}
+        >
+          同卷画册 ›
+        </button>
       </div>
     </Panel>
   )

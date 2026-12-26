@@ -15,7 +15,7 @@ function army(ids: number[], troops = 1800, lv = 1, formation = 0, manual = 0): 
     morale: 100,
   }
 }
-test('所有 360 名武将、战法、兵书和阵型的回放能复原最终兵力', (t) => {
+test('所有 504 名武将、战法、兵书和阵型的回放能复原最终兵力', (t) => {
   const rng = seeded(562),
     random = (n: number) => Math.floor(rng() * n)
   const pool = () => {
@@ -33,7 +33,7 @@ test('所有 360 名武将、战法、兵书和阵型的回放能复原最终兵
   const fields: LandKind[] = ['丘陵', '沃野', '矿脉', '渡口', '帝都', '林地', '郡城', '要关']
   const skills = new Set<number>()
   let turns = 0
-  for (let j = 0; j < 3600; j++) {
+  for (let j = 0; j < 6000; j++) {
     const a = pool(),
       b = pool(),
       aa = structuredClone(a),
@@ -71,7 +71,7 @@ test('所有 360 名武将、战法、兵书和阵型的回放能复原最终兵
     assert.deepEqual(b, bb)
     assert.equal(f.win, f.leftHp > 0 && f.leftHp / troopCount(a) > f.rightHp / troopCount(b))
   }
-  t.diagnostic('3600 战，' + turns + ' 个回放事件，触发 ' + skills.size + ' 名武将的专属战法')
+  t.diagnostic('6000 战，' + turns + ' 个回放事件，触发 ' + skills.size + ' 名武将的专属战法')
   assert.equal(skills.size, heroes.length)
 })
 test('初始阵容可稳定开局，演武末章有可行胜利阵容', (t) => {

@@ -1,0 +1,48 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import sharp from 'sharp'
+import { readFile } from 'node:fs/promises'
+import { heroes, backs, panelColumns } from '../src/engine/roster'
+import { roster } from '../scripts/roster'
+
+test('图鉴与游戏同源，全部普通及典藏画像可解码且无空白或整块重复', async (t) => {
+  assert.ok(roster === (await readFile('docs/ROSTER.md', 'utf8')), '请用 npm run roster 刷新武将手册')
+  const seen = new Set<string>()
+  const art = await readFile('docs/ART.md', 'utf8')
+  for (const [id, key] of backs.entries()) {
+    const cols = panelColumns(key),
+      rows = cols - 1
+    const list = heroes.filter((h) => h.panel === key)
+    assert.equal(list.length, cols * rows)
+    assert.deepEqual(
+      list.map((h) => h.cell),
+      Array.from({ length: cols * rows }, (_, j) => j),
+    )
+    for (const name of [key, 'skin' + id]) {
+      assert.ok(art.includes('## ' + name + '.webp'), name)
+      const atlas = sharp('public/art/' + name + '.webp')
+      const { width, height } = await atlas.metadata()
+      assert.ok(width >= 1000 && height >= 1000 && width === height, name)
+      const size = 16,
+        stride = cols * size
+      const pixels = await atlas
+        .resize(stride, rows * size, { fit: 'fill' })
+        .greyscale()
+        .raw()
+        .toBuffer()
+      for (const h of list) {
+        const l = (h.cell % cols) * size,
+          top = Math.floor(h.cell / cols) * size
+        const focal = []
+        for (let y = 2; y < size - 2; y++)
+          for (let x = 2; x < size - 2; x++) focal.push(pixels[(top + y) * stride + l + x])
+        const sig = Buffer.from(focal).toString('base64')
+        assert.ok(Math.max(...focal) - Math.min(...focal) > 18, h.name + ' 空白图')
+        assert.ok(!seen.has(sig), h.name + ' 重复图 ' + name)
+        seen.add(sig)
+      }
+    }
+  }
+  assert.equal(seen.size, 2 * heroes.length)
+  t.diagnostic(backs.length * 2 + ' 张图集，' + seen.size + ' 个不同画像区域')
+})

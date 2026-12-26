@@ -17,7 +17,7 @@ import {
   type Action,
   type Team,
 } from './types'
-import { heroes, mix, byName } from './roster'
+import { heroes, mix, byName, pools } from './roster'
 import {
   tiles,
   neighbors,
@@ -146,10 +146,9 @@ export function garrison(w: World, t: Tile, training = false): Force {
   const ids: number[] = []
   const seed = mix(w.seed + t.id * 17 + lv),
     rng = seeded(seed)
-  const low = lv >= 8 ? 0 : lv >= 5 ? 60 : 180,
-    high = lv >= 8 ? 60 : lv >= 5 ? 180 : heroes.length
+  const pool = pools[lv >= 8 ? 2 : lv >= 5 ? 1 : 0]
   while (ids.length < 3) {
-    const id = Math.floor(rng() * (high - low)) + low
+    const id = pool[Math.floor(rng() * pool.length)]
     if (!ids.includes(id)) ids.push(id)
   }
   return {

@@ -56,7 +56,7 @@ async function snap(p, n) {
   const overflow = await p.evaluate(() =>
     [
       ...document.querySelectorAll(
-        '.battleStats,.statsGrid,.archiveBody,.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
+        '.albumBody,.volumeList,.albumIntro,.albumSelect,.albumRewards,.folio,.battleStats,.statsGrid,.archiveBody,.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
       ),
     ]
       .filter(
@@ -129,7 +129,7 @@ async function stockSite() {
   await close(p)
   await dock(p, 'heroes')
   await name(p, '图鉴').click()
-  assert.equal(await p.locator('.galleryList .heroCard').count(), 360)
+  assert.equal(await p.locator('.galleryList .heroCard').count(), 504)
   await snap(p, '09-catalog')
   await p.getByLabel('搜索武将').fill('董承')
   assert.equal(await p.locator('.galleryList .heroCard').count(), 1)
@@ -205,6 +205,51 @@ async function stockSite() {
     '单人浏览器流程通过 · 地图、城建、行军、军务、战报、招募、图鉴、衣装、编队、商行、列传、同盟、导出、导入、续玩',
   )
 }
+async function albums() {
+  for (const [w, h] of [
+    [1440, 900],
+    [390, 844],
+    [820, 390],
+    [360, 710],
+  ]) {
+    const p = await open(w, h)
+    await btn(p, '单人征战').click()
+    await dock(p, 'heroes')
+    await btn(p, '画册').click()
+    const jade = (await save(p)).players.lord.stock.jade
+    await snap(p, w + '-vol1')
+    await btn(p, '领取奖励').click()
+    await p.locator('.albumRewards .done').waitFor()
+    assert.equal((await save(p)).players.lord.stock.jade, jade + 80)
+    if (w === 1440) await p.locator('.volumeList button').nth(26).click()
+    else await p.getByLabel('选择画卷').selectOption('26')
+    await btn(p, '司马徽 · 兰亭墨雨').waitFor()
+    await p.locator('.toast').waitFor({ state: 'hidden' })
+    await snap(p, w + '-album')
+    await btn(p, '看本相').click()
+    assert.match(await p.locator('.folio .portrait i').first().getAttribute('style'), /moon11/)
+    await btn(p, '看典藏').click()
+    await btn(p, '司马徽 · 兰亭墨雨').click()
+    assert.match(await p.locator('.wardrobe .bigPortrait .paint i').getAttribute('style'), /skin26/)
+    await snap(p, w + '-albumPaint')
+    await btn(p, '同卷画册 ›').click()
+    await btn(p, '司马徽 · 兰亭墨雨').waitFor()
+    if (w !== 1440) {
+      await btn(p, '下一卷').click()
+      await btn(p, '轲比能 · 鹤羽骄阳').waitFor()
+      await btn(p, '上一卷').click()
+    }
+    await close(p)
+    await dock(p, 'heroes')
+    await btn(p, '图鉴').click()
+    await p.getByLabel('搜索武将').fill('兰亭墨雨')
+    assert.equal(await p.locator('.galleryList .heroCard').count(), 12)
+    await p.getByLabel('搜索武将').fill('观星')
+    await btn(p, '司马徽').waitFor()
+    await p.close()
+  }
+  console.log('群英画册通过 · 电脑及三种触屏视口、领取、切换本相与典藏、回看同卷和检索')
+}
 async function combat() {
   const p = await open(1440, 900)
   const { w, index } = duels()
@@ -251,7 +296,7 @@ async function combat() {
     await close(p)
   }
   await p.close()
-  console.log('战斗视觉回归通过 · 六组真实战报、技能画面、暂停定位、倍速、战绩')
+  console.log('战斗视觉回归通过 · 八组真实战报、技能画面、暂停定位、倍速、战绩')
 }
 async function army() {
   const p = await open(1440, 900)
@@ -450,6 +495,7 @@ try {
     solo: stockSite,
     archives,
     army,
+    albums,
     combat,
     portrait: () => mobile(390, 844),
     landscape: () => mobile(820, 390),

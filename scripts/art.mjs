@@ -24,7 +24,7 @@ for (const name of all) {
       .toFile(dest)
   }
   const prompt = await readFile(path.join(src, name + '.txt'), 'utf8').catch(() => null)
-  if (prompt) meta.push('## ' + name + '.webp\n\n' + prompt.trim() + '\n')
+  if (prompt) meta.push('## ' + name + '.webp\n\n' + prompt.trim().replace(/[ \t]+$/gm, '') + '\n')
   console.log(
     name,
     width,
@@ -35,7 +35,7 @@ for (const name of all) {
 }
 await writeFile(
   'docs/ART.md',
-  '# 《山河列阵》原画档案\n\n以下是内置 imagegen 生成的游戏原画与图集所用提示词。发行文件位于 public/art，已转为 WebP。skin0 至 skin25 分别参考 leads、crowns、blades、orchid、star1 至 star3、moon1 至 moon10、river1 至 river9 中对应位置的原创立绘。\n\n' +
+  '# 《山河列阵》原画档案\n\n以下是内置 imagegen 生成的游戏原画与图集所用提示词。发行文件位于 public/art，已转为 WebP。skin0 至 skin37 分别参考 leads、crowns、blades、orchid、star1 至 star3、moon1 至 moon10、river1 至 river9、moon11 至 moon22 中对应位置的原创立绘。\n\n' +
     meta.join('\n'),
 )
 if (process.argv.includes('--review')) {

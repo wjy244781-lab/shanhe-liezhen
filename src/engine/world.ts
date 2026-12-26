@@ -291,6 +291,7 @@ export function nextSeason(w: World, id: string) {
       p = (w.players[l.id] = initPlayer(l.id, w.now))
     for (const k of [
       'roster',
+      'albums',
       'medals',
       'pity',
       'lucky',

@@ -1,3 +1,4 @@
+import { supplements } from './chronicles'
 /** 阵营表示本作剧本中的归属。人物取材含史传、古典文学与民间传说。 */
 export const clans = ['蜀', '魏', '吴', '群', '汉', '晋'] as const
 export const arms = ['枪', '骑', '弓', '盾'] as const
@@ -14,7 +15,11 @@ export const backs = [
   'star3',
   ...Array.from({ length: 10 }, (_, i) => 'moon' + (i + 1)),
   ...Array.from({ length: 9 }, (_, i) => 'river' + (i + 1)),
+  ...supplements.map((_, i) => 'moon' + (i + 11)),
 ]
+
+export const panelColumns = (key: string) =>
+  key.startsWith('river') ? 5 : key.startsWith('moon') || key.startsWith('star') ? 4 : 3
 
 // 姓名/兵种，所有卡共用稳定的数字编号，增补人物只在末尾追加。
 export const books = [
@@ -44,7 +49,9 @@ export const books = [
   '吴张纮弓 吴虞翻弓 吴阚泽弓 吴步骘盾 吴张温弓 吴诸葛瑾弓 吴吕范盾 吴吕据枪 吴吕岱盾 吴周鲂弓 吴留赞枪 吴董袭枪 吴贺齐骑 吴全琮骑 吴朱治弓 吴朱据盾 吴凌操枪 吴陈表盾 吴陆绩弓 吴陆凯枪',
   '群李傕骑 群郭汜骑 群樊稠枪 群张济骑 群徐荣盾 群牛辅枪 群李儒弓 群董旻盾 群胡轸枪 群段煨骑 群韩遂骑 群马铁枪 群马休骑 群阎行枪 群成公英弓 群杨秋骑 群侯选盾 群程银骑 群成宜枪 群李堪盾',
   '群袁谭盾 群袁尚骑 群袁熙弓 群高览枪 群淳于琼盾 群审配弓 群逢纪弓 群郭图弓 群许攸弓 群麴义弓 汉刘虞盾 群陶谦弓 汉孔融弓 群刘繇骑 群严白虎盾 群纪灵枪 群张鲁弓 蜀周仓盾 汉蔡邕弓 汉董承盾',
+  ...supplements.map((book) => book.entries.map((entry) => entry[0]).join(' ')),
 ]
+export const coreBooks = books.length - supplements.length
 
 export const arts = [
   { name: '穿云', text: '突袭后军，造成一次高额兵刃伤害。', kind: 'pierce' },
@@ -54,7 +61,7 @@ export const arts = [
   { name: '激扬', text: '号令全军本轮与次轮伤害提高，并攻击敌军前排。', kind: 'rally' },
   { name: '流焰', text: '火攻全军，附加两次灼烧，雨中威力下降。', kind: 'fire' },
   { name: '摧锋', text: '连击当前敌人，舍弃部分防护，全力爆发。', kind: 'duel' },
-  { name: '惑心', text: '对敌军后排施计，并使其下次攻击伤害大幅下降。', kind: 'weaken' },
+  { name: '惑心', text: '对敌军后排施计，并使其接下来两次行动的威力大幅下降。', kind: 'weaken' },
   { name: '春生', text: '为全军恢复兵力并清除灼烧。', kind: 'heal' },
   { name: '金汤', text: '为全队增添可吸收伤害的护盾，并回击敌军。', kind: 'guard' },
   { name: '筹谋', text: '智取敌军全体，越到后期威力越高。', kind: 'storm' },
@@ -65,6 +72,18 @@ export const arts = [
   { name: '破甲', text: '破开前军护甲、重创其后方一人。', kind: 'break' },
   { name: '回澜', text: '治疗并保护最危急的友军，解除其控制。', kind: 'support' },
   { name: '反戈', text: '自身积累护盾，重击敌方兵力最多者。', kind: 'block' },
+  { name: '夹击', text: '袭击前后两军，目标相同时追加一次合击。', kind: 'flank' },
+  { name: '澄心', text: '解除全军眩晕、虚弱、灼烧与破甲。恢复全军，并护住最危急的友军。', kind: 'cleanse' },
+  { name: '机弩', text: '连发三弩，每击锁定当前兵力最多者。最后一击使其破甲。', kind: 'ballista' },
+  { name: '疑阵', text: '佯攻先锋，削弱其下一次攻击，同时以伏兵眩晕敌方后军。', kind: 'feint' },
+  { name: '济世', text: '为兵力比例最低者恢复兵力并解除灼烧，再对当下最危急的一人施救。', kind: 'remedy' },
+  { name: '涌潮', text: '涤去己方全军灼烧，水攻击敌全军。在雨天或渡口威力额外提升。', kind: 'flood' },
+  { name: '擒将', text: '优先袭击中军，目标被眩晕、破甲或虚弱时追击一次。', kind: 'capture' },
+  { name: '擂鼓', text: '使全军振奋并解除眩晕。为先锋施盾，挥军进击。', kind: 'drum' },
+  { name: '逆刃', text: '斩击前军并给自己附加护盾。自身剩余兵力越少，斩击越强。', kind: 'fury' },
+  { name: '观星', text: '预判兵力最多敌军的行动，消除其振奋并使其虚弱，救治最危急的友军。', kind: 'divine' },
+  { name: '巡营', text: '保护先锋和后军，以盾击退敌军先锋。独守时只对自己施盾一次。', kind: 'patrol' },
+  { name: '火矢', text: '火箭袭击后军并引燃。若目标已经着火，改为引爆残焰。雨中威力下降。', kind: 'brand' },
 ] as const
 export type SkillKind = (typeof arts)[number]['kind']
 const signatures = [
@@ -165,20 +184,23 @@ books.forEach((r, i) =>
       name = entry.slice(1, -1),
       clan = entry[0] as Clan,
       arm = entry.at(-1) as Arm
-    costumeNames[id] ??= wardrobeSeries[i]
-    const rarity: Rarity = id < 60 ? 5 : id < 180 ? 4 : 3
+    const supplement = supplements[i - coreBooks]
+    const variant = supplement?.entries[cell]
+    costumeNames[id] ??= supplement?.title ?? wardrobeSeries[i]
+    const rarity: Rarity = variant?.[1] ?? (id < 60 ? 5 : id < 180 ? 4 : 3)
     const v = mix(id + 123),
       a = schools[arm],
-      art = primary[id] ?? a[v % a.length]
-    const physical = [0, 1, 3, 6, 11, 12, 13, 15, 17].includes(art),
-      support = [8, 16, 9, 4].includes(art)
+      art = variant?.[3] ?? primary[id] ?? a[v % a.length]
+    const physical = [0, 1, 3, 6, 11, 12, 13, 15, 17, 18, 20, 24, 26, 28].includes(art),
+      support = [8, 16, 9, 4, 19, 22, 25, 27].includes(art)
     const base = 22 + rarity * 8,
       spread = (n: number) => (v >>> n) % 15
     const atk = base + spread(0) + (physical ? 23 : 0) + (arm === '骑' ? 6 : 0)
     const def = base + spread(4) + (arm === '盾' ? 24 : arm === '枪' ? 15 : 5)
     const wit = base + spread(8) + (physical ? 0 : 26)
     const spd = base + spread(12) + (arm === '骑' ? 20 : arm === '弓' ? 14 : arm === '枪' ? 9 : 1)
-    const skill = signatures[id] ?? colors[id % 20] + nouns[Math.floor(id / 20)] + arts[art].name
+    const skill =
+      variant?.[2] ?? signatures[id] ?? colors[id % 20] + nouns[Math.floor(id / 20)] + arts[art].name
     heroes.push({
       id,
       name,
@@ -199,6 +221,7 @@ books.forEach((r, i) =>
   }),
 )
 export const byName = Object.fromEntries(heroes.map((h) => [h.name, h.id])) as Record<string, number>
+export const pools = [3, 4, 5].map((r) => heroes.filter((h) => h.rarity === r).map((h) => h.id))
 export const links = [
   ['桃园故交', '刘备 关羽 张飞'],
   ['五虎扬威', '关羽 张飞 赵云 马超 黄忠'],
@@ -217,6 +240,43 @@ export const links = [
   ['汉末清流', '卢植 朱儁 皇甫嵩'],
   ['定蜀之役', '姜维 钟会 邓艾'],
   ['凤鸣山河', '关银屏 星彩 鲍三娘 马云禄'],
+  ['襄阳知己', '司马徽 庞德公 黄承彦 诸葛亮 庞统'],
+  ['济世苍生', '张仲景 华佗 皇甫谧'],
+  ['百工巧思', '马钧 黄月英 诸葛亮'],
+  ['青史丹书', '陈寿 韦昭 谯周'],
+  ['白马连营', '公孙瓒 赵云 田豫'],
+  ['旌出塞北', '轲比能 蹋顿 阎柔 牵招'],
+  ['南山藤甲', '兀突骨 木鹿大王 朵思大王 孟获 祝融'],
+  ['南中三洞', '金环三结 董荼那 阿会喃'],
+  ['鸾书寄远', '蔡琰 蔡贞姬 蔡邕'],
+  ['白绢藏诏', '董承 董贵人 刘协 伏寿'],
+  ['荆襄继业', '蔡夫人 刘表 刘琦'],
+  ['折节西来', '刘璋 张松 法正'],
+  ['蜀汉后贤', '董厥 樊建 姜维 诸葛瞻'],
+  ['南境孤臣', '吕凯 李恢'],
+  ['夷陵并进', '冯习 张南 沙摩柯 刘备'],
+  ['西川遗志', '黄崇 诸葛尚 诸葛瞻 张遵'],
+  ['北伐节钺', '魏延 姜维 王平 廖化 张翼'],
+  ['曹门虎骑', '曹纯 曹休 曹真 曹洪'],
+  ['正始清谈', '王弼 何晏 夏侯玄'],
+  ['襄樊坚壁', '曹仁 满宠 庞德 于禁'],
+  ['淮南余烈', '文钦 文鸯 毌丘俭 诸葛诞'],
+  ['勇冠江表', '太史慈 太史享 孙策'],
+  ['白衣渡江', '吕蒙 陆逊 蒋钦 潘璋'],
+  ['江表虎臣', '程普 韩当 黄盖 周泰 甘宁'],
+  ['江东父子', '周处 周鲂'],
+  ['江东诸陆', '陆逊 陆抗 陆景 陆晏 陆机'],
+  ['东吴文枢', '张昭 张纮 顾雍 严畯 步骘'],
+  ['公瑾遗风', '周瑜 周循 周胤 小乔'],
+  ['琅琊诸葛', '诸葛亮 诸葛瑾 诸葛诞 诸葛恪'],
+  ['关东义旗', '张邈 鲍信 桥瑁 王匡 袁绍'],
+  ['乱世徐州', '陶谦 陈珪 陈登 糜竺'],
+  ['洛阳飞骑', '吕布 高顺 张辽 曹性 陈宫'],
+  ['云台旧梦', '管亥 张曼成 波才 程远志 邓茂'],
+  ['卧牛故垒', '裴元绍 周仓 关羽'],
+  ['竹林清韵', '嵇康 阮籍 山涛 向秀 刘伶 阮咸 王戎'],
+  ['楼船渡江', '王濬 王浑 司马伷 杜预'],
+  ['洛阳文采', '陆机 潘岳 左棻'],
 ].map(([name, names]) => ({ name, members: names.split(' ').map((n) => byName[n]) }))
 export function bonds(ids: number[]) {
   const team = ids.map((i) => heroes[i])

@@ -6,7 +6,7 @@ import {
   type ButtonHTMLAttributes,
 } from 'react'
 import { X, ChevronLeft, Check, Star, ChevronRight, Wind, CloudFog, Sun, CloudRain } from 'lucide-react'
-import { heroes, clans, backs } from '../engine/roster'
+import { heroes, clans, backs, panelColumns } from '../engine/roster'
 import { items } from '../engine/economy'
 import {
   type World,
@@ -326,7 +326,7 @@ export function Panel({
 }
 export const portraits = (id: number, dress = '') => {
   const h = heroes[id] || heroes[0],
-    n = h.panel.startsWith('river') ? 5 : h.panel.startsWith('moon') || h.panel.startsWith('star') ? 4 : 3
+    n = panelColumns(h.panel)
   const m = n - 1
   const file = dress === 'paint' ? 'skin' + backs.indexOf(h.panel) : h.panel
   const px = Math.round(((h.cell % n) * 10000) / (n - 1)) / 100

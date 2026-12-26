@@ -14,12 +14,12 @@ const fixed =
     values.shift() ?? 0.55
 
 test('将册、战法、羁绊及各章出场人物均可索引', () => {
-  assert.equal(heroes.length, 360)
+  assert.equal(heroes.length, 504)
   assert.equal(new Set(heroes.map((h) => h.name)).size, heroes.length)
   assert.equal(new Set(heroes.map((h) => h.skill)).size, heroes.length)
   assert.deepEqual(
     pools.map((s) => s.length),
-    [180, 120, 60],
+    [240, 180, 84],
   )
   assert.equal(books.length, backs.length)
   assert.equal(costumeNames.length, heroes.length)
@@ -31,7 +31,7 @@ test('将册、战法、羁绊及各章出场人物均可索引', () => {
     assert.ok(!slots.has(slot))
     slots.add(slot)
     assert.ok(backs.includes(h.panel))
-    assert.ok(h.cell < (h.id < 24 ? 6 : h.id < 180 ? 12 : 20))
+    assert.ok(h.cell < (h.id < 24 ? 6 : h.panel.startsWith('river') ? 20 : 12))
     assert.ok(stylesFor(h.id).find((s) => s.id === 'paint')?.label)
   }
   for (const link of links) for (const n of link.members) assert.ok(heroes[n])

@@ -149,10 +149,25 @@ function action(c: C, f: Battle, turn: Turn, hit: Hit, i: number, t: number, poi
   const kind = special ? arts[hero.art].kind : 'basic'
   const aid = hit.amt < 0 || hit.note === '恢复' || hit.note === '已满' || hit.note === '振奋'
   const shield = hit.shield !== undefined,
-    fire = kind === 'fire' || turn.title === '灼烧'
-  const magic = ['stun', 'storm', 'weaken'].includes(kind)
-  const arrows = kind === 'volley' || (!special && hero.arm === '弓' && turn.title === '普攻')
-  const color = shield || !!hit.absorbed ? ice : aid ? life : fire ? flame : magic ? violet : gold
+    fire = kind === 'fire' || kind === 'brand' || turn.title === '灼烧'
+  const magic = ['stun', 'storm', 'weaken', 'divine', 'feint'].includes(kind)
+  const arrows =
+    kind === 'volley' ||
+    kind === 'ballista' ||
+    kind === 'brand' ||
+    (!special && hero.arm === '弓' && turn.title === '普攻')
+  const water = kind === 'flood'
+  const color = water
+    ? '#6ae8fc'
+    : shield || !!hit.absorbed
+      ? ice
+      : aid
+        ? life
+        : fire
+          ? flame
+          : magic
+            ? violet
+            : gold
   const phase = (t - i * 0.038) / 0.84
   if (phase <= 0 || phase > 1.1) return
   const dir = turn.actor < 3 ? 1 : -1
@@ -200,6 +215,20 @@ function action(c: C, f: Battle, turn: Turn, hit: Hit, i: number, t: number, poi
           u = (impact * 1.3 + rand()) % 1
         glow(c, { x: x + u * 16 * s, y: b.y - h * s * u }, s * (41 - 29 * u), j % 3 ? flame : gold)
       }
+    } else if (water) {
+      for (let j = 0; j < 3; j++) {
+        const v = impact * 1.4 - j * 0.16
+        if (v <= 0 || v > 1) continue
+        arc(
+          c,
+          { x: b.x, y: b.y + s * (30 - v * 33) },
+          s * (24 + 65 * v),
+          j % 2 ? ice : color,
+          s * (6 - v * 5),
+          0.38,
+        )
+      }
+      sparks(c, b, impact, seed, 1.2 * s, ice, -72, 23)
     } else if (magic) {
       if (impact < 0.65) bolt(c, b, s, impact, seed)
       arc(c, b, s * (20 + impact * 62), ice, s * 3, 0.5)

@@ -143,6 +143,7 @@ export type Player = {
   built: Record<Building, number>
   works: Work[]
   roster: Record<number, Officer>
+  albums?: number[]
   teams: Team[]
   reserve: number
   orders: number

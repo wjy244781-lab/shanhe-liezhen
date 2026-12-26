@@ -23,6 +23,9 @@ let service, browser
 try {
   execFileSync('unzip', ['-q', file, '-d', tmp])
   assert.ok(!existsSync(join(dir, 'data')))
+  for (const book of ['PLAY.md', 'OPERATIONS.md', 'ROSTER.md']) {
+    assert.equal(await readFile(join(dir, book), 'utf8'), await readFile(join('docs', book), 'utf8'))
+  }
   assert.ok((await stat(join(dir, 'start.sh'))).mode & 0o100)
   const executablePath = [
     process.env.CHROME_PATH,

@@ -1,4 +1,4 @@
-import { heroes, costumeNames, clans, type Clan, type Rarity } from './roster'
+import { heroes, costumeNames, pools, clans, type Clan, type Rarity } from './roster'
 import { addOfficer, pay, record, grant } from './economy'
 import {
   rule,
@@ -35,7 +35,7 @@ export const storeGoods: { name: string; desc: string; price: Cost; gift: Cost }
   { name: '招贤令匣', desc: '获得 10 枚招贤令', price: { badge: 150 }, gift: { seal: 10 } },
   { name: '军功犒赏', desc: '获得 500 玉璧', price: { badge: 75 }, gift: { jade: 500 } },
 ]
-export const pools = [3, 4, 5].map((r) => heroes.filter((h) => h.rarity === r).map((h) => h.id))
+export { pools }
 export const bannerInfo = [
   {
     name: packs[0],

@@ -200,6 +200,14 @@ export function fight(left: Force, right: Force, weather: Weather, terrain: Land
         hits.push(result)
         return result.amt
       }
+      const rain = weather === '雨' && a.manual !== 6 ? 0.66 : 1
+      const ignite = (e: F, amount: number) => {
+        if (!e.fire || e.burn <= amount) {
+          e.burn = amount
+          e.burningFrom = a.index
+        }
+        e.fire = 2
+      }
       switch (skill) {
         case 'pierce':
           hit(back, 1.85)
@@ -223,14 +231,8 @@ export function fight(left: Force, right: Force, weather: Weather, terrain: Land
           break
         case 'fire':
           foe.forEach((e) => {
-            const rain = weather === '雨' && a.manual !== 6 ? 0.66 : 1
             hit(e, 0.55 * rain, true, '灼烧')
-            const burn = support * 0.22 * rain
-            if (!e.fire || e.burn <= burn) {
-              e.burn = burn
-              e.burningFrom = a.index
-            }
-            e.fire = 2
+            ignite(e, support * 0.22 * rain)
           })
           break
         case 'duel':
@@ -291,6 +293,85 @@ export function fight(left: Force, right: Force, weather: Weather, terrain: Land
           hits.push(shield(a, base * 0.94))
           hit(strong(foe), 1.39)
           break
+        case 'flank':
+          hit(front, 1)
+          hit(back, 1.07)
+          if (front === back) hit(front, 0.43)
+          break
+        case 'cleanse': {
+          const target = low(allies)
+          allies.forEach((u) => {
+            u.stun = u.fire = u.weak = u.exposed = 0
+            hits.push(heal(u, support * 0.48))
+          })
+          hits.push(shield(target, support * 0.61))
+          break
+        }
+        case 'ballista':
+          for (let i = 0; i < 3 && enemies().length; i++) {
+            const e = strong(enemies())
+            if (i === 2) e.exposed = Math.max(e.exposed, round + 1)
+            hit(e, 0.68, false, i === 2 ? '破甲' : '')
+          }
+          break
+        case 'feint':
+          front.weak = Math.max(1, front.weak)
+          back.stun = 1
+          hit(front, 0.61, true, '虚弱')
+          hit(back, 0.77, true, '眩晕')
+          break
+        case 'remedy':
+          for (let i = 0; i < 2; i++) {
+            const u = low(allies)
+            u.fire = 0
+            hits.push(heal(u, support * (i ? 0.71 : 1.17)))
+          }
+          break
+        case 'flood':
+          allies.forEach((u) => {
+            u.fire = 0
+          })
+          foe.forEach((e) => hit(e, weather === '雨' || terrain === '渡口' ? 0.85 : 0.66, true, '水攻'))
+          break
+        case 'capture': {
+          const u = foe.find((e) => e.pos === 1) ?? front
+          hit(u, 1.63)
+          if (u.stun || u.exposed >= round || u.weak) hit(u, 1.14, false, '追击')
+          break
+        }
+        case 'drum':
+          allies.forEach((u) => {
+            u.stun = 0
+            u.boost = round + 1
+            hits.push({ to: u.index, amt: 0, note: '振奋' })
+          })
+          hits.push(shield(allies[0], support * 0.51))
+          hit(front, 0.68, true)
+          break
+        case 'fury':
+          hit(front, 1.35 + 1.49 * (1 - a.hp / a.max))
+          hits.push(shield(a, base * 0.49))
+          break
+        case 'divine': {
+          const u = strong(foe)
+          u.boost = 0
+          u.weak = Math.max(1, u.weak)
+          hit(u, 1.14, true, '虚弱')
+          hits.push(heal(low(allies), support * 0.64))
+          break
+        }
+        case 'patrol':
+          hits.push(shield(allies[0], base * 0.72))
+          if (allies.length > 1) hits.push(shield(allies.at(-1)!, base * 0.56))
+          hit(front, 0.98)
+          break
+        case 'brand': {
+          const burning = back.fire > 0
+          hit(back, (burning ? 2.36 : 1.3) * rain, true, burning ? '引爆' : '灼烧')
+          if (burning) back.fire = 0
+          else ignite(back, support * 0.28 * rain)
+          break
+        }
         case 'basic':
           hit(a.manual === 7 ? back : front, 1, a.wit > a.atk + 10)
       }

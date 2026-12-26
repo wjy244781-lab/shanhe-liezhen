@@ -2,7 +2,7 @@
 
 汉末群雄题材的中文沙盘策略游戏。开府、招募与编队，从一块沃野打到帝都洛阳。可以在本机单人开局，也可以邀请朋友共用一片大地图。全部充值为模拟操作，不会付款。
 
-[下载最新游戏包](https://github.com/wjy244781-lab/shanhe-liezhen/releases/latest) · [玩法手册](docs/PLAY.md) · [联机与存档](docs/OPERATIONS.md) · [设计记录](docs/DESIGN.md) · [原画制作](docs/ART.md)
+[下载最新游戏包](https://github.com/wjy244781-lab/shanhe-liezhen/releases/latest) · [玩法手册](docs/PLAY.md) · [武将与衣装索引](docs/ROSTER.md) · [联机与存档](docs/OPERATIONS.md) · [设计记录](docs/DESIGN.md) · [原画制作](docs/ART.md) · [发行检查](docs/QA.md)
 
 ![山河列阵标题画面](docs/screens/01-title.jpg)
 
@@ -17,7 +17,7 @@
 
 ![九州地图](docs/screens/02-world.jpg)
 
-[择地起兵](docs/screens/15-origins.jpg) · [行军路线预览](docs/screens/18-path.jpg) · [火攻](docs/screens/duel-fire.jpg) · [逐将战绩](docs/screens/duel-breakdown.jpg)
+[择地起兵](docs/screens/15-origins.jpg) · [行军路线预览](docs/screens/18-path.jpg) · [火攻](docs/screens/duel-fire.jpg) · [水攻](docs/screens/22-flood.jpg) · [逐将战绩](docs/screens/duel-breakdown.jpg)
 
 | 主城营建 | 十连招募 |
 | --- | --- |
@@ -25,11 +25,15 @@
 | 战斗回放 | 典藏衣装 |
 | ![战斗](docs/screens/duel-thunder.jpg) | ![衣装](docs/screens/10-outfit.jpg) |
 
+![典藏画册与武将本相](docs/screens/19-collection.jpg)
+
+[水镜清谈](docs/screens/20-scholars.jpg) · [手机画册](docs/screens/21-handheld.jpg)
+
 ## 游戏内容
 
 - 54 × 60 的六边形地图，九州、45 座城关和五路电脑势力。一局最多 11 位真人，支持组建同盟、共享前线、协防、集结、停战及分频道聊天。
-- 360 位取材于史传、古典小说和民间传说的武将。每人一套重绘的典藏衣装，另有两种绘卷效果。三类招募、心愿、保底、功勋兑换和招募记录。
-- 四支可配置部队，前中后三将、四类兵种、五种阵型、战法、兵书和羁绊。侦察、长途士气、屯田、扫荡、驻防和攻城，可在五种地形战场复盘，查看逐将战绩。
+- 504 位取材于史传、古典小说和民间传说的武将。每人一套重绘的典藏衣装，另有两种绘卷效果。38 卷画册，各有三档收集奖励。三类招募、心愿、保底、功勋兑换和招募记录。
+- 四支可配置部队，前中后三将、四类兵种、五种阵型、30 类战法、八种兵书和 54 组人物羁绊。侦察、长途士气、屯田、扫荡、驻防和攻城，可在五种地形战场复盘，查看逐将战绩。
 - 十二种建筑、五项科技、征兵、交易、主线与每日军务、签到和 24 关列传。占领含洛阳在内的三座城关并守满两分钟，可提前结算。七日届满按势力决胜，跨季保留长期养成。
 - 原创国风美术与配乐，资源随包提供。电脑和手机浏览器均有布局，桌面支持快捷键，触屏支持双指缩放。
 
@@ -45,6 +49,7 @@ npm start
 
 | 命令 | 检查内容 |
 | --- | --- |
+| `npm run roster` | 根据游戏数据重新生成武将与衣装索引 |
 | `npm run check` | 严格 TypeScript 类型检查 |
 | `npm test` | 核心规则、抽卡分布、地图连通、战斗和跨季通关 |
 | `npm run verify` | 类型检查、单元测试、发行构建、联机与浏览器回归 |

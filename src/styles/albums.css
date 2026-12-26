@@ -1,0 +1,456 @@
+/* A shelf of full-colour scrolls, bound to collection progress. */
+.panel.bookPage .panelBody:has(.albumView) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.albumView {
+  display: grid;
+  grid-template-columns: 206px minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  color: #f1ddb5;
+  background:
+    linear-gradient(120deg, #0c211ee8, #0f2929dc),
+    url(./art/archive.webp) center/cover;
+}
+.volumeShelf,
+.albumBody {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.volumeShelf {
+  border-right: 1px solid var(--line);
+  background: #0813105c;
+}
+.volumeShelf header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 51px;
+  padding: 7px 19px;
+  border-bottom: 1px solid var(--line);
+  font-size: 18px;
+  color: var(--sun);
+}
+.volumeList,
+.albumScroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.volumeList {
+  position: relative;
+  padding: 4px 0;
+}
+.volumeList button {
+  width: 100%;
+  height: 45px;
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  padding: 0 18px;
+  color: #c4cec1;
+  border-left: 3px solid transparent;
+  border-bottom: 1px solid #dec09110;
+}
+.volumeList button[aria-current='true'] {
+  color: #ffe4a1;
+  border-left-color: #f1c781;
+  background: linear-gradient(90deg, #ae80404f, #ae80401c);
+}
+.volumeList b {
+  letter-spacing: 0.08em;
+  font-size: 16px;
+  white-space: nowrap;
+}
+.volumeShelf small {
+  font-size: 12px;
+  font-family: var(--sans);
+  color: #b29e74;
+}
+.volumeShelf small:last-child,
+.volumeShelf button svg {
+  margin-left: auto;
+}
+.volumeShelf button svg {
+  color: #ffc572;
+}
+.albumSelect {
+  display: none;
+}
+.albumScroll {
+  flex: 1;
+  min-height: 0;
+}
+.albumIntro {
+  padding: 21px 24px 16px;
+  position: relative;
+  border-bottom: 1px solid #edd19659;
+  min-height: 144px;
+  background:
+    linear-gradient(90deg, #071b18aa 0%, #071b1866 50%, transparent),
+    url(./art/archive.webp) center 57% / cover;
+  text-shadow: 0 2px 5px #000;
+}
+.albumHeading {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+}
+.albumHeading span {
+  font-size: 13px;
+  border: 1px solid #efa67399;
+  background: #883322d9;
+  color: #ffeabe;
+  padding: 3px 7px;
+  white-space: nowrap;
+}
+.albumHeading h2 {
+  font: 400 34px/1 var(--brush);
+  color: #ffe8b6;
+  letter-spacing: 0.08em;
+}
+.albumIntro p {
+  max-width: min(63%, 484px);
+  color: #e6e9d8;
+  line-height: 1.65;
+  font-size: 14px;
+  margin: 8px 0 4px;
+  text-wrap: pretty;
+}
+.albumIntro small {
+  font-size: 13px;
+  color: #e4c58e;
+}
+.albumIntro .btn {
+  position: absolute;
+  right: 18px;
+  bottom: 17px;
+  background: #122826e8;
+  border-color: #c4a678c9;
+  color: #f9dfaa;
+  min-height: 34px;
+}
+.folio {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 13px;
+  padding: 19px 21px 24px;
+}
+.folio.long {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.folio button {
+  aspect-ratio: 0.695;
+  min-width: 0;
+  position: relative;
+  border: 1px solid #c3a56c88;
+  outline: 1px solid #f6da9b33;
+  outline-offset: -4px;
+  isolation: isolate;
+  box-shadow: 0 5px 12px #07060566;
+  overflow: hidden;
+  background: #102322;
+}
+.folio button .portrait {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.folio .portrait i {
+  transition: transform 0.35s ease;
+}
+.folio button > span {
+  position: absolute;
+  top: 4%;
+  right: 6%;
+  writing-mode: vertical-rl;
+  font-family: var(--serif);
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 1px;
+  background: #8b2c1ded;
+  border: 1px solid #f5c187a8;
+  color: #ffeecc;
+  padding: 4px 0;
+  box-shadow: 0 2px 4px #2c140868;
+}
+.folio button.collected {
+  border-color: #f2d495;
+}
+.folio button > div:last-child {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 32% 3px 9px;
+  background: linear-gradient(transparent, #0e1513cd 66%, #080f0d);
+  text-shadow: 0 2px 5px #161208;
+}
+.folio b {
+  font: 400 clamp(18px, 1.8vw, 26px)/1.15 var(--brush);
+  color: #fff0c3;
+}
+.folio small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: #efcea0;
+}
+.albumRewards {
+  flex: none;
+  min-height: 70px;
+  padding: 9px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  background: #132a28;
+  border-top: 1px solid var(--line);
+}
+.albumRewards > div {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.albumRewards .btn {
+  min-width: 108px;
+}
+.albumRewards small {
+  font-size: 14px;
+  color: #d1d9c6;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.albumRewards .done {
+  opacity: 0.56;
+}
+.albumRewards .eligible small {
+  color: var(--sun);
+}
+.lookPane .goAlbum {
+  font-size: 14px;
+  color: #e4ce9e;
+}
+@media (hover: hover) {
+  .volumeList button:hover {
+    color: #fff1c9;
+    background-color: #e5cd9712;
+  }
+  .folio button:hover .portrait i {
+    transform: scale(1.075);
+  }
+  .folio button:hover {
+    border-color: #ffdf9f;
+  }
+}
+@media (max-width: 992px) {
+  .albumView {
+    grid-template-columns: 178px minmax(0, 1fr);
+  }
+  .volumeList button {
+    padding-inline: 11px;
+    gap: 9px;
+  }
+  .folio,
+  .folio.long {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 15px;
+    gap: 12px;
+  }
+  .albumRewards {
+    gap: 6px;
+    min-height: 60px;
+    padding: 7px 13px;
+  }
+  .albumRewards > div {
+    flex-direction: column;
+    gap: 1px;
+  }
+  .albumRewards .cost .amt {
+    font-size: 14px;
+  }
+  .albumRewards small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 760px), (max-height: 520px) and (orientation: landscape) {
+  .albumView {
+    display: flex;
+    flex-direction: column;
+  }
+  .albumBody {
+    flex: 1;
+  }
+  .volumeShelf,
+  .albumIntro .btn,
+  .albumHeading {
+    display: none;
+  }
+  .albumSelect {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .albumSelect select {
+    font-size: 15px;
+    min-width: 0;
+    max-width: 190px;
+    flex: 1;
+    padding: 6px 1px;
+    text-align: center;
+  }
+  .albumSelect .btn {
+    padding: 5px 11px;
+    white-space: nowrap;
+  }
+  .albumSelect .iconBtn {
+    width: 32px;
+    height: 32px;
+    flex: none;
+  }
+  .albumIntro {
+    min-height: 84px;
+    padding: 12px 16px;
+  }
+  .albumIntro p {
+    font-size: 13px;
+    margin: 0 0 5px;
+    max-width: 75%;
+    line-height: 1.55;
+  }
+  .albumIntro small {
+    font-size: 12px;
+  }
+  .albumRewards {
+    gap: 4px;
+    padding: 6px 10px;
+  }
+  .albumRewards .btn {
+    font-size: 14px;
+    min-width: 85px;
+    min-height: 34px;
+    padding: 8px;
+  }
+  .albumRewards .cost .amt {
+    font-size: 13px;
+    gap: 2px;
+  }
+  .albumRewards .sprite {
+    height: 18px !important;
+    width: 18px !important;
+  }
+  .folio,
+  .folio.long {
+    gap: 10px;
+    padding: 12px;
+  }
+  .folio button > div:last-child {
+    padding-bottom: 6px;
+  }
+  .folio button > span {
+    font-size: 11px;
+  }
+}
+@media (max-width: 540px) {
+  .folio,
+  .folio.long {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 8px;
+    padding: 11px;
+  }
+  .folio b {
+    font-size: 20px;
+  }
+  .folio small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 375px) {
+  .albumSelect {
+    padding: 4px;
+    gap: 1px;
+  }
+  .albumSelect select {
+    font-size: 13px;
+  }
+  .albumSelect .btn svg {
+    display: none;
+  }
+  .folio b {
+    font-size: 17px;
+  }
+  .albumRewards {
+    padding-inline: 6px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .albumSelect {
+    padding: 3px 14px;
+  }
+  .albumIntro {
+    padding: 7px 14px;
+    min-height: 56px;
+  }
+  .albumIntro p {
+    margin-bottom: 2px;
+    max-width: 85%;
+  }
+  .albumRewards {
+    min-height: 45px;
+  }
+  .albumRewards > div {
+    flex-direction: row;
+    gap: 5px;
+  }
+  .folio,
+  .folio.long {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    max-width: 810px;
+    margin: auto;
+  }
+}
+
+.albumSelect .btn {
+  margin-left: auto;
+}
+@media (max-width: 992px) {
+  .pairHead,
+  .folio button.secondLook {
+    display: none;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .albumBody {
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .albumSelect {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #132a28;
+  }
+  .albumScroll {
+    overflow: visible;
+  }
+  .albumRewards {
+    min-height: 53px;
+  }
+  .folio button.secondLook,
+  .pairHead {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .game:has(.albumView) .toast {
+    top: auto;
+    bottom: 17%;
+    font-size: 13px;
+  }
+}

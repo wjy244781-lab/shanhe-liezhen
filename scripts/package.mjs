@@ -14,6 +14,7 @@ try {
   await mkdir(path)
   await cp('dist/web', join(path, 'web'), { recursive: true })
   await cp('dist/server.mjs', join(path, 'server.mjs'))
+  await cp('docs/ROSTER.md', join(path, 'ROSTER.md'))
   await cp('docs/PLAY.md', join(path, 'PLAY.md'))
   await cp('docs/OPERATIONS.md', join(path, 'OPERATIONS.md'))
   await writeFile(
