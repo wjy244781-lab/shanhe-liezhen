@@ -447,7 +447,7 @@ export function March() {
       ),
   )
   const s = p.teams[slot]
-  const [plan, setPlan] = useState<Plan>(t.town && kind === '征战' ? '冲车' : s.plan)
+  const [plan, setPlan] = useState<Plan>(page?.plan ?? (t.town && kind === '征战' ? '冲车' : s.plan))
   const tr = useMemo(
     () => travel(w, p, slot, id, kind),
     [w.serial, slot, id, w.marches.length, l.lands, kind, s.guard, s.troops, p.built.inn],

@@ -1,15 +1,17 @@
 import type { Battle } from '../engine/types'
 import { heroes } from '../engine/roster'
 import { breakdown } from '../engine/replay'
-import { Avatar, fmt, Tag, useGame } from './shared'
+import { Avatar, fmt, Tag, useGame, Btn } from './shared'
 export function BattleStats({
   battle: f,
   cursor,
   defense,
+  review,
 }: {
   battle: Battle
   cursor: number
   defense: boolean
+  review: () => void
 }) {
   const { p } = useGame()
   const { units, stats, unattributed } = breakdown(f, cursor)
@@ -68,6 +70,11 @@ export function BattleStats({
           </article>
         )
       })}
+      {cursor === f.rounds.length && (
+        <Btn onClick={review} className="reviewButton">
+          战后推演
+        </Btn>
+      )}
       <p className="hint">
         随回放进度统计。伤害与承伤只计算实际兵损，吸收为护盾抵消的伤害。
         {unattributed ? '旧战报中有 ' + unattributed + ' 点灼烧伤害未记录施放者。' : ''}

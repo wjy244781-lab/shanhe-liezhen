@@ -348,7 +348,14 @@ function Playback({ report }: { report: Report }) {
             </div>
           )}
         </div>
-        {details && <BattleStats battle={f} cursor={cursor} defense={!!report.defense} />}
+        {details && (
+          <BattleStats
+            battle={f}
+            cursor={cursor}
+            defense={!!report.defense}
+            review={() => open('analysis', { data: report })}
+          />
+        )}
         {ended && !all && !details && (
           <div className="finalVeil">
             <div className={'finalBanner ' + (report.won ? '' : 'defeat')}>

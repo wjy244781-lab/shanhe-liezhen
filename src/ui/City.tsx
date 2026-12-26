@@ -83,7 +83,7 @@ export function StockLine() {
 export function City() {
   const { l, p, now, open, confirm, send, w, page } = useGame()
   const [tab, change] = useState(page?.tab || '城建')
-  const [active, choose] = useState<Building>('hall')
+  const [active, choose] = useState<Building>(page?.building ?? 'hall')
   const stock = income(w, p)
   const work = p.works.find((x) => x.kind === active),
     k = buildings[active],

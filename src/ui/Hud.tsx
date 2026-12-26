@@ -13,7 +13,7 @@ import {
   Minus,
   LocateFixed,
   MessageCircleMore,
-  BookOpen,
+  Feather,
   Gift,
   Crown,
   Menu,
@@ -251,9 +251,9 @@ export function Hud({ view, board }: { view: Viewpoint; board: React.RefObject<B
           <Mail />
           <small>信笺</small>
         </button>
-        <button onClick={() => open('guide')} title="指南">
-          <BookOpen />
-          <small>指南</small>
+        <button onClick={() => open('advice')} aria-label="军师" title="军师">
+          <Feather />
+          <small>军师</small>
         </button>
       </div>
       <div className="messageBar">

@@ -1,14 +1,12 @@
+import { throne } from '../engine/map'
+import { nearby } from '../engine/counsel'
 import { holdings } from '../engine/economy'
-import { tiles, throne, dist, neighbors } from '../engine/map'
 import type { Context, Page } from './shared'
 
 export function smartTarget(g: Context) {
   const { w, p, l } = g
   if (g.expansion?.next !== undefined) return g.expansion.next
-  const front = holdings(w, p.id)
-  const next = [...new Set(front.flatMap((t) => neighbors[t.id]))].filter((n) => !w.land[n])
-  const score = (id: number) => tiles[id].lv * 3 + dist(id, throne) * 0.9 + Number(tiles[id].town) * 16
-  return next.sort((a, b) => score(a) - score(b))[0] ?? l.home
+  return nearby(w, p)[0]?.id ?? l.home
 }
 export function goTask(g: Context, to: string) {
   if (to === 'target') return g.focus(smartTarget(g))

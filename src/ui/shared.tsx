@@ -11,6 +11,8 @@ import { items } from '../engine/economy'
 import {
   type World,
   type Player,
+  type Building,
+  type Plan,
   type Lord,
   type Reply,
   type Action,
@@ -37,6 +39,8 @@ export type Page =
   | 'battle'
   | 'story'
   | 'treasures'
+  | 'advice'
+  | 'analysis'
   | 'river'
   | 'quests'
   | 'guild'
@@ -59,6 +63,8 @@ export type Page =
   | 'outfit'
 export interface Screen {
   name: Page
+  building?: Building
+  plan?: Plan
   id?: number
   slot?: number
   tab?: string

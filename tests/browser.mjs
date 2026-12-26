@@ -59,7 +59,7 @@ async function snap(p, n) {
   const overflow = await p.evaluate(() =>
     [
       ...document.querySelectorAll(
-        '.meritIndex,.treasuryList,.treasureDetail,.treasureHero,.treasureBody,.treasureAttributes,.refineLine,.onBearer,.relicStep,.heroGear,.council,.councilFooter,.chapterActions,.chapterCouncil,.chapterTreasure,.bearerList,.bearerQuery,.finalBanner,.rivalBoard,.rivalRows,.rivalNumbers,.rivalName,.rivalTimes,.difficulty,.draftBook,.draftList,.draftRow,.draftSave,.draftDetails,.draftTrio,.draftFilter,.draftEnd,.riverPage,.riverPrep,.riverOrders,.fleetCover,.riverRewards,.riverCurrent,.riverRanking,.shipOptions,.riverGoal,.sorties,.prediction,.forecast,.simRow,.forecastFoot,.formHint,.frontierMap,.frontierSheet,.planSteps,.planOptions,.goalChip,.albumBody,.volumeList,.albumIntro,.albumSelect,.albumRewards,.folio,.battleStats,.statsGrid,.archiveBody,.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
+        '.mentor,.adviserDesk,.reviewPaper,.directive,.coachOdds,.coachFacts,.studyRow,.highlights,.meritIndex,.treasuryList,.treasureDetail,.treasureHero,.treasureBody,.treasureAttributes,.refineLine,.onBearer,.relicStep,.heroGear,.council,.councilFooter,.chapterActions,.chapterCouncil,.chapterTreasure,.bearerList,.bearerQuery,.finalBanner,.rivalBoard,.rivalRows,.rivalNumbers,.rivalName,.rivalTimes,.difficulty,.draftBook,.draftList,.draftRow,.draftSave,.draftDetails,.draftTrio,.draftFilter,.draftEnd,.riverPage,.riverPrep,.riverOrders,.fleetCover,.riverRewards,.riverCurrent,.riverRanking,.shipOptions,.riverGoal,.sorties,.prediction,.forecast,.simRow,.forecastFoot,.formHint,.frontierMap,.frontierSheet,.planSteps,.planOptions,.goalChip,.albumBody,.volumeList,.albumIntro,.albumSelect,.albumRewards,.folio,.battleStats,.statsGrid,.archiveBody,.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
       ),
     ]
       .filter(
@@ -562,6 +562,74 @@ async function army() {
   await p.close()
   console.log('营建点将台、连续研习、第二军编成与指定出征通过')
 }
+async function counsel() {
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+    [820, 390],
+    [360, 710],
+    [320, 640],
+    [768, 1024],
+  ]) {
+    const p = await open(width, height)
+    await btn(p, '单人征战').click()
+    await p.locator('.board').waitFor()
+    const initial = (await save(p)).players.lord
+    const ask = async () => {
+      if (await btn(p, '军师').isVisible()) await btn(p, '军师').click()
+      else {
+        await dock(p, 'more')
+        await btn(p, '问策').click()
+      }
+    }
+    await ask()
+    await shown(p, '.coachOdds b').waitFor()
+    await snap(p, width + '-counsel')
+    const plan = (await shown(p, '.coachOdds span').innerText()).split(' · ')[1].slice(0, 2)
+    await btn(p, '查看出征').click()
+    assert.equal(await p.locator('.formOptions .on').innerText(), plan)
+    await btn(p, '返回').click()
+    await btn(p, '内政').click()
+    await snap(p, width + '-advisor-hall')
+    await btn(p, '查看太守府').click()
+    assert.match(await p.locator('.workDetail h3').innerText(), /太守府/)
+    await btn(p, '返回').click()
+    await btn(p, '军略').click()
+    await snap(p, width + '-advisor-war')
+    const prepared = (await save(p)).players.lord
+    assert.deepEqual(prepared.teams, initial.teams)
+    assert.equal(prepared.orders, initial.orders)
+    assert.equal(prepared.stock.book, initial.stock.book)
+    await btn(p, '前往列传').click()
+    await shown(p, '.campaignDetail .gold').click()
+    await btn(p, '跳过').click()
+    await btn(p, '查看战绩').click()
+    await btn(p, '战后推演').click()
+    assert.equal(await p.locator('.studyRow:not(.top)').count(), 5)
+    assert.equal(await p.locator('.studyRow em').count(), 1)
+    await snap(p, width + '-after-action')
+    await close(p)
+    if (width === 1440) {
+      await p.keyboard.press('h')
+      await p.locator('.adviserDesk').waitFor()
+    } else await ask()
+    await btn(p, '军略').click()
+    await btn(p, '查看宝物').click()
+    await p.locator('.treasury').waitFor()
+    await btn(p, '返回').click()
+    await btn(p, '战后推演').click()
+    assert.equal(await p.locator('.studyRow.best').count(), 1)
+    await btn(p, '重播').click()
+    await shown(p, '.warScene').waitFor()
+    assert.equal((await save(p)).players.lord.reports.length, 1)
+    await close(p)
+    await ask()
+    await btn(p, '指南').click()
+    await name(p, '行军指南').waitFor()
+    await p.close()
+  }
+  console.log('军师问策通过 · 六种窗口，选地与推演、内政定位、军略培养、双入口战后推演、重播与快捷键')
+}
 async function treasures() {
   for (const [width, height] of [
     [1440, 900],
@@ -972,6 +1040,7 @@ try {
     archives,
     rivals,
     treasures,
+    counsel,
     army,
     frontier,
     forecasts,

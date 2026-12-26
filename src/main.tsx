@@ -1,3 +1,4 @@
+import { Counsel, AfterAction } from './ui/Counsel'
 import React, { useEffect, useState, useRef, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource/ma-shan-zheng/400.css'
@@ -19,6 +20,7 @@ import './styles/drafts.css'
 import './styles/offline.css'
 import './styles/rivals.css'
 import './styles/treasures.css'
+import './styles/counsel.css'
 import { Treasures } from './ui/Treasures'
 import { RivalBoard } from './ui/RivalBoard'
 import { River } from './ui/River'
@@ -78,6 +80,10 @@ function ScreenView({ page }: { page: Screen }) {
       return <Reports />
     case 'battle':
       return <Battle />
+    case 'advice':
+      return <Counsel />
+    case 'analysis':
+      return <AfterAction />
     case 'treasures':
       return <Treasures />
     case 'river':
@@ -271,6 +277,7 @@ function App() {
       if (e.key === '-') board.current?.zoom(0.8)
       if (e.key === 'm') open('map')
       if (e.key === 'r') open('reports')
+      if (e.key === 'h') open('advice')
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
