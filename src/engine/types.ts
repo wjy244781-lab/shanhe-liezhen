@@ -92,7 +92,23 @@ export type Hit = {
   note?: string
 }
 export type Turn = { round: number; actor: number; source?: number; title: string; hits: Hit[] }
+export type Dispatch = { kind: 'gather' | 'focus' | 'defend' | 'mend' | 'signal' | 'ignite'; target: number }
+export type CommandPost = {
+  id: number
+  seed: number
+  slot: number
+  stage: number
+  stratagem: number
+  squad: Force
+  orders: Dispatch[]
+}
+export type Readiness = {
+  round: number
+  points: number
+  positions: { index: number; hp: number; guard: number; bad: string[]; good: string[] }[]
+}
 export type Battle = {
+  pending?: Readiness
   left: Force
   right: Force
   weather: Weather
@@ -104,6 +120,7 @@ export type Battle = {
   reason: string
 }
 export type Report = {
+  commands?: Dispatch[]
   treasure?: number
   merit?: number
   silk?: number
@@ -148,6 +165,7 @@ export type CampaignPlan = { tile: number; approach: '直取' | '稳进' }
 export type Lineup = { ids: number[]; plan: Plan }
 export type Draft = Lineup & { key: number; title: string }
 export type Player = {
+  command?: CommandPost
   treasures?: Treasure[]
   merits?: number[]
   drafts?: Draft[]

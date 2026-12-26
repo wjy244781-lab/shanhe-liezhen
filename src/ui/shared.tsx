@@ -64,6 +64,7 @@ export type Page =
   | 'outfit'
   | 'solar'
 export interface Screen {
+  fromTurn?: number
   name: Page
   building?: Building
   plan?: Plan

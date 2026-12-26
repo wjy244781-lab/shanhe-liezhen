@@ -1,6 +1,10 @@
+import { enact, firstPoints } from './directives'
 import { potency, statsOf } from './treasures'
 import { heroes, arts, bonds, armEdge } from './roster'
 import {
+  rule,
+  type Dispatch,
+  type Readiness,
   pick,
   type Unit,
   type Force,
@@ -52,7 +56,16 @@ export function divide(n: number, count: number, i: number) {
 export function troopCount(f: Force) {
   return f.units.reduce((s, u) => s + u.hp, 0)
 }
-export function fight(left: Force, right: Force, weather: Weather, terrain: LandKind, random: RNG): Battle {
+export function fight(
+  left: Force,
+  right: Force,
+  weather: Weather,
+  terrain: LandKind,
+  random: RNG,
+  commands?: readonly Dispatch[],
+  finish = false,
+): Battle {
+  let points = firstPoints
   const teams = [left, right]
   const fighters = teams.flatMap((team, side) => {
     const bond = bonds(team.units.map((u) => u.id)).length
@@ -142,9 +155,54 @@ export function fight(left: Force, right: Force, weather: Weather, terrain: Land
     }
   }
   for (round = 1; round <= 10 && both(); round++) {
+    // Stop before consuming any randomness from a round that has not been ordered yet.
+    if (commands && round > commands.length && !finish) break
+    let focus: F | undefined
+    let signal: F | undefined
+    if (commands && round <= commands.length) {
+      const order = commands[round - 1]
+      const { tactic, points: next } = enact(order, points)
+      points = next
+      const lead = living(0)[0]
+      const target = fighters.find((u) => u.index === order.target && u.hp > 0)
+      if (order.kind !== 'gather') {
+        rule(target, '该位置无可用部队')
+        const title = '令·' + tactic.name
+        switch (order.kind) {
+          case 'focus':
+            focus = target
+            event(lead, title, [{ to: target.index, amt: 0, note: '集火' }])
+            break
+          case 'defend':
+            event(lead, title, [guard(target, target.max * 0.24)])
+            break
+          case 'mend':
+            target.fire = 0
+            target.stun = 0
+            target.weak = 0
+            event(lead, title, [restore(target, target.max * 0.2)])
+            break
+          case 'signal':
+            target.stun = 0
+            signal = target
+            event(lead, title, [{ to: target.index, amt: 0, note: '督战' }])
+            break
+          case 'ignite': {
+            const fire = target.max * (weather === '雨' ? 0.08 : weather === '风' ? 0.16 : 0.13)
+            if (!target.fire || target.burn <= fire) {
+              target.burningFrom = lead.index
+              target.burn = fire
+            }
+            target.fire = 2
+            event(lead, title, [{ to: target.index, amt: 0, note: '灼烧' }])
+            break
+          }
+        }
+      }
+    }
     const sequence = fighters
       .filter((a) => a.hp > 0)
-      .map((a) => ({ a, initiative: speed(a) + random() * 10 }))
+      .map((a) => ({ a, initiative: speed(a) + (a === signal ? 30 : 0) + random() * 10 }))
       .sort((x, y) => y.initiative - x.initiative)
     for (const { a } of sequence) {
       if (!both()) break
@@ -167,6 +225,7 @@ export function fight(left: Force, right: Force, weather: Weather, terrain: Land
         back = foe.at(-1)!
       const hits: Hit[] = []
       const proc =
+        a === signal ||
         (round === 1 && a.manual === 4) ||
         random() < 0.35 + 0.025 * a.ability + (a.pos === 1 ? 0.045 : 0) + potency(a.equipment, '妙算')
       const skill = proc ? arts[a.h.art].kind : 'basic'
@@ -190,6 +249,7 @@ export function fight(left: Force, right: Force, weather: Weather, terrain: Land
         const off = magic ? a.wit : a.atk
         const def =
           (magic ? victim.wit * 0.65 + victim.def * 0.35 : victim.def) *
+          (victim === focus ? 0.8 : 1) *
           (victim.exposed >= round ? 0.73 : 1) *
           victim.defense *
           (victim.pos === 0 ? 1.09 : 1)
@@ -428,7 +488,7 @@ export function fight(left: Force, right: Force, weather: Weather, terrain: Land
           break
         }
         case 'basic':
-          hit(a.manual === 7 ? back : front, 1, a.wit > a.atk + 10)
+          hit(a.side === 0 && focus?.hp ? focus : a.manual === 7 ? back : front, 1, a.wit > a.atk + 10)
       }
       if (a.weak > 0) a.weak--
       event(a, proc ? a.h.skill : '普攻', hits)
@@ -437,6 +497,40 @@ export function fight(left: Force, right: Force, weather: Weather, terrain: Land
   const hp = (side: number) => living(side).reduce((n, u) => n + u.hp, 0)
   const leftHp = hp(0),
     rightHp = hp(1)
+  const pending = commands && !finish && both() && round <= 10
+  if (commands) rule(round > commands.length, '战斗已经结束')
+  if (pending) {
+    const status: Readiness = {
+      round,
+      points,
+      positions: fighters.map((u) => ({
+        index: u.index,
+        hp: u.hp,
+        guard: u.guard,
+        bad: u.hp
+          ? [
+              u.stun ? '眩晕' : '',
+              u.fire ? '灼烧×' + u.fire : '',
+              u.weak ? '虚弱' : '',
+              u.exposed >= round ? '破绽' : '',
+            ].filter(Boolean)
+          : [],
+        good: u.hp ? [u.guard ? '护盾 ' + u.guard : '', u.boost >= round ? '振奋' : ''].filter(Boolean) : [],
+      })),
+    }
+    return {
+      left,
+      right,
+      weather,
+      terrain,
+      rounds: turns,
+      leftHp,
+      rightHp,
+      win: false,
+      reason: '等待军令',
+      pending: status,
+    }
+  }
   const win =
     leftHp > 0 &&
     (rightHp === 0 || leftHp / Math.max(1, troopCount(left)) > rightHp / Math.max(1, troopCount(right)))

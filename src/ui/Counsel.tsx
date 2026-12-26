@@ -261,7 +261,9 @@ function Analysis({ report }: { report: Report }) {
         )}
         <p className="hint">
           按战报开战时的双方兵力、站位、装备、士气和战场环境，保留对方的{them.plan}
-          阵。每阵以同一组独立样本试战 {trials} 场。样本只供比较，不改变战报或部队配置。
+          阵。每阵以同一组独立样本试战 {trials} 场。
+          {report.commands ? '各阵均由武将自行作战，未使用当时的手令。' : ''}
+          样本只供比较，不改变战报或部队配置。
         </p>
       </div>
     </Panel>

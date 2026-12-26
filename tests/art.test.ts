@@ -109,6 +109,26 @@ test('二十四张节气全幅立绘原尺寸可解码、非空且各不相同',
   t.diagnostic('24 张 1024 × 1536 的独立节气画像')
 })
 
+test('六道手令的图标与战斗指挥台一一对应，图像各自独立', async () => {
+  const sig = new Set<string>()
+  const image = sharp('public/art/drums.webp')
+  const { width, height } = await image.metadata()
+  assert.deepEqual([width, height], [1536, 1024])
+  assert.ok((await readFile('docs/ART.md', 'utf8')).includes('## drums.webp'))
+  for (let i = 0; i < 6; i++) {
+    const pixels = await image
+      .clone()
+      .extract({ left: (i % 3) * 512, top: Math.floor(i / 3) * 512, width: 512, height: 512 })
+      .resize(24, 24)
+      .greyscale()
+      .raw()
+      .toBuffer()
+    assert.ok(Math.max(...pixels) - Math.min(...pixels) > 48)
+    sig.add(pixels.toString('base64'))
+  }
+  assert.equal(sig.size, 6)
+})
+
 test('二十四关场景和宝物图集逐格校验，画面独立且没有空白条目', async (t) => {
   const signatures = new Set<string>()
   const sheets = [...Array.from({ length: 8 }, (_, i) => 'epic' + (i + 1)), 'treasureA', 'treasureB']

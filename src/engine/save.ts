@@ -33,7 +33,10 @@ import { plans } from './battle'
 import { techniques, heroes } from './roster'
 import { spawnOptions, tiles } from './map'
 import { soloId, sync } from './world'
-import { tasks } from './war'
+import { tasks, previewCommand } from './war'
+import { directive, enact, firstPoints } from './directives'
+import type { Dispatch } from './types'
+import { mix } from './roster'
 
 export const saveBytes = 8000000
 const num = (n: number, max = Number.MAX_SAFE_INTEGER, min = 0) =>
@@ -99,8 +102,26 @@ function force(f: Force) {
     )
   )
 }
+function commandLog(orders: Dispatch[], b?: Battle) {
+  if (!b || !list(orders, 10) || orders.length > (b.rounds.at(-1)?.round ?? 0)) return false
+  let points = firstPoints
+  for (const [i, order] of orders.entries()) {
+    if (!record(order)) return false
+    const move = directive(order.kind, order.target)
+    const state = enact(move, points)
+    points = state.points
+    const turn = b.rounds.find((t) => t.round === i + 1)
+    if (!turn) return false
+    if (move.target === -1) {
+      if (turn.title.startsWith('令·')) return false
+      continue
+    }
+    if (turn.title !== '令·' + state.tactic.name || turn.hits[0]?.to !== move.target) return false
+  }
+  return !b.rounds.some((r) => r.round > orders.length && r.title.startsWith('令·'))
+}
 function battle(b: Battle) {
-  if (!force(b.left) || !force(b.right)) return false
+  if (b.pending !== undefined || !force(b.left) || !force(b.right)) return false
   const valid = (i: number) => num(i, 5) && !!(i < 3 ? b.left : b.right).units[i % 3]
   return (
     typeof b.win === 'boolean' &&
@@ -267,6 +288,26 @@ function checkPlayer(w: World, p: Player) {
       Object.entries(p.intel).every(([k, t]) => tileKey(k) && at(t)),
     '军务记录有误',
   )
+  if (p.command !== undefined) {
+    const post = p.command
+    rule(
+      record(post) &&
+        num(post.id, w.serial - 1, 1) &&
+        num(post.slot, 3) &&
+        num(post.stage, Math.min(stageNames.length - 1, p.stage)) &&
+        num(post.stratagem, 2) &&
+        post.seed === mix(post.id + 173 * post.stage + w.seed) &&
+        force(post.squad) &&
+        post.squad.buff <= 150 &&
+        post.squad.morale === 100 &&
+        post.squad.units.every((u) => !!p.roster[u.id] && num(u.hp, 100000, 1)) &&
+        new Set(post.squad.units.map((u) => u.id)).size === post.squad.units.length &&
+        list(post.orders, 9) &&
+        post.orders.every((o) => record(o) && !!directive(o.kind, o.target)),
+      '临阵指挥资料有误',
+    )
+    rule(previewCommand(post).battle.pending, '列传指挥中的战斗已经结算')
+  }
   rule(
     num(p.pity, 29) &&
       num(p.lucky, 9) &&
@@ -302,7 +343,8 @@ function checkPlayer(w: World, p: Player) {
           (r.loot === undefined || cost(r.loot)) &&
           (r.recon === undefined || force(r.recon)) &&
           (r.guardCount === undefined || num(r.guardCount, 64)) &&
-          (r.fight === undefined || battle(r.fight)),
+          (r.fight === undefined || battle(r.fight)) &&
+          (r.commands === undefined || commandLog(r.commands, r.fight)),
       ),
     '战报资料有误',
   )

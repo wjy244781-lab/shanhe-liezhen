@@ -612,6 +612,19 @@ function tactical(w: World, p: Player): Advice[] {
         { until: threat.order.end },
       ),
     )
+  if (p.command) {
+    const c = p.command
+    tips.push(
+      card(
+        'command',
+        '续战',
+        stageNames[c.stage][0] + ' · 第 ' + (c.orders.length + 1) + ' 合',
+        '将士仍按开战时的' + c.squad.plan + '阵候令。回到战场继续指挥或托管余下回合，不再消耗军令。',
+        '继续指挥',
+        { name: 'story', id: c.stage, slot: c.slot },
+      ),
+    )
+  }
   const force = supply(p)
   if (!camp || force.key === 'refill' || force.key === 'vacant') tips.push(force)
   if (camp) {
@@ -660,7 +673,7 @@ function tactical(w: World, p: Player): Advice[] {
         )
       }
     }
-    if (p.stage < stageNames.length && s.troops >= 100 && p.orders) {
+    if (!p.command && p.stage < stageNames.length && s.troops >= 100 && p.orders) {
       const target = stageForce(p.stage),
         env = stageScene(p.stage)
       tips.push(

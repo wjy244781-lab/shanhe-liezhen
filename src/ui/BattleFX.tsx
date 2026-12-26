@@ -147,11 +147,14 @@ function action(c: C, f: Battle, turn: Turn, hit: Hit, i: number, t: number, poi
     hero = heroes[unit.id]
   const special = turn.title === hero.skill
   const kind = special ? arts[hero.art].kind : 'basic'
-  const aid = hit.amt < 0 || hit.note === '恢复' || hit.note === '已满' || hit.note === '振奋'
+  const aid =
+    hit.amt < 0 || hit.note === '恢复' || hit.note === '已满' || hit.note === '振奋' || hit.note === '督战'
   const shield = hit.shield !== undefined,
-    fire = kind === 'fire' || kind === 'brand' || turn.title === '灼烧'
+    fire = kind === 'fire' || kind === 'brand' || turn.title === '灼烧' || turn.title === '令·火矢'
   const magic = ['stun', 'storm', 'weaken', 'divine', 'feint', 'snare', 'borrow'].includes(kind)
   const arrows =
+    turn.title === '令·火矢' ||
+    turn.title === '令·集火' ||
     kind === 'volley' ||
     kind === 'ballista' ||
     kind === 'falcon' ||

@@ -70,7 +70,7 @@ export function BattleStats({
           </article>
         )
       })}
-      {cursor === f.rounds.length && (
+      {!f.pending && cursor === f.rounds.length && (
         <Btn onClick={review} className="reviewButton">
           战后推演
         </Btn>

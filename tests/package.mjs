@@ -98,6 +98,35 @@ try {
     ['hero0.webp', 1024, 1536],
     ['finery0.webp', 1024, 1536],
   ])
+  await p.keyboard.press('Escape')
+  await p.getByRole('button', { name: '关闭', exact: true }).first().click()
+  await p.locator('.dockBtn.story:visible').first().click()
+  const press = (name) => p.getByRole('button', { name, exact: true }).first().click({ timeout: 8000 })
+  await press('亲自指挥')
+  await press('领军出战')
+  const emblems = p.locator('.commandDesk .commandEmblem')
+  await emblems.first().waitFor({ timeout: 8000 })
+  assert.equal(await emblems.count(), 6)
+  assert.deepEqual(
+    await emblems.first().evaluate(async (el) => {
+      const pic = new Image()
+      pic.src = getComputedStyle(el).backgroundImage.slice(5, -2)
+      await pic.decode()
+      return [pic.src.split('/').pop(), pic.naturalWidth, pic.naturalHeight]
+    }),
+    ['drums.webp', 1536, 1024],
+  )
+  await press('蓄势')
+  await press('下令 · 蓄势')
+  await p.waitForFunction(
+    () => {
+      const player = JSON.parse(localStorage.getItem('slz.local.1')).players.lord
+      return player.command?.orders.length === 1 || player.reports[0]?.commands?.length === 1
+    },
+    undefined,
+    { timeout: 8000 },
+  )
+  console.log('✓ 断网核对三套画像、六道手令、指挥开局和落盘')
   assert.deepEqual(errors, [])
   await p.close()
   service = await serverHarness(join(dir, 'server.mjs'))

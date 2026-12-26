@@ -1,3 +1,4 @@
+import { directive } from './directives'
 import { silkEarned } from './solar'
 import { battlePlan, grade, spoils } from './episodes'
 import { equipped, potency } from './treasures'
@@ -19,6 +20,9 @@ import {
   type Reply,
   type Action,
   type Team,
+  type Battle,
+  type CommandPost,
+  type Dispatch,
 } from './types'
 import { heroes, mix, byName, pools } from './roster'
 import {
@@ -565,6 +569,7 @@ export function stageScene(n: number) {
   return { terrain: storyTerrain[n], weather: storySky[n] }
 }
 export function challenge(w: World, p: Player, a: Action): Reply {
+  rule(!p.command, '当前列传仍在指挥中，请先完成这一战')
   const slot = integer(a.slot, teamLimit(p) - 1),
     s = p.teams[slot],
     n = integer(a.stage, stageNames.length - 1)
@@ -579,14 +584,53 @@ export function challenge(w: World, p: Player, a: Action): Reply {
     p.orders--
   }
   s.plan = plan
+  const squad = forceOf(w, p, slot, 100, plan)
+  const seed = mix(w.serial + 173 * n + w.seed)
+  if (a.type === 'commandBegin') {
+    p.command = { id: w.serial, stage: n, stratagem, slot, squad, orders: [], seed }
+    return { text: '大军就绪，请下令' }
+  }
+  const { mine, foe, scene, chosen } = battlePlan(n, stratagem, squad, stageForce(n), stageScene(n))
+  const fightScene = fight(mine, foe, scene.weather, scene.terrain, seeded(seed))
+  return resolveChapter(w, p, n, stratagem, chosen?.name, fightScene)
+}
+
+// Commands are stored only as a short list plus the opening snapshot. Recompute with
+// the same seed on every action, independent of time, map battles and team changes.
+export function previewCommand(post: CommandPost, finish = false) {
   const { mine, foe, scene, chosen } = battlePlan(
-    n,
-    stratagem,
-    forceOf(w, p, slot, 100, plan),
-    stageForce(n),
-    stageScene(n),
+    post.stage,
+    post.stratagem,
+    post.squad,
+    stageForce(post.stage),
+    stageScene(post.stage),
   )
-  const fightScene = fight(mine, foe, scene.weather, scene.terrain, seeded(mix(w.serial + 173 * n + w.seed)))
+  const battle = fight(mine, foe, scene.weather, scene.terrain, seeded(post.seed), post.orders, finish)
+  return { battle, chosen }
+}
+
+export function giveOrder(w: World, p: Player, a: Action): Reply {
+  const post = p.command
+  rule(post && a.id === post.id && a.round === post.orders.length + 1, '指挥回合已变化，请查看最新战况')
+  rule(a.type === 'commandStep' || a.type === 'commandAuto', '未知指令')
+  const finish = a.type === 'commandAuto'
+  if (!finish) post.orders.push(directive(a.kind, a.target))
+  const { battle, chosen } = previewCommand(post, finish)
+  if (battle.pending) return { text: '军令已达' }
+  delete p.command
+  return resolveChapter(w, p, post.stage, post.stratagem, chosen?.name, battle, post.orders)
+}
+
+function resolveChapter(
+  w: World,
+  p: Player,
+  n: number,
+  stratagem: number,
+  proposal: string | undefined,
+  fightScene: Battle,
+  commands?: Dispatch[],
+): Reply {
+  const practice = n < p.stage
   const won = fightScene.win
   const loot: Cost = !practice && won ? stageReward(n) : {}
   const merit = grade(fightScene)
@@ -596,7 +640,11 @@ export function challenge(w: World, p: Player, a: Action): Reply {
   if (won) grant(p, loot)
   const xp = practice ? 0 : won ? 90 + 20 * n : 20
   if (!practice) {
-    gainXp(p, s.ids, xp)
+    gainXp(
+      p,
+      fightScene.left.units.map((u) => u.id),
+      xp,
+    )
     if (won) {
       p.stage++
       p.chapters.push(n)
@@ -607,7 +655,8 @@ export function challenge(w: World, p: Player, a: Action): Reply {
   }
   const text = [
     practice ? '复盘演练' : won ? '破阵告捷' : '暂且休整',
-    chosen?.name,
+    commands ? '临阵指挥' : '',
+    proposal,
     merit ? merit + ' 星' : '',
     treasure ? '获得' + treasure.name : '',
     silk ? '获得绣笺 ×' + silk : '',
@@ -620,6 +669,7 @@ export function challenge(w: World, p: Player, a: Action): Reply {
     report: addReport(w, p, {
       tile: w.lords[p.id].home,
       kind: stageNames[n][0],
+      ...(commands ? { commands } : {}),
       merit,
       stratagem,
       ...(treasure ? { treasure: treasure.id } : {}),

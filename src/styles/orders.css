@@ -1,0 +1,649 @@
+/* Battle orders and the optional campaign entry */
+.commandEmblem {
+  flex: none;
+  width: 48px;
+  aspect-ratio: 1;
+  background: url(./art/drums.webp) no-repeat;
+  background-size: 300% 200%;
+  border-radius: 50%;
+  display: inline-block;
+  filter: drop-shadow(0 2px 4px #0b1518aa);
+}
+.leadLaunch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: 2px;
+}
+.leadLaunch button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 16px 4px 5px;
+  background: linear-gradient(100deg, #5e231b, #8c3821 65%, #661e12);
+  border: 1px solid var(--gold);
+  color: #ffdc92;
+  box-shadow: inset 0 0 0 2px #3f1b14;
+  border-radius: 44px 3px 3px 44px;
+}
+.leadLaunch .commandEmblem {
+  width: 33px;
+}
+.leadLaunch small {
+  line-height: 1.55;
+  color: var(--mute);
+}
+.fieldOrders .panelBody {
+  height: min(810px, 83dvh);
+}
+.commandDesk {
+  background: linear-gradient(110deg, #213c37, #142b29 44%, #192e2b);
+  border-top: 1px solid #cca66a;
+  padding: 6px clamp(12px, 2.2vw, 30px) 13px;
+  flex: none;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(310px, 0.96fr);
+  column-gap: 24px;
+  row-gap: 7px;
+}
+.commandTop,
+.commandPower,
+.commandAuto,
+.commandTargets,
+.commandFooter,
+.commandTargets b,
+.commandTargets > span {
+  display: flex;
+  align-items: center;
+}
+.commandTop {
+  grid-column: 1/-1;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--gold);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 4px;
+}
+.commandPower {
+  gap: 10px;
+}
+.commandPower b {
+  font: 400 23px var(--brush);
+  color: var(--sun);
+}
+.commandPower span {
+  font: 600 14px var(--sans);
+}
+.commandPower i {
+  display: flex;
+  gap: 6px;
+  margin-inline: 6px;
+}
+.commandPower em {
+  width: 12px;
+  height: 12px;
+  border: 1px solid #917a51;
+  background: #0a191f;
+  transform: rotate(45deg);
+}
+.commandPower em.lit {
+  border-color: #ffecaf;
+  background: linear-gradient(135deg, #ffdda2, #d08d2d 64%, #fbf4b5);
+  box-shadow: 0 0 8px #ffb64c77;
+}
+.commandTip {
+  font-size: 13px;
+  color: var(--mute);
+  margin-right: auto;
+}
+.commandAuto {
+  justify-content: flex-end;
+  gap: 4px;
+  min-height: 32px;
+  font-size: 14px;
+}
+.commandKinds {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-row: 2/4;
+  align-items: stretch;
+  gap: 5px;
+}
+.commandKinds button {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  position: relative;
+  padding: 7px 0 4px;
+  min-width: 0;
+  color: var(--pale);
+  border: 1px solid transparent;
+  border-bottom: 2px solid transparent;
+  border-radius: 3px;
+}
+.commandKinds button[aria-pressed='true'] {
+  background: linear-gradient(#72462a1a, #9d6a304f 50%, #b988407d);
+  color: #ffe2a0;
+  border-color: #c69e5a91;
+  border-bottom-color: #edc075;
+}
+.commandKinds .commandEmblem {
+  width: min(76%, 64px);
+  transition: transform 0.16s ease-in-out;
+}
+.commandKinds b {
+  font: 400 21px var(--brush);
+  letter-spacing: 0.09em;
+}
+.commandKinds small {
+  position: absolute;
+  top: 4px;
+  right: 1px;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 3px;
+  border-radius: 12px;
+  font: 600 12px var(--sans);
+  color: var(--sun);
+  background: #122227;
+  border: 1px solid #b89851;
+}
+.commandKinds button:first-child small {
+  color: var(--jade);
+  border-color: #65bdac;
+}
+.commandKinds .poor {
+  filter: grayscale(0.78);
+  opacity: 0.62;
+}
+.commandKinds .poor[aria-pressed='true'] {
+  opacity: 1;
+}
+.commandText {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+}
+.commandText p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--paper);
+}
+.commandText b {
+  color: var(--jade);
+  font-size: 13px;
+}
+.commandFooter {
+  justify-content: space-between;
+  gap: 10px;
+}
+.commandTargets {
+  gap: 5px;
+  flex: auto;
+  min-width: 0;
+}
+.commandTargets button {
+  flex: 1;
+  padding: 3px 4px;
+  border: 1px solid #a68b4b70;
+  color: var(--pale);
+  background: #09181a77;
+  border-radius: 2px;
+  min-height: 47px;
+  min-width: 0;
+}
+.commandTargets button[aria-pressed='true'] {
+  color: #ffdc98;
+  border-color: var(--gold);
+  background: linear-gradient(0deg, #71462caa, #86532d44);
+}
+.commandTargets small {
+  display: block;
+  white-space: nowrap;
+  font-size: 12px;
+  font-family: var(--sans);
+}
+.commandTargets b {
+  font-weight: 600;
+  justify-content: center;
+  gap: 3px;
+  font-size: 14px;
+}
+.commandTargets > span {
+  gap: 7px;
+  color: var(--pale);
+}
+.commandConfirm {
+  min-width: 118px;
+}
+.orderPick {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: 16px;
+}
+.orderNotes {
+  position: absolute;
+  top: -20px;
+  font: 600 12px/1.5 var(--sans);
+  color: #ffdfa0;
+  padding: 0 6px;
+  background: #291809de;
+  border-radius: 2px;
+  white-space: nowrap;
+  z-index: 3;
+}
+.regiment.marked .warOfficer {
+  outline: 2px solid #ffe6ac;
+  box-shadow: 0 0 25px #f6bb4d;
+}
+.regiment.marked .unitPiece:before {
+  position: absolute;
+  content: '';
+  left: 0;
+  right: 0;
+  bottom: 18%;
+  height: 27%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, transparent, #fdc56374);
+  border: 2px solid #ffdf88;
+  box-shadow: 0 0 15px #e49127b8;
+}
+.regiment.available .warOfficer {
+  outline: 1px solid #ffdf88ad;
+}
+.returnToOrders {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+}
+@media (hover: hover) {
+  .commandKinds button:hover .commandEmblem {
+    transform: scale(1.07);
+  }
+  .regiment.available:hover .warOfficer,
+  .commandTargets button:hover {
+    outline: 1px solid #ffdf88;
+  }
+  .leadLaunch button:hover {
+    filter: brightness(1.15);
+  }
+}
+@media (max-width: 920px) {
+  .commandDesk {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 12px;
+    padding: 5px 10px 10px;
+  }
+  .commandKinds b {
+    font-size: 18px;
+  }
+  .commandKinds {
+    gap: 3px;
+  }
+  .commandKinds .commandEmblem {
+    width: min(90%, 50px);
+  }
+  .commandKinds small {
+    min-width: 17px;
+    height: 17px;
+    right: -1px;
+    font-size: 11px;
+  }
+  .commandConfirm.btn {
+    min-width: 89px;
+    padding: 9px 11px;
+    font-size: 14px;
+  }
+  .commandText p,
+  .commandTargets b {
+    font-size: 13px;
+  }
+  .commandTargets button {
+    padding-inline: 2px;
+  }
+}
+@media (max-width: 700px) {
+  .commandDesk {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 4px 8px 10px;
+  }
+  .commandTop {
+    padding-bottom: 1px;
+  }
+  .commandTip {
+    display: none;
+  }
+  .commandAuto,
+  .commandText b {
+    font-size: 12px;
+  }
+  .commandPower {
+    gap: 6px;
+  }
+  .commandPower i {
+    gap: 5px;
+  }
+  .commandPower em {
+    width: 9px;
+    height: 9px;
+  }
+  .commandPower b {
+    font-size: 20px;
+  }
+  .commandKinds button {
+    padding: 3px 0;
+    gap: 3px;
+  }
+  .commandKinds .commandEmblem {
+    width: min(92%, 48px);
+  }
+  .commandKinds small {
+    top: 1px;
+    right: -1px;
+  }
+  .commandText {
+    gap: 2px;
+    min-height: 56px;
+  }
+  .commandText p {
+    font-size: 12px;
+  }
+  .commandTargets button {
+    min-height: 41px;
+  }
+  .commandTargets b {
+    font-size: 12px;
+  }
+  .commandTargets svg {
+    display: none;
+  }
+  .commandFooter {
+    gap: 6px;
+  }
+  .commandConfirm.btn {
+    min-width: 85px;
+    padding: 8px;
+    font-size: 14px;
+  }
+  .fieldOrders .panelBody {
+    height: min(85dvh, 750px);
+  }
+  .fieldOrders .warHead {
+    gap: 8px;
+    padding: 9px 8px 14px;
+  }
+  .fieldOrders .warHead > span {
+    min-width: 57px;
+    padding: 4px;
+    font-size: 17px;
+  }
+  .fieldOrders .warHealth .line {
+    align-items: center;
+    flex-direction: row;
+    font-size: 11px;
+  }
+  .fieldOrders .warHealth .line b {
+    max-width: 18vw;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  .fieldOrders .warHealth small {
+    font-size: 10px;
+  }
+  .fieldOrders .orderNotes {
+    font-size: 10px;
+    top: -16px;
+    max-width: 125%;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  .leadLaunch {
+    gap: 8px;
+  }
+  .leadLaunch button {
+    font-size: 14px;
+    padding: 3px 9px 3px 3px;
+    gap: 5px;
+  }
+  .leadLaunch .commandEmblem {
+    width: 26px;
+  }
+  .leadLaunch small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 374px) {
+  .commandTargets {
+    gap: 2px;
+  }
+  .commandTargets small {
+    font-size: 10px;
+  }
+  .commandKinds b {
+    font-size: 16px;
+  }
+  .fieldOrders .warHealth small {
+    display: none;
+  }
+  .commandConfirm.btn {
+    min-width: 77px;
+    padding: 6px;
+    font-size: 13px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .fieldOrders.waiting .panelBody:has(.commandDesk) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(217px, 32vw, 300px);
+  }
+  .fieldOrders .panelBody {
+    height: calc(96dvh - 55px);
+  }
+  .fieldOrders .warHead {
+    gap: 4px;
+    padding: 6px;
+  }
+  .fieldOrders .warHead > span {
+    min-width: 56px;
+    padding: 2px;
+    font-size: 16px;
+  }
+  .fieldOrders .warHealth small,
+  .fieldOrders .warOfficer .avatar,
+  .fieldOrders .commandTip {
+    display: none;
+  }
+  .fieldOrders .warHealth .line {
+    font-size: 11px;
+  }
+  .fieldOrders .warOfficer,
+  .fieldOrders .east .warOfficer {
+    padding: 2px 6px;
+    max-width: 130%;
+    border-radius: 3px;
+  }
+  .fieldOrders .warOfficer b {
+    font-size: 11px;
+  }
+  .fieldOrders .warOfficer small {
+    font-size: 10px;
+  }
+  .fieldOrders .warOfficer > div:last-child {
+    min-width: 34px;
+  }
+  .fieldOrders .orderNotes {
+    font-size: 10px;
+    top: -15px;
+  }
+  .fieldOrders .commandDesk {
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+    gap: 5px;
+    overflow: auto;
+    padding: 5px 8px;
+    border-top: 0;
+    border-left: 1px solid var(--edge);
+  }
+  .commandPower i {
+    display: none;
+  }
+  .commandTop {
+    padding: 0;
+  }
+  .commandPower b {
+    font-size: 18px;
+  }
+  .commandAuto {
+    font-size: 12px;
+    min-height: 28px;
+  }
+  .commandKinds {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .commandKinds button {
+    padding: 1px;
+    gap: 1px;
+  }
+  .commandKinds b {
+    font-size: 15px;
+  }
+  .commandKinds small {
+    top: 0;
+  }
+  .commandKinds .commandEmblem {
+    width: clamp(27px, 9dvh, 41px);
+  }
+  .commandText {
+    gap: 2px;
+    min-height: 0;
+  }
+  .commandText p {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .commandText b {
+    font-size: 11px;
+  }
+  .commandFooter {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .commandTargets > span {
+    display: none;
+  }
+  .commandTargets b {
+    font-size: 12px;
+  }
+  .commandTargets svg {
+    display: none;
+  }
+  .commandTargets button {
+    min-height: 34px;
+    line-height: 1.2;
+  }
+  .commandTargets small {
+    font-size: 10px;
+  }
+  .commandConfirm.btn {
+    min-height: 30px;
+    font-size: 13px;
+    padding: 4px;
+  }
+}
+@media (orientation: landscape) and (max-height: 350px) {
+  .fieldOrders .commandDesk {
+    gap: 3px;
+    padding: 3px 6px;
+  }
+  .commandKinds {
+    gap: 1px;
+  }
+  .commandKinds b {
+    font-size: 13px;
+  }
+  .commandKinds .commandEmblem {
+    width: 24px;
+  }
+  .commandKinds small {
+    height: 14px;
+    min-width: 14px;
+    font-size: 10px;
+  }
+  .commandAuto {
+    min-height: 22px;
+  }
+  .commandText p {
+    font-size: 10px;
+  }
+  .commandPower b {
+    font-size: 15px;
+  }
+  .commandTargets button {
+    padding-block: 1px;
+    min-height: 29px;
+  }
+}
+.warOfficer {
+  z-index: 2;
+}
+.dispatchList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 9px;
+  margin-bottom: 8px;
+}
+.dispatchList:empty {
+  display: none;
+}
+.dispatchList > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 9px;
+  color: var(--gold);
+  font-size: 13px;
+  border: 1px solid var(--line);
+  background: #172b2c;
+}
+.dispatchList .commandEmblem {
+  width: 25px;
+}
+.dispatchList span {
+  color: var(--paper);
+}
+.dispatchList small {
+  font: normal 12px var(--sans);
+  color: var(--jade);
+}
+@media (max-width: 540px) {
+  .dispatchList > div {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 5px;
+    font-size: 12px;
+    padding: 4px;
+  }
+  .dispatchList small {
+    font-size: 11px;
+    margin-left: auto;
+  }
+  .dispatchList .commandEmblem {
+    width: 22px;
+  }
+}

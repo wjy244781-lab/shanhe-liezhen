@@ -15,6 +15,23 @@ const road = (g: Play) => recommendations('road', g.w, g.p)[0]
 const hall = (g: Play) => recommendations('hall', g.w, g.p)
 const tactics = (g: Play) => recommendations('war', g.w, g.p)
 
+test('列传中途离开时优先指向原关卡，军令耗尽也能续战，结算后建议更新', () => {
+  const g = new Play()
+  g.p.orders = 1
+  g.act({ type: 'commandBegin', stage: 0, slot: 0, stratagem: 0, plan: '锋矢' })
+  const id = g.p.command!.id
+  g.act({ type: 'commandStep', id, round: 1, kind: 'gather', target: -1 })
+  assert.equal(g.p.orders, 0)
+  const [resume] = tactics(g)
+  assert.deepEqual(resume.to, { name: 'story', id: 0, slot: 0 })
+  assert.match(resume.title, /桃园结义 · 第 2 合/)
+  g.p.orders = 1
+  assert.equal(tactics(g).filter((a) => a.to.name === 'story').length, 1)
+  g.act({ type: 'commandAuto', id, round: 2 })
+  assert.ok(!tactics(g).some((a) => a.key === 'command'))
+  assert.ok(tactics(g).some((a) => a.key === 'story'))
+})
+
 function verifyLaunch(w: World, p: Player) {
   const choice = recommendations('road', w, p)[0]
   assert.equal(choice.key, 'ground')

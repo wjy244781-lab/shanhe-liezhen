@@ -135,12 +135,44 @@ try {
   const [r1, r2] = await Promise.all([c.act(refine, 200, refineKey), c.act(refine, 200, refineKey)])
   assert.deepEqual(r1.reply, r2.reply)
   await c.act(refine, 400)
+  const commandKey = randomUUID()
+  const begin = { ...quest, type: 'commandBegin' }
+  const beforeOrders = (await b.poll()).players[b.id].orders
+  const [manualA, manualB] = await Promise.all([b.act(begin, 200, commandKey), b.act(begin, 200, commandKey)])
+  const post = manualA.world.players[b.id].command
+  assert.deepEqual(post, manualB.world.players[b.id].command)
+  assert.equal(beforeOrders - 1, manualB.world.players[b.id].orders)
+  assert.equal((await a.poll()).players[b.id], undefined)
+  await b.act(quest, 400)
+  const hold = { type: 'commandStep', kind: 'gather', id: post.id, round: 1, target: -1 }
+  await a.act(hold, 400)
+  await b.act({ ...hold, round: 2 }, 400)
+  await b.act({ ...hold, kind: 'defend', target: 3 }, 400)
+  const choiceKey = randomUUID()
+  const [moveA, moveB] = await Promise.all([b.act(hold, 200, choiceKey), b.act(hold, 200, choiceKey)])
+  assert.deepEqual(moveA.reply, moveB.reply)
+  await b.act(hold, 400)
+  const saved = moveA.world.players[b.id].command
+  if (saved) assert.deepEqual(saved.orders, [{ kind: 'gather', target: -1 }])
   const home = created.world.lords[a.id].home
   const order = await a.act({ type: 'march', kind: '征战', tile: home + 1, plan: '锋矢', slot: 0 })
   assert.equal(order.world.marches.length, 1)
   assert.equal((await b.poll()).marches[0].lord, a.id)
   await app.restart()
   const gw = await a.poll()
+  assert.deepEqual((await b.poll()).players[b.id].command, saved)
+  assert.deepEqual((await b.act(hold, 200, choiceKey)).reply, moveA.reply)
+  if (saved) {
+    const delegate = { type: 'commandAuto', id: post.id, round: 2 }
+    const finishKey = randomUUID()
+    const [one, two] = await Promise.all([b.act(delegate, 200, finishKey), b.act(delegate, 200, finishKey)])
+    assert.ok(one.reply.report)
+    assert.deepEqual(one.reply, two.reply)
+    assert.equal(two.world.players[b.id].command, undefined)
+    await b.act(delegate, 400)
+  }
+  assert.equal((await b.poll()).players[b.id].reports.filter((r) => r.text.includes('临阵指挥')).length, 1)
+  console.log('逐合指挥联机通过 · 两次并行开战与下令、跨账号隔离、服务重启、迟到指令与结算去重')
   const redress = await c.act(wearSeason, 200, wearKey)
   assert.deepEqual(redress.reply, fitA.reply)
   assert.deepEqual(redress.world.players[c.id].roster[0].styles, ['solar'])

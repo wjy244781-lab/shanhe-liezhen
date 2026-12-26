@@ -19,7 +19,7 @@ import { shopping } from './recruit'
 import { society } from './guild'
 import { mustering, prepare } from './accord'
 import { advance, sync, nextSeason, availableBases } from './world'
-import { challenge } from './war'
+import { challenge, giveOrder } from './war'
 import { reward, build, upkeep, organize, educate } from './management'
 export { forgeCost, fieldCost, busy, assigned, speedCost, manualGate, reinforce } from './management'
 const civic = ['tax', 'trade', 'tech', 'enlistSoldiers', 'buyOrders', 'fort', 'develop', 'release', 'repair']
@@ -57,6 +57,10 @@ function execute(w: World, p: Player, a: Action, random: RNG): Reply {
       return reward(w, p, a)
     case 'river':
       return navalAction(w, p, a, random)
+    case 'commandStep':
+    case 'commandAuto':
+      return giveOrder(w, p, a)
+    case 'commandBegin':
     case 'challenge':
       return challenge(w, p, a)
     case 'build':

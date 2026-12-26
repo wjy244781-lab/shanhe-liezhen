@@ -59,7 +59,7 @@ async function snap(p, n) {
   const overflow = await p.evaluate(() =>
     [
       ...document.querySelectorAll(
-        '.diptych,.silkView,.silkNav,.silkTypes,.silkLabel,.jadeRoutes,.seatModal,.seatsGrid,.seatPick,.pavilion,.pavilionHead,.musterCard,.musterList,.musterPerson,.accordChat,.moveBase,.musterEnd,.invitation,.onlineType,.solarChoice,.solarCount,.artZoom,.solarActions,.solarWallet,.lookGrid,.silkConfirm,.mentor,.adviserDesk,.reviewPaper,.directive,.coachOdds,.coachFacts,.studyRow,.highlights,.meritIndex,.treasuryList,.treasureDetail,.treasureHero,.treasureBody,.treasureAttributes,.refineLine,.onBearer,.relicStep,.heroGear,.council,.councilFooter,.chapterActions,.chapterCouncil,.chapterTreasure,.bearerList,.bearerQuery,.finalBanner,.rivalBoard,.rivalRows,.rivalNumbers,.rivalName,.rivalTimes,.difficulty,.draftBook,.draftList,.draftRow,.draftSave,.draftDetails,.draftTrio,.draftFilter,.draftEnd,.riverPage,.riverPrep,.riverOrders,.fleetCover,.riverRewards,.riverCurrent,.riverRanking,.shipOptions,.riverGoal,.sorties,.prediction,.forecast,.simRow,.forecastFoot,.formHint,.frontierMap,.frontierSheet,.planSteps,.planOptions,.goalChip,.albumBody,.volumeList,.albumIntro,.albumSelect,.albumRewards,.folio,.battleStats,.statsGrid,.archiveBody,.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
+        '.dispatchList,.commandDesk,.commandText,.commandTargets,.commandFooter,.commandTop,.commandKinds,.leadLaunch,.diptych,.silkView,.silkNav,.silkTypes,.silkLabel,.jadeRoutes,.seatModal,.seatsGrid,.seatPick,.pavilion,.pavilionHead,.musterCard,.musterList,.musterPerson,.accordChat,.moveBase,.musterEnd,.invitation,.onlineType,.solarChoice,.solarCount,.artZoom,.solarActions,.solarWallet,.lookGrid,.silkConfirm,.mentor,.adviserDesk,.reviewPaper,.directive,.coachOdds,.coachFacts,.studyRow,.highlights,.meritIndex,.treasuryList,.treasureDetail,.treasureHero,.treasureBody,.treasureAttributes,.refineLine,.onBearer,.relicStep,.heroGear,.council,.councilFooter,.chapterActions,.chapterCouncil,.chapterTreasure,.bearerList,.bearerQuery,.finalBanner,.rivalBoard,.rivalRows,.rivalNumbers,.rivalName,.rivalTimes,.difficulty,.draftBook,.draftList,.draftRow,.draftSave,.draftDetails,.draftTrio,.draftFilter,.draftEnd,.riverPage,.riverPrep,.riverOrders,.fleetCover,.riverRewards,.riverCurrent,.riverRanking,.shipOptions,.riverGoal,.sorties,.prediction,.forecast,.simRow,.forecastFoot,.formHint,.frontierMap,.frontierSheet,.planSteps,.planOptions,.goalChip,.albumBody,.volumeList,.albumIntro,.albumSelect,.albumRewards,.folio,.battleStats,.statsGrid,.archiveBody,.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
       ),
     ]
       .filter(
@@ -427,6 +427,125 @@ async function frontier() {
   }
   console.log('沙盘开拓通过 · 计算切换、标记、实际占领、重算下一格、读档与撤销')
 }
+async function command() {
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+    [820, 390],
+    [320, 640],
+    [568, 320],
+    [768, 1024],
+    [360, 710],
+  ]) {
+    const p = await open(width, height)
+    const world = createWorld('lord', '东山客', Date.now(), 718, 'solo')
+    await p.evaluate((snapshot) => localStorage.setItem('slz.local.1', JSON.stringify(snapshot)), world)
+    if (width === 360) await p.emulateMedia({ reducedMotion: 'reduce' })
+    await p.reload()
+    await btn(p, '继续征战').click()
+    await dock(p, 'story')
+    const initial = (await save(p)).players.lord
+    await btn(p, '亲自指挥').scrollIntoViewIfNeeded()
+    await snap(p, width + '-leadMenu')
+    await btn(p, '亲自指挥').click()
+    await snap(p, width + '-leadOpening')
+    await btn(p, '领军出战').click()
+    await shown(p, '.commandDesk').waitFor()
+    assert.equal((await save(p)).players.lord.orders, initial.orders - 1)
+    assert.equal(await p.locator('.commandKinds button').count(), 6)
+    assert.equal(await shown(p, '.commandPower span').innerText(), '2/5')
+    assert.equal(await shown(p, '.warHead>span').innerText(), '第 1 合')
+    await btn(p, '火矢').click()
+    assert.equal(await btn(p, '军势不足').isDisabled(), true)
+    await btn(p, '坚守').click()
+    await btn(p, '战场指定诸葛亮').click()
+    await snap(p, width + '-defend')
+    assert.equal(await btn(p, '选择诸葛亮').getAttribute('aria-pressed'), 'true')
+    assert.match(await shown(p, '.commandText b').innerText(), /护盾 \+141/)
+    await btn(p, '督战').click()
+    await btn(p, '选择赵云').click()
+    assert.match(await shown(p, '.commandText b').innerText(), /孤枪照夜/)
+    await btn(p, '集火').click()
+    await p.locator('.commandTargets button').last().click()
+    await snap(p, width + '-focus')
+    assert.equal(await p.locator('.east.marked').count(), 1)
+    await btn(p, '蓄势').click()
+    await btn(p, '下令 · 蓄势').click()
+    if (width !== 360) await btn(p, '跳过').click()
+    await shown(p, '.commandDesk').waitFor()
+    assert.equal(await shown(p, '.commandPower span').innerText(), '4/5')
+    const saved = (await save(p)).players.lord
+    assert.deepEqual(saved.command.orders, [{ kind: 'gather', target: -1 }])
+    const hp = await p.locator('.warOfficer small').allTextContents()
+    await btn(p, '战斗记录').click()
+    await shown(p, '.logLine').waitFor()
+    assert.equal(await p.locator('.dispatchList>div').count(), 1)
+    assert.match(await shown(p, '.dispatchList').innerText(), /蓄势/)
+    await btn(p, '返回指挥').click()
+    await btn(p, '战绩').click()
+    await shown(p, '.battleStats').waitFor()
+    assert.equal(await btn(p, '战后推演').count(), 0)
+    await btn(p, '返回指挥').click()
+    if (width === 390 || width === 1440) {
+      await p.reload()
+      await btn(p, '继续征战').click()
+    } else await close(p)
+    if (width === 390 || width === 1440) {
+      await p.keyboard.press('h')
+      await btn(p, '军略').click()
+      await btn(p, '继续指挥').click()
+    } else await dock(p, 'story')
+    await shown(p, '.commandDesk').waitFor()
+    assert.equal(await shown(p, '.warHead>span').innerText(), '第 2 合')
+    assert.deepEqual(await p.locator('.warOfficer small').allTextContents(), hp)
+    await btn(p, '救急').click()
+    await btn(p, '选择赵云').click()
+    assert.match(await shown(p, '.commandText b').innerText(), /恢复 118 兵/)
+    await btn(p, '火矢').click()
+    await snap(p, width + '-ignite')
+    const manual = width === 1440 || width === 320 || width === 820
+    if (manual) {
+      await btn(p, '下令 · 火矢').click()
+      await btn(p, '跳过').click()
+      if ((await save(p)).players.lord.command) await shown(p, '.commandDesk').waitFor()
+    }
+    if ((await save(p)).players.lord.command) {
+      await btn(p, '托管余下回合').click()
+      await btn(p, '确认托管').click()
+      if (width !== 360) await btn(p, '跳过').click()
+    }
+    await shown(p, '.finalBanner').waitFor()
+    await snap(p, width + '-commandResult')
+    const done = (await save(p)).players.lord
+    assert.equal(done.command, undefined)
+    assert.equal(done.orders, initial.orders - 1)
+    assert.equal(done.teams[0].troops, initial.teams[0].troops)
+    assert.equal(done.reports.length, 1)
+    const r = done.reports[0]
+    assert.ok(r.won)
+    assert.ok(r.text.includes('临阵指挥'))
+    assert.equal(
+      r.fight.rounds.some((x) => x.title === '令·火矢'),
+      manual,
+    )
+    await btn(p, '战斗记录').click()
+    assert.equal(await p.locator('.logLine').count(), r.fight.rounds.length)
+    assert.match(await shown(p, '.logIntro').innerText(), /桃园结义 · 桃园故交/)
+    if (manual) await name(p, '主公令 · 火矢').waitFor()
+    await shown(p, '.dispatchList').scrollIntoViewIfNeeded()
+    assert.match(await shown(p, '.dispatchList').innerText(), manual ? /火矢/ : /第 2 合起由武将/)
+    await snap(p, width + '-commandLog')
+    await btn(p, '战场').click()
+    await btn(p, '下一关').click()
+    await shown(p, '.chapterList .on').waitFor()
+    assert.match(await shown(p, '.chapterList .on').innerText(), /02/)
+    await p.close()
+  }
+  console.log(
+    '临阵指挥通过 · 7 种窗口、六种指令预览、点选敌我、跨页续战、刷新读档、逐合动画与托管结算、无损与下一关',
+  )
+}
+
 async function diptych() {
   for (const [width, height] of [
     [1440, 900],
@@ -1385,6 +1504,7 @@ try {
     river,
     albums,
     diptych,
+    command,
     combat,
     portrait: () => mobile(390, 844),
     landscape: () => mobile(820, 390),
