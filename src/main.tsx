@@ -102,6 +102,7 @@ function App() {
   const seq = useRef(0)
   const last = useRef({ id: 0, season: 0, works: '', arrived: 0, gameEnd: false })
   const page = stack.at(-1)
+  useEffect(() => sound.setScene(page?.name === 'battle' || page?.name === 'story'), [page?.name])
   const toast = (s: ReactNode) => {
     if (!s) return
     say(s)

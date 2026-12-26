@@ -84,6 +84,7 @@ export function fight(left: Force, right: Force, weather: Weather, terrain: Land
         stun: 0,
         fire: 0,
         burn: 0,
+        burningFrom: undefined as number | undefined,
         weak: 0,
         guard: 0,
         boost: 0,
@@ -100,8 +101,9 @@ export function fight(left: Force, right: Force, weather: Weather, terrain: Land
   const both = () => living(0).length > 0 && living(1).length > 0
   let round = 0
   const speed = (a: F) => a.swift + (round < 3 && a.t === '奇袭' ? 27 : 0)
-  function event(a: F, title: string, hits: Hit[]) {
-    if (hits.length) turns.push({ round, actor: a.index, title, hits })
+  function event(a: F, title: string, hits: Hit[], source?: number) {
+    if (hits.length)
+      turns.push({ round, actor: a.index, title, hits, ...(source === undefined ? {} : { source }) })
   }
   function heal(target: F, amount: number): Hit {
     const actual = Math.max(0, Math.min(Math.round(amount), target.max - target.hp))
@@ -128,6 +130,7 @@ export function fight(left: Force, right: Force, weather: Weather, terrain: Land
     return {
       to: target.index,
       amt: real,
+      ...(absorbed ? { absorbed } : {}),
       crit,
       note: target.hp === 0 ? '溃退' : note || (absorbed ? '格挡' : ''),
     }
@@ -142,7 +145,7 @@ export function fight(left: Force, right: Force, weather: Weather, terrain: Land
       if (a.hp <= 0) continue
       if (a.fire > 0) {
         a.fire--
-        event(a, '灼烧', [wound(a, a.burn, '灼烧')])
+        event(a, '灼烧', [wound(a, a.burn, '灼烧')], a.burningFrom)
         if (!a.hp) continue
       }
       if (a.manual === 5 && a.hp < a.max) event(a, '济军', [heal(a, a.max * 0.04)])
@@ -222,7 +225,11 @@ export function fight(left: Force, right: Force, weather: Weather, terrain: Land
           foe.forEach((e) => {
             const rain = weather === '雨' && a.manual !== 6 ? 0.66 : 1
             hit(e, 0.55 * rain, true, '灼烧')
-            e.burn = Math.max(e.burn, support * 0.22 * rain)
+            const burn = support * 0.22 * rain
+            if (!e.fire || e.burn <= burn) {
+              e.burn = burn
+              e.burningFrom = a.index
+            }
             e.fire = 2
           })
           break

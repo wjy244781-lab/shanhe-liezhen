@@ -1,4 +1,7 @@
-import { useState, useEffect, useRef, type CSSProperties } from 'react'
+import { BattleFX } from './BattleFX'
+import { BattleStats } from './BattleStats'
+import { breakdown, battleground } from '../engine/replay'
+import { Fragment, useState, useEffect, useRef, type CSSProperties } from 'react'
 import {
   Check,
   Play,
@@ -14,9 +17,9 @@ import {
 import { arms, heroes, bonds } from '../engine/roster'
 import { tiles } from '../engine/map'
 import { stageNames, stageReward } from '../engine/economy'
-import { forceOf, canOrder, stageForce } from '../engine/war'
+import { forceOf, canOrder, stageForce, stageScene } from '../engine/war'
 import { troopCount } from '../engine/battle'
-import { type Report, type Turn, type Plan, type Hit, type Unit, type Battle as Log } from '../engine/types'
+import { type Report, type Turn, type Plan, type Hit, type Battle as Log } from '../engine/types'
 import { sound } from '../sound'
 import {
   useGame,
@@ -83,7 +86,7 @@ export function Reports() {
               </div>
               {f && (
                 <div className="battleMini">
-                  <Avatar id={f.left.units[0].id} size={35} />
+                  <Avatar id={f.left.units[0].id} dress={f.left.units[0].dress} size={35} />
                   <div>
                     <b>{f.left.name}</b>
                     <small>
@@ -97,7 +100,7 @@ export function Reports() {
                       {fmt(troopCount(f.right))} → {fmt(f.rightHp)}
                     </small>
                   </div>
-                  <Avatar id={f.right.units[0].id} size={35} />
+                  <Avatar id={f.right.units[0].id} dress={f.right.units[0].dress} size={35} />
                 </div>
               )}
               <p>{r.text}</p>
@@ -117,23 +120,15 @@ export function Reports() {
     </Panel>
   )
 }
-function units(f: Log) {
-  return [...f.left.units, ...Array(3 - f.left.units.length).fill(null), ...f.right.units] as (Unit | null)[]
-}
 const desc = (h: Hit) =>
   [
     h.crit ? '暴击' : '',
+    h.absorbed ? '挡 ' + h.absorbed : '',
     h.amt > 0 ? '-' + h.amt : h.amt < 0 ? '+' + -h.amt : h.shield ? '护盾 +' + h.shield : '',
     (!h.shield && h.note) || '',
   ]
     .filter(Boolean)
     .join(' ')
-function playback(f: Log, cursor: number) {
-  const us = units(f),
-    hp = us.map((u) => u?.hp || 0)
-  for (let i = 0; i < cursor; i++) for (const h of f.rounds[i].hits) hp[h.to] -= h.amt
-  return hp
-}
 function healthBar(f: Log, hp: number[], side: number) {
   const a = side ? f.right : f.left
   const current = hp.slice(side * 3, side * 3 + 3).reduce((s, n) => s + n, 0)
@@ -151,29 +146,40 @@ function healthBar(f: Log, hp: number[], side: number) {
   )
 }
 function Playback({ report }: { report: Report }) {
-  const { p, settings, back } = useGame()
+  const { p, settings, back, open, page } = useGame()
   const f = report.fight!,
     list = f.rounds
-  const us = units(f)
   const [cursor, seek] = useState(settings.autoplay && settings.motion ? 0 : list.length)
   const [play, setPlay] = useState(settings.autoplay && settings.motion),
     [speed, rate] = useState(2),
-    [all, logs] = useState(false)
+    [all, logs] = useState(false),
+    [details, showStats] = useState(false),
+    [settled, settle] = useState(!(settings.autoplay && settings.motion))
   const current = list[cursor - 1],
-    ended = cursor >= list.length,
-    hp = playback(f, cursor)
+    ended = cursor >= list.length && settled,
+    duration = !current ? 470 : current.title === '普攻' ? 655 : 980
+  const audit = breakdown(f, cursor),
+    us = audit.units,
+    hp = audit.stats.map((r) => r.hp)
+  const fieldStyle = {
+    '--ground': 'url(./art/' + battleground(f.terrain) + '.webp)',
+    '--turn': duration / speed + 'ms',
+    '--run': play ? 'running' : 'paused',
+  } as CSSProperties
+
   const logRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!play || ended) return
-    const interval = setTimeout(
-      () => {
-        seek((i) => i + 1)
-        sound.fx('turn')
-      },
-      (current?.title === '普攻' ? 680 : 920) / speed,
-    )
+    const interval = setTimeout(() => {
+      if (cursor === list.length) {
+        settle(true)
+        return
+      }
+      seek(cursor + 1)
+      sound.fx('turn')
+    }, duration / speed)
     return () => clearTimeout(interval)
-  }, [play, cursor, speed, ended])
+  }, [play, cursor, speed, duration, ended, list.length])
   useEffect(() => {
     if (ended && play) {
       setPlay(false)
@@ -183,22 +189,57 @@ function Playback({ report }: { report: Report }) {
   useEffect(() => {
     if (all && logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight
   }, [all, cursor])
-  const isCampaign = stageNames.some((r) => r[0] === report.kind)
+  const chapter = stageNames.findIndex((r) => r[0] === report.kind)
+  const isCampaign = chapter !== -1
+  const canAdvance =
+    isCampaign &&
+    report.won &&
+    chapter + 1 < stageNames.length &&
+    chapter < p.stage &&
+    page?.tab === 'campaign'
+  const restart = () => {
+    seek(0)
+    settle(false)
+    setPlay(true)
+    logs(false)
+    showStats(false)
+  }
+  const toggleStats = () => {
+    showStats(!details)
+    logs(false)
+  }
+
   const eventName = (t: Turn) => heroes[us[t.actor]!.id].name + ' · ' + t.title
   return (
     <Panel
       wide
       className="battlePage"
-      title={report.kind + ' · 战况'}
+      title={
+        <>
+          {report.kind}
+          <span className="warSuffix"> · 战况</span>
+        </>
+      }
       sub={f.terrain + '　' + f.weather}
       head={
-        <Btn tiny onClick={() => logs(!all)}>
-          <ScrollText size={16} />
-          {all ? '战场' : '战斗记录'}
-        </Btn>
+        <>
+          <Btn tiny onClick={toggleStats}>
+            {details ? '回战场' : '战绩'}
+          </Btn>
+          <Btn
+            tiny
+            onClick={() => {
+              logs(!all)
+              showStats(false)
+            }}
+          >
+            <ScrollText size={16} />
+            {all ? '战场' : '战斗记录'}
+          </Btn>
+        </>
       }
     >
-      <div className="warScene">
+      <div className="warScene" style={fieldStyle}>
         <div className="warHead">
           {healthBar(f, hp, 0)}
           <span>第 {current?.round ?? 1} 合</span>
@@ -212,7 +253,7 @@ function Playback({ report }: { report: Report }) {
               role = i % 3
             const hits = current?.hits.filter((a) => a.to === i) ?? []
             const prior = current?.actor === i
-            const attack = prior && !ended,
+            const attack = prior && !ended && !['灼烧', '济军', '受制'].includes(current?.title),
               took = hits.some((hit) => hit.amt > 0)
             const side = east ? 'right' : 'left'
             const style: CSSProperties = {
@@ -222,73 +263,107 @@ function Playback({ report }: { report: Report }) {
             }
             const showOutfit = report.defense ? east : !east
             return (
-              <div
-                style={style}
-                key={i}
-                className={
-                  'regiment ' +
-                  (east ? 'east ' : 'west ') +
-                  (attack ? 'turn ' : '') +
-                  (hp[i] ? '' : 'fallen ')
-                }
-              >
-                <div className="warOfficer">
-                  <Avatar id={h.id} dress={showOutfit ? p.roster[h.id]?.dress : ''} size={38} />
-                  <div>
-                    <b>{h.name}</b>
-                    <small>
-                      {h.arm} · {hp[i]}
-                    </small>
-                    <Progress v={hp[i]} max={u.hp} />
+              <Fragment key={i}>
+                <div
+                  style={style}
+                  data-formation={i}
+                  className={
+                    'regiment ' +
+                    (east ? 'east ' : 'west ') +
+                    (attack ? 'turn ' : '') +
+                    (hp[i] ? '' : 'fallen ') +
+                    (h.arm === '弓' ? 'archer ' : '')
+                  }
+                >
+                  <div className="warOfficer">
+                    <Avatar
+                      id={h.id}
+                      dress={u.dress ?? (showOutfit ? p.roster[h.id]?.dress : '')}
+                      size={38}
+                    />
+                    <div>
+                      <b>{h.name}</b>
+                      <small>
+                        {h.arm} · {hp[i]}
+                      </small>
+                      <Progress v={hp[i]} max={u.hp} />
+                    </div>
+                  </div>
+                  <div className="unitPiece" key={prior || hits.length ? cursor : 'same'}>
+                    <div
+                      className={'soldiers ' + (took ? 'contact' : '')}
+                      style={{
+                        backgroundPosition: (arms.indexOf(h.arm) * 100) / 3 + '% ' + (east ? 100 : 0) + '%',
+                      }}
+                    />
                   </div>
                 </div>
-                <div className="unitPiece" key={prior || hits.length ? cursor : 'same'}>
-                  <div
-                    className={'soldiers ' + (took ? 'contact' : '')}
-                    style={{
-                      backgroundPosition: (arms.indexOf(h.arm) * 100) / 3 + '% ' + (east ? 100 : 0) + '%',
-                    }}
-                  />
-                  {hits.length > 0 && (
-                    <span className={'hit ' + (took ? 'wound' : 'aid')}>
-                      {hits.slice(0, 3).map((h, i) => (
-                        <span key={i}>{desc(h)}</span>
+                {!ended && hits.length > 0 && (
+                  <div key={cursor} className="regiment impactLabel" style={{ ...style, zIndex: 10 }}>
+                    <span className={'hit ' + (took ? 'wound' : 'aid') + (play ? '' : ' still')}>
+                      {hits.slice(0, 3).map((h, j) => (
+                        <span key={j}>
+                          {h.crit && <small>暴击 </small>}
+                          {h.amt > 0
+                            ? '−' + h.amt
+                            : h.amt < 0
+                              ? '+' + -h.amt
+                              : h.shield
+                                ? '护盾 +' + h.shield
+                                : h.absorbed
+                                  ? '格挡 ' + h.absorbed
+                                  : h.note}
+                          {!!h.amt && h.note && <small> {h.note}</small>}
+                        </span>
                       ))}
                     </span>
-                  )}
-                </div>
-              </div>
+                  </div>
+                )}
+              </Fragment>
             )
           })}
+          {settings.motion && !all && !details && !ended && (
+            <BattleFX f={f} cursor={cursor} speed={speed} play={play} duration={duration} />
+          )}
           {current && !ended && (
             <div key={cursor} className={'abilityCue ' + (current.title === '普攻' ? 'ordinary' : '')}>
               {eventName(current)}
             </div>
           )}
         </div>
-        {ended && !all && (
+        {details && <BattleStats battle={f} cursor={cursor} defense={!!report.defense} />}
+        {ended && !all && !details && (
           <div className="finalVeil">
             <div className={'finalBanner ' + (report.won ? '' : 'defeat')}>
               <h2>{report.won ? '大捷' : '惜败'}</h2>
-              <b>{f.reason}</b>
+              <b>{f.reason === '全军溃退' ? (report.won ? '敌军已溃退' : '我军已溃退') : f.reason}</b>
               <p>{report.text}</p>
               <div className="row center wrap">
                 {!!report.xp && <Tag>经验 +{report.xp}</Tag>}
                 {report.loot && <CostLine cost={report.loot} />}
               </div>
-              <div className="row center">
-                <Btn
-                  onClick={() => {
-                    seek(0)
-                    setPlay(true)
-                  }}
-                >
+              <div className="row center wrap">
+                <Btn onClick={restart}>
                   <RotateCcw size={16} />
                   重播
                 </Btn>
-                <Btn primary onClick={back}>
-                  {isCampaign ? '返回' : '收兵'}
-                </Btn>
+                <Btn onClick={toggleStats}>查看战绩</Btn>
+                {canAdvance ? (
+                  <Btn primary onClick={() => open('story', { id: chapter + 1, slot: page?.slot }, true)}>
+                    下一关
+                  </Btn>
+                ) : (
+                  <Btn
+                    primary
+                    onClick={() =>
+                      isCampaign && page?.tab === 'campaign'
+                        ? open('story', { id: chapter, slot: page?.slot }, true)
+                        : back()
+                    }
+                  >
+                    {isCampaign ? '返回' : '收兵'}
+                  </Btn>
+                )}
               </div>
             </div>
           </div>
@@ -320,8 +395,8 @@ function Playback({ report }: { report: Report }) {
         <IconBtn
           title={ended ? '重播' : play ? '暂停' : '播放'}
           onClick={() => {
-            if (ended) seek(0)
-            setPlay(ended || !play)
+            if (ended) restart()
+            else setPlay(!play)
           }}
         >
           {ended ? <RotateCcw /> : play ? <Pause /> : <Play />}
@@ -335,6 +410,7 @@ function Playback({ report }: { report: Report }) {
           onChange={(e) => {
             setPlay(false)
             seek(+e.target.value)
+            settle(+e.target.value === list.length)
           }}
         />
         <small>
@@ -347,7 +423,9 @@ function Playback({ report }: { report: Report }) {
           title="跳过"
           onClick={() => {
             seek(list.length)
+            settle(true)
             logs(false)
+            showStats(false)
           }}
         >
           <SkipForward />
@@ -370,10 +448,11 @@ export function Battle() {
   )
 }
 export function Campaign() {
-  const { w, p, send, open } = useGame()
-  const [stage, select] = useState(Math.min(p.stage, stageNames.length - 1)),
-    [slot, choose] = useState(0)
-  const [plan, setPlan] = useState<Plan>(p.teams[0].plan)
+  const { w, p, send, open, page } = useGame()
+  const [stage, select] = useState(page?.id ?? Math.min(p.stage, stageNames.length - 1)),
+    [slot, choose] = useState(page?.slot ?? 0)
+  const scene = stageScene(stage)
+  const [plan, setPlan] = useState<Plan>(p.teams[slot].plan)
   const [title, , text] = stageNames[stage],
     s = p.teams[slot],
     mine = forceOf(w, p, slot, 100, plan),
@@ -406,10 +485,15 @@ export function Campaign() {
         ))}
       </div>
       <div className="campaignDetail">
-        <div className="chapterScene">
+        <div
+          className="chapterScene"
+          style={{ '--ground': 'url(./art/' + battleground(scene.terrain) + '.webp)' } as CSSProperties}
+        >
           <div className="chapterName">
             <h2>{title}</h2>
-            <p>{text}</p>
+            <p>
+              {scene.terrain} · {scene.weather}　{text}
+            </p>
           </div>
           <div className="versus">
             <ForceStrip f={mine} />
@@ -440,7 +524,7 @@ export function Campaign() {
               disabled={stage > p.stage || !canOrder(s) || s.guard !== undefined || s.troops < 100}
               onClick={async () => {
                 const r = await send({ type: 'challenge', stage, slot, plan }, true)
-                if (r?.report) open('battle', { id: r.report })
+                if (r?.report) open('battle', { id: r.report, tab: 'campaign', slot }, true)
               }}
             >
               {s.order

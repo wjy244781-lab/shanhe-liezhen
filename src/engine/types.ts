@@ -70,10 +70,25 @@ export type Order = {
 export type Team = { ids: number[]; troops: number; plan: Plan; order?: Order; guard?: number }
 export type Departure = { lord: string; slot: number; face: number; order: Order }
 export type Weather = '晴' | '雨' | '雾' | '风'
-export type Unit = { id: number; lv: number; rank: number; ability: number; manual: number; hp: number }
+export type Unit = {
+  id: number
+  dress?: string
+  lv: number
+  rank: number
+  ability: number
+  manual: number
+  hp: number
+}
 export type Force = { name: string; plan: Plan; units: Unit[]; buff: number; morale: number }
-export type Hit = { to: number; amt: number; shield?: number; crit?: boolean; note?: string }
-export type Turn = { round: number; actor: number; title: string; hits: Hit[] }
+export type Hit = {
+  to: number
+  amt: number
+  shield?: number
+  absorbed?: number
+  crit?: boolean
+  note?: string
+}
+export type Turn = { round: number; actor: number; source?: number; title: string; hits: Hit[] }
 export type Battle = {
   left: Force
   right: Force
@@ -94,6 +109,8 @@ export type Report = {
   won: boolean
   defense?: boolean
   fight?: Battle
+  recon?: Force
+  guardCount?: number
   loot?: Cost
   xp?: number
 }

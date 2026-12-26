@@ -128,8 +128,17 @@ try {
   const resumed = await a.enter(code, '不改名')
   assert.equal(resumed.players[a.id].reports[0].id, report.id)
   assert.equal(resumed.lords[a.id].name, '陆将军')
+  await a.act({ type: 'dismiss', target: b.id })
+  await b.act({ type: 'chat', to: g, text: '已离盟' }, 400)
+  await b.act({ type: 'mark', tile: home }, 400)
+  const former = await b.poll()
+  assert.equal(former.lords[b.id].guild, '')
+  assert.ok(!former.leagues[g].deputies.includes(b.id))
+  assert.ok(!former.messages.some((x) => x.text === '同盟消息'))
+  assert.equal(former.leagues[g].target, undefined)
+  assert.ok(former.messages.some((x) => x.text === '南门有信'))
   console.log(
-    '多人联机通过 · 注册和回登、邀请、同盟审核、军令、私信隔离、推送、充值与招募重试、服务重启、跨账号观察行军与占地',
+    '多人联机通过 · 注册和回登、邀请、同盟审核和离盟权限、军令、私信隔离、推送、充值与招募重试、服务重启、跨账号观察行军与占地',
   )
 } finally {
   await app.close()

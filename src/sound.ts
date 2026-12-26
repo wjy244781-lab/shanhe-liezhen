@@ -20,32 +20,71 @@ export const preferences = (): Prefs => ({
   },
   ...readSetting(prefsKey, {}),
 })
+const clampVolume = (n: number) => (Number.isFinite(n) ? Math.max(0, Math.min(1, n / 100)) : 0.52)
 class Mixer {
-  bg = new Audio('./music/valley.mp3')
+  private music = [new Audio('./music/valley.mp3'), new Audio('./music/war.mp3')]
+  private scene = 0
+  private mix = 0
+  private frame = 0
   ctx?: AudioContext
   options = preferences()
   started = false
   constructor() {
-    this.bg.loop = true
-    this.bg.preload = 'none'
+    for (const track of this.music) {
+      track.loop = true
+      track.preload = 'none'
+    }
+    this.levels()
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) this.bg.pause()
+      if (document.hidden) this.silence()
       else if (this.started) this.resume()
     })
+  }
+  private levels() {
+    const gain = clampVolume(this.options.volume)
+    this.music[0].volume = Math.cos(this.mix * Math.PI * 0.5) * gain
+    this.music[1].volume = Math.sin(this.mix * Math.PI * 0.5) * gain
+  }
+  private silence() {
+    cancelAnimationFrame(this.frame)
+    this.music.forEach((track) => track.pause())
+    this.mix = this.scene
+    this.levels()
+  }
+  setScene(battle: boolean) {
+    if (this.scene === Number(battle)) return
+    this.scene = Number(battle)
+    if (!this.started || !this.options.music || document.hidden) {
+      this.silence()
+      return
+    }
+    const prior = this.mix,
+      start = performance.now()
+    cancelAnimationFrame(this.frame)
+    void this.music[this.scene].play().catch(() => {})
+    const fade = (now: number) => {
+      const u = Math.min(1, Math.max(0, (now - start) / 760))
+      this.mix = prior + (this.scene - prior) * u
+      this.levels()
+      if (u < 1) this.frame = requestAnimationFrame(fade)
+      else this.music[1 - this.scene].pause()
+    }
+    this.frame = requestAnimationFrame(fade)
   }
   change(v: Partial<Prefs>) {
     this.options = { ...this.options, ...v }
     saveSetting(prefsKey, this.options)
-    if (!this.options.music) this.bg.pause()
+    if (!this.options.music) this.silence()
     else this.resume()
-    this.bg.volume = this.options.volume / 100
+    this.levels()
     return this.options
   }
   resume() {
     this.started = true
-    if (this.options.music && this.bg.paused) {
-      this.bg.volume = this.options.volume / 100
-      void this.bg.play().catch(() => {})
+    const active = this.music[this.scene]
+    if (this.options.music && active.paused && !document.hidden) {
+      this.levels()
+      void active.play().catch(() => {})
     }
     if (this.options.sfx && window.AudioContext) {
       this.ctx ??= new AudioContext()
@@ -55,7 +94,7 @@ class Mixer {
   fx(kind: 'tap' | 'march' | 'turn' | 'scroll' | 'win' | 'rare') {
     if (!this.options.sfx || !this.ctx || document.hidden) return
     const c = this.ctx,
-      vol = this.options.volume * 0.005
+      vol = clampVolume(this.options.volume) * 0.5
     const strike = (
       type: OscillatorType | 'noise',
       from: number,

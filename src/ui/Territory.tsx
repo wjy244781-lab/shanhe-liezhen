@@ -18,7 +18,7 @@ import {
 import { heroes } from '../engine/roster'
 import { items, harvest, holdings, maxTroops, teamLimit, landLimit } from '../engine/economy'
 import { forceValue, troopCount, plans, formations } from '../engine/battle'
-import { forceOf, garrison, assault, marchIssue, travel } from '../engine/war'
+import { forceOf, garrison, assault, marchIssue, travel, recentIntel } from '../engine/war'
 import { fieldCost, forgeCost } from '../engine/game'
 import { isOfficer } from '../engine/guild'
 import type { Task, Plan, Force } from '../engine/types'
@@ -53,11 +53,11 @@ export function TilePanel() {
     me = c?.by === l.id,
     friendly = ally(w, p.id, c?.by),
     home = homeOwner(w, n)
-  const intel = p.intel[n] > now,
+  const intel = recentIntel(p, n, now),
     building = t.town || home,
     near = connection(w, p.id, n)
   const d = w.damage[n],
-    defender = garrison(w, t),
+    defender = intel?.recon ?? garrison(w, t),
     league = w.leagues[l.guild]
   const attacks = w.marches.filter((m) => m.order.to === n && m.order.kind !== '归营')
   function march(kind: Task) {
@@ -158,9 +158,9 @@ export function TilePanel() {
               )}
               {!me && (
                 <div>
-                  <span>{owner ? '城防估算' : '守军兵力'}</span>
+                  <span>{intel?.recon ? '侦察时首队兵力' : owner ? '城防估算' : '守军兵力'}</span>
                   <b>
-                    {owner ? '约 ' : ''}
+                    {owner && !intel?.recon ? '约 ' : ''}
                     {fmt(power)}
                   </b>
                 </div>
@@ -200,7 +200,7 @@ export function TilePanel() {
               <p className="intel">
                 已侦察 · {leftTime(p.intel[n] - now)} 内有效
                 <br />
-                {p.reports.find((r) => r.tile === n && r.kind === '侦察')?.text ?? '详见侦察战报'}
+                {intel.text}
               </p>
             )}
             {attacks.map((m) => (
@@ -333,7 +333,7 @@ export function ForceStrip({ f, left = true }: { f: Force; left?: boolean }) {
       <div className="forceFaces">
         {f.units.map((u, i) => (
           <div key={i}>
-            <Avatar id={u.id} dress={left ? p.roster[u.id]?.dress : ''} size={52} />
+            <Avatar id={u.id} dress={u.dress ?? (left ? p.roster[u.id]?.dress : '')} size={52} />
             <small>{heroes[u.id].name}</small>
           </div>
         ))}
@@ -382,7 +382,7 @@ export function Odds({ a, b }: { a: Force; b: Force }) {
   )
 }
 export function March() {
-  const { w, p, l, open, page, send, focus } = useGame(),
+  const { w, p, l, open, page, send, focus, now } = useGame(),
     id = page!.id!,
     kind = page!.tab as Task,
     t = tiles[id]
@@ -401,8 +401,9 @@ export function March() {
     [w.serial, slot, id, w.marches.length, l.lands, kind, s.guard, s.troops, p.built.inn],
   )
   const issue = marchIssue(w, p, slot, id, kind, tr)
+  const scout = kind === '征战' ? recentIntel(p, id, now) : undefined
   const f = forceOf(w, p, slot, tr?.morale, plan),
-    opp = garrison(w, t, kind === '扫荡'),
+    opp = scout?.recon ?? garrison(w, t, kind === '扫荡'),
     fight = kind === '征战' || kind === '扫荡'
   async function dispatch() {
     if (await send({ type: 'march', tile: id, slot, plan, kind })) {
@@ -497,9 +498,15 @@ export function March() {
           <p className={'center ' + (issue ? 'bad' : 'hint')}>
             {issue ||
               (fight
-                ? w.land[id] && kind === '征战'
-                  ? '仅估算城防。实际交战将优先迎击驻军。'
-                  : '胜算依据当前阵容估计，战法触发、兵种和天气会改变战局。'
+                ? scout?.recon
+                  ? '侦察快照 · 驻军 ' +
+                    scout.guardCount +
+                    ' 队 · ' +
+                    leftTime(p.intel[id] - now) +
+                    ' 内有效。抵达时守军可能变化。'
+                  : w.land[id] && kind === '征战'
+                    ? '仅估算城防。实际交战将优先迎击驻军。'
+                    : '胜算依据当前阵容估计，战法触发、兵种和天气会改变战局。'
                 : '军令一经发出即扣除消耗，撤回不退。')}
           </p>
         </div>

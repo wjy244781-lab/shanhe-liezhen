@@ -69,6 +69,7 @@ function force(f: Force) {
     f.units.every(
       (u) =>
         hero(u.id) &&
+        (u.dress === undefined || ['', 'paint', 'ink', 'foil'].includes(u.dress)) &&
         num(u.hp) &&
         num(u.lv, 60, 1) &&
         num(u.rank, 5) &&
@@ -92,12 +93,14 @@ function battle(b: Battle) {
       (r) =>
         num(r.round, 10) &&
         valid(r.actor) &&
+        (r.source === undefined || valid(r.source)) &&
         str(r.title) &&
         list(r.hits, 24) &&
         r.hits.every(
           (h) =>
             valid(h.to) &&
             Number.isSafeInteger(h.amt) &&
+            (h.absorbed === undefined || num(h.absorbed)) &&
             (h.shield === undefined || Number.isSafeInteger(h.shield)) &&
             (h.note === undefined || str(h.note)),
         ),
@@ -228,6 +231,8 @@ function checkPlayer(w: World, p: Player) {
           typeof r.won === 'boolean' &&
           (r.xp === undefined || num(r.xp)) &&
           (r.loot === undefined || cost(r.loot)) &&
+          (r.recon === undefined || force(r.recon)) &&
+          (r.guardCount === undefined || num(r.guardCount, 64)) &&
           (r.fight === undefined || battle(r.fight)),
       ),
     '战报资料有误',

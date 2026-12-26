@@ -1,9 +1,10 @@
+import { breakdown } from '../src/engine/replay'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { fight, plans, makeUnit, forceValue, divide, troopCount } from '../src/engine/battle'
 import { heroes, byName, bonds, techniques } from '../src/engine/roster'
 import { seeded, type Weather, type Force, type LandKind } from '../src/engine/types'
-import { stageForce } from '../src/engine/war'
+import { stageForce, stageScene } from '../src/engine/war'
 import { stageNames } from '../src/engine/economy'
 function army(ids: number[], troops = 1800, lv = 1, formation = 0, manual = 0): Force {
   return {
@@ -52,6 +53,14 @@ test('所有 360 名武将、战法、兵书和阵型的回放能复原最终兵
         assert.ok(Number.isInteger(hp[hit.to]) && hp[hit.to] >= 0 && hp[hit.to] <= all[hit.to].hp)
       }
     }
+    const { stats, unattributed } = breakdown(f)
+    assert.equal(unattributed, 0)
+    for (let i = 0; i < hp.length; i++) assert.equal(stats[i].hp, hp[i])
+    const sum = (k: keyof (typeof stats)[number]) => stats.reduce((n, s) => n + s[k], 0)
+    assert.equal(sum('damage'), sum('suffered'))
+    assert.equal(sum('damage') - sum('healed'), troopCount(a) + troopCount(b) - f.leftHp - f.rightHp)
+    assert.equal(sum('shield') - sum('absorbed'), sum('guard'))
+    assert.equal(sum('defeats'), all.filter((u, j) => u && !hp[j]).length)
     turns += f.rounds.length
     assert.equal(f.leftHp, hp[0] + hp[1] + hp[2])
     assert.equal(
@@ -78,13 +87,8 @@ test('初始阵容可稳定开局，演武末章有可行胜利阵容', (t) => {
     const successes = Array.from(
       { length: 100 },
       (_, i) =>
-        fight(
-          n === 0 ? novice : late,
-          foe,
-          (['晴', '雨', '雾', '风'] as const)[n % 4],
-          (['沃野', '林地', '渡口', '要关'] as const)[n % 4],
-          seeded(i + n * 10),
-        ).win,
+        fight(n === 0 ? novice : late, foe, stageScene(n).weather, stageScene(n).terrain, seeded(i + n * 10))
+          .win,
     ).filter(Boolean).length
     total += successes
     assert.ok(successes > 0, stageNames[n][0])
@@ -108,4 +112,28 @@ test('同一战局种子、相同阵容战况一致，改阵与兵书会改变�
   assert.equal(run().rounds[0].actor, 0)
   assert.ok(bonds([0, 1, byName['张飞']]).includes('五虎扬威'))
   assert.ok(bonds([8, 1, 11]).includes('桃园故交'))
+})
+test('护盾精确吸收，持续灼烧计入施计者；旧记录按未归属处理', () => {
+  const a = army([5, 14], 3400, 8, 2, 4),
+    b = army([9, 30, 6], 5100, 8, 2, 4)
+  let absorbed = 0,
+    burn = 0
+  for (let i = 1; i <= 40; i++) {
+    const f = fight(a, b, '晴', '渡口', seeded(i))
+    const actual = breakdown(f)
+    const fire = f.rounds.filter((t) => t.title === '灼烧')
+    for (const turn of fire) {
+      assert.ok(turn.source === 0 || turn.source === 1)
+      assert.ok(turn.actor >= 3)
+      turn.source = undefined
+    }
+    const old = breakdown(f)
+    assert.equal(
+      old.unattributed,
+      fire.reduce((s, r) => s + r.hits[0].amt, 0),
+    )
+    burn += old.unattributed
+    absorbed += actual.stats.reduce((s, t) => s + t.absorbed, 0)
+  }
+  assert.ok(absorbed > 0 && burn > 0)
 })

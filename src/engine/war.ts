@@ -51,6 +51,11 @@ import { notice, note } from './guild'
 export const tasks: Task[] = ['征战', '屯田', '扫荡', '驻防', '侦察']
 export const newPeace = 15 * 60000
 export const keepTime = 120000
+export const intelLife = 180000
+export function recentIntel(p: Player, tile: number, now: number) {
+  if (!(p.intel[tile] > now)) return
+  return p.reports.find((r) => r.tile === tile && r.kind === '侦察' && r.time + intelLife > now)
+}
 export function addReport(w: World, p: Player, data: Omit<Report, 'id' | 'time'>) {
   const id = w.serial++
   const report = { ...data, id, time: w.now }
@@ -117,8 +122,8 @@ export function forceOf(w: World, p: Player, i: number, morale = 100, plan?: Pla
     name: l.name,
     plan: plan ?? s.plan,
     units: s.ids.map((id, pos) => {
-      const { lv, rank, manual, ability } = p.roster[id]
-      return { id, lv, rank, manual, ability, hp: divide(s.troops, s.ids.length, pos) }
+      const { lv, rank, manual, ability, dress } = p.roster[id]
+      return { id, lv, rank, manual, ability, dress, hp: divide(s.troops, s.ids.length, pos) }
     }),
     buff:
       2 * p.built.college +
@@ -309,15 +314,19 @@ function settle(w: World, p: Player, i: number, o: Order) {
     return addReport(w, p, { tile: t.id, kind: o.kind, won: true, text: '部队到达，进入防御状态。' })
   }
   if (o.kind === '侦察') {
-    const d = defenders(w, t.id, p.id)[0]
-    const f = d ? forceOf(w, d.p, d.i) : garrison(w, t)
-    p.intel[t.id] = w.now + 180000
+    const units = defenders(w, t.id, p.id),
+      d = units[0]
+    const f = d ? forceOf(w, d.p, d.i, 100, undefined, !!homeOwner(w, t.id)) : garrison(w, t)
+    p.intel[t.id] = w.now + intelLife
     record(p, 'scout')
     return addReport(w, p, {
       tile: t.id,
       kind: o.kind,
       won: true,
+      recon: f,
+      guardCount: units.length,
       text:
+        (units.length ? '驻军 ' + units.length + ' 队，首队 ' : '守军 ') +
         f.name +
         ' · ' +
         f.plan +
@@ -344,7 +353,8 @@ function settle(w: World, p: Player, i: number, o: Order) {
   const train = o.kind === '扫荡'
   if (train && own?.by !== p.id) return fail('失去领地，扫荡取消。')
   if (!train) {
-    if (ally(w, p.id, own?.by) || truce(w, p.id, own?.by)) return fail('友军已接管目标。')
+    if (ally(w, p.id, own?.by)) return fail('友军已接管目标。')
+    if (truce(w, p.id, own?.by)) return fail('双方已缔结互不侵犯盟约，部队归营。')
     if (!connection(w, p.id, t.id)) return fail('补给线被截断，未能作战。')
     if (own && (own.until > w.now || w.lords[own.by].peace > w.now || l.peace > w.now))
       return fail('目标已进入保护期。')
@@ -361,16 +371,23 @@ function settle(w: World, p: Player, i: number, o: Order) {
   let text = '我军损失 ' + lost + ' 兵。'
   if (def) {
     const ds = def.p.teams[def.i]
-    wounded(def.p, ds, result.rightHp)
+    const loss = wounded(def.p, ds, result.rightHp)
     gainXp(def.p, ds.ids, Math.ceil(xp * 0.7))
     if (result.win) delete ds.guard
     addReport(w, def.p, {
       tile: t.id,
       defense: true,
       won: !result.win,
-      kind: '守城',
+      kind: city || t.town ? '守城' : '驻防',
       fight: result,
-      text: l.name + ' 攻击了 ' + mapLabel(t) + '。',
+      text:
+        l.name +
+        ' 攻击了 ' +
+        mapLabel(t) +
+        '。我方损失 ' +
+        loss +
+        ' 兵。' +
+        (result.win ? '本队已败退。' : '已击退来敌。'),
       xp: Math.ceil(xp * 0.7),
     })
   }
@@ -422,18 +439,28 @@ function settle(w: World, p: Player, i: number, o: Order) {
           loot.seal = 2
         }
       }
-      if (own && !def)
-        addReport(w, w.players[own.by], {
-          tile: t.id,
-          defense: true,
-          kind: '城防',
-          won: false,
-          fight: result,
-          text: l.name + ' 击败了守军。',
-        })
     }
     grant(p, loot)
   } else text += '整顿兵马，择日再战。'
+  // The landholder receives a record even when the fighting was done by an ally or militia.
+  if (!train && own && def?.p.id !== own.by) {
+    const held = w.land[t.id]?.by === own.by
+    const outcome = !result.win
+      ? '击退了来敌。'
+      : city && city.peace > w.now
+        ? '主城被突破，休战十分钟。'
+        : held
+          ? '前线失利，领地仍在我方。'
+          : '已失守。'
+    addReport(w, w.players[own.by], {
+      tile: t.id,
+      defense: true,
+      won: !result.win,
+      kind: def ? '协防' : '城防',
+      fight: result,
+      text: l.name + ' 进攻' + mapLabel(t) + '，' + (def ? right.name + ' 协防。' : '') + outcome,
+    })
+  }
   recalc(w, p)
   return addReport(w, p, { tile: t.id, kind: o.kind, won: result.win, text, fight: result, loot, xp })
 }
@@ -461,6 +488,62 @@ export function stageForce(n: number): Force {
       ),
   }
 }
+// Each encounter has its own terrain and forecast, shared by the briefing and battle engine.
+const storyTerrain = [
+  '沃野',
+  '丘陵',
+  '要关',
+  '要关',
+  '郡城',
+  '沃野',
+  '渡口',
+  '营寨',
+  '要关',
+  '渡口',
+  '沃野',
+  '渡口',
+  '渡口',
+  '丘陵',
+  '渡口',
+  '林地',
+  '林地',
+  '丘陵',
+  '沃野',
+  '郡城',
+  '要关',
+  '丘陵',
+  '渡口',
+  '州府',
+] as const
+const storySky = [
+  '晴',
+  '雾',
+  '雨',
+  '风',
+  '晴',
+  '风',
+  '雾',
+  '晴',
+  '雨',
+  '风',
+  '晴',
+  '风',
+  '雨',
+  '风',
+  '雾',
+  '晴',
+  '雾',
+  '风',
+  '晴',
+  '雨',
+  '雾',
+  '晴',
+  '风',
+  '晴',
+] as const
+export function stageScene(n: number) {
+  return { terrain: storyTerrain[n], weather: storySky[n] }
+}
 export function challenge(w: World, p: Player, a: Action): Reply {
   const slot = integer(a.slot, teamLimit(p) - 1),
     s = p.teams[slot],
@@ -480,8 +563,8 @@ export function challenge(w: World, p: Player, a: Action): Reply {
   const fightScene = fight(
     f,
     enemy,
-    (['晴', '雨', '雾', '风'] as const)[n % 4],
-    (['沃野', '林地', '渡口', '要关'] as const)[n % 4],
+    stageScene(n).weather,
+    stageScene(n).terrain,
     seeded(mix(w.serial + 173 * n + w.seed)),
   )
   const won = fightScene.win

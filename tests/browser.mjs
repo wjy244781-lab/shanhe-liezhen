@@ -1,3 +1,4 @@
+import { duels } from './duel.ts'
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
@@ -55,7 +56,7 @@ async function snap(p, n) {
   const overflow = await p.evaluate(() =>
     [
       ...document.querySelectorAll(
-        '.archiveBody,.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
+        '.battleStats,.statsGrid,.archiveBody,.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
       ),
     ]
       .filter(
@@ -164,6 +165,13 @@ async function stockSite() {
   await p.waitForTimeout(640)
   await snap(p, '11-story')
   await btn(p, '跳过').click()
+  await btn(p, '查看战绩').click()
+  assert.equal(await p.locator('.statsGrid:not(.top)').count(), 6)
+  await snap(p, '19-stats')
+  await btn(p, '回战场').click()
+  await btn(p, '下一关').click()
+  await p.locator('.chapterName h2').filter({ hasText: '黄巾再起' }).waitFor()
+  await snap(p, '20-next')
   await close(p)
   await dock(p, 'guild')
   await p.getByPlaceholder('同盟名称', { exact: false }).fill('沧浪')
@@ -196,6 +204,54 @@ async function stockSite() {
   console.log(
     '单人浏览器流程通过 · 地图、城建、行军、军务、战报、招募、图鉴、衣装、编队、商行、列传、同盟、导出、导入、续玩',
   )
+}
+async function combat() {
+  const p = await open(1440, 900)
+  const { w, index } = duels()
+  await p.evaluate((s) => localStorage.setItem('slz.local.1', JSON.stringify(s)), w)
+  await p.reload()
+  await btn(p, '继续征战').click()
+  const range = p.getByLabel('回放进度')
+  for (const [i, r] of index.entries()) {
+    assert.ok(r.cursor > 0)
+    await btn(p, '战报').click()
+    await p.locator('.reportList article').nth(i).getByRole('button', { name: '回放' }).click()
+    await btn(p, '暂停').click()
+    await range.fill(String(r.cursor))
+    await p.locator('.abilityCue').filter({ hasText: r.title }).waitFor()
+    await p.waitForTimeout(200)
+    await snap(p, 'duel-' + r.key)
+    assert.ok(
+      await p
+        .locator('.impactLabel')
+        .first()
+        .evaluate(
+          (el) =>
+            +getComputedStyle(el).zIndex > +getComputedStyle(document.querySelector('.battleFX')).zIndex &&
+            el.innerText.trim().length > 0,
+        ),
+      '伤害与恢复数值应覆盖粒子层',
+    )
+    assert.ok(
+      await p.locator('.battleFX').evaluate((el) => {
+        const buf = el.getContext('2d').getImageData(0, 0, el.width, el.height).data
+        return buf.some((v, i) => i % 4 === 3 && v > 0)
+      }),
+    )
+    assert.equal(Number(await range.inputValue()), r.cursor)
+    await btn(p, '2×').click()
+    await btn(p, '4×').click()
+    await btn(p, '播放').click()
+    await p.waitForFunction((n) => Number(document.querySelector('.controls input').value) > n, r.cursor)
+    await btn(p, '跳过').click()
+    await btn(p, '战绩').click()
+    const stats = await p.locator('.statsGrid:not(.top)').allInnerTexts()
+    assert.equal(stats.length, 6)
+    if (!i) await snap(p, 'duel-breakdown')
+    await close(p)
+  }
+  await p.close()
+  console.log('战斗视觉回归通过 · 六组真实战报、技能画面、暂停定位、倍速、战绩')
 }
 async function army() {
   const p = await open(1440, 900)
@@ -287,13 +343,11 @@ async function archives() {
     .setInputFiles({ name: 'wrong.json', mimeType: 'application/json', buffer: Buffer.from('{"invalid":1}') })
   await p.locator('.archiveBody [role=alert]').waitFor()
   assert.equal(await raw('slz.local.3'), null)
-  await p
-    .locator('.archiveBody input[type=file]')
-    .setInputFiles({
-      name: 'first.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify(first)),
-    })
+  await p.locator('.archiveBody input[type=file]').setInputFiles({
+    name: 'first.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(first)),
+  })
   await p.locator('.board').waitFor()
   assert.equal(JSON.parse(await raw('slz.local.3')).seed, first.seed)
   await exit()
@@ -330,6 +384,11 @@ async function mobile(w, h) {
       await shown(p, '.campaignDetail .gold').click()
       await shown(p, '.warScene').waitFor()
       await snap(p, w + '-battle')
+      await btn(p, '跳过').click()
+      await btn(p, '查看战绩').click()
+      await snap(p, w + '-stats')
+      await btn(p, '回战场').click()
+      await btn(p, '下一关').click()
     }
     if (page === 'draw') {
       await name(p, '招募十次').click()
@@ -391,10 +450,12 @@ try {
     solo: stockSite,
     archives,
     army,
+    combat,
     portrait: () => mobile(390, 844),
     landscape: () => mobile(820, 390),
     online,
   }
+  for (const c of process.argv.slice(2)) assert.ok(Object.hasOwn(cases, c), '未知浏览器测试 ' + c)
   for (const [name, run] of Object.entries(cases))
     if (process.argv.length <= 2 || process.argv.slice(2).includes(name)) await run()
   assert.deepEqual(failures, [])

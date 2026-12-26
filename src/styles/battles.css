@@ -102,7 +102,7 @@
 .chapterScene {
   background:
     linear-gradient(0deg, #101e1deb, #1e242285 62%, #2e191164),
-    url(./art/battle.webp) center/cover;
+    var(--ground, url(./art/battle.webp)) center/cover;
   padding: 27px 32px 21px;
 }
 .chapterName {
@@ -149,7 +149,7 @@
   overflow: hidden;
   background:
     linear-gradient(0deg, #3823167a, transparent 41%, #33150933 75%, #1a120de0),
-    url(./art/battle.webp) center/cover;
+    var(--ground, url(./art/battle.webp)) center/cover;
   container-type: size;
 }
 .warHead {
@@ -324,9 +324,22 @@
     margin-left: 3px;
   }
 }
+.impactLabel {
+  pointer-events: none;
+}
+.hit small {
+  font: 600 0.64em var(--serif);
+  color: inherit;
+}
 .hit {
   position: absolute;
-  top: 0;
+  top: 58%;
+  padding: 0.12em 0.7em;
+  background: linear-gradient(90deg, transparent, #251612b0 22%, #28190fc9 69%, transparent);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  -webkit-text-stroke: 0.09em #200d08;
+  paint-order: stroke fill;
   left: 50%;
   z-index: 10;
   display: flex;
@@ -344,7 +357,7 @@
   animation: floatUp 0.75s ease-out forwards;
 }
 .hit.wound {
-  color: #ffcf7c;
+  color: #ffe195;
 }
 @keyframes floatUp {
   from {
@@ -460,5 +473,208 @@
 @media (hover: hover) {
   .chapterList button:not(:disabled):hover {
     background-color: #92704844;
+  }
+}
+.battleFX {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 8;
+  mix-blend-mode: screen;
+}
+.formationField .turn .unitPiece {
+  animation-duration: calc(var(--turn) * 0.8);
+  animation-play-state: var(--run);
+}
+.formationField .turn.archer .unitPiece {
+  --dash: 8%;
+}
+.formationField .soldiers.contact {
+  animation-delay: calc(var(--turn) * 0.21);
+  animation-duration: calc(var(--turn) * 0.53);
+  animation-play-state: var(--run);
+}
+.formationField .impactLabel .hit {
+  animation-duration: calc(var(--turn) * 0.65);
+  animation-delay: calc(var(--turn) * 0.23);
+  animation-fill-mode: both;
+  animation-play-state: var(--run);
+}
+.formationField .impactLabel .hit.still {
+  animation: none;
+  transform: translate(-50%, -12%);
+}
+.warScene .battleStats {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  position: absolute;
+  z-index: 18;
+  inset: 17% 0 0;
+  background: linear-gradient(180deg, #091e1eeb, #091718fb);
+  padding: 18px clamp(12px, 3vw, 36px);
+  overflow: auto;
+  font-family: var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.battleStats article {
+  --tone: #88e2d0;
+  --line: #69c6b281;
+  --tint: #51b29f24;
+  min-width: 0;
+}
+.battleStats article.rival {
+  --tone: #ffb39b;
+  --line: #c5805c81;
+  --tint: #b6634026;
+}
+.battleStats header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 13px;
+  background: linear-gradient(90deg, var(--tint), transparent);
+  border-left: 3px solid var(--tone);
+  color: var(--tone);
+}
+.battleStats header b {
+  font-size: 18px;
+  font-family: var(--serif);
+}
+.battleStats header small {
+  margin-left: auto;
+  color: var(--paper);
+  text-align: right;
+}
+.statsGrid {
+  display: grid;
+  align-items: center;
+  min-height: 46px;
+  grid-template-columns: 1.7fr repeat(5, 1fr);
+  gap: 6px;
+  padding: 6px 13px;
+  color: #fff1d7;
+  font-size: 15px;
+  border-bottom: 1px solid #dbbe741e;
+}
+.statsGrid > span {
+  text-align: right;
+}
+.statsGrid > span:first-child {
+  text-align: left;
+}
+.statsGrid.top {
+  min-height: 30px;
+  font-size: 13px;
+  color: #bfb9a9;
+  letter-spacing: 1px;
+}
+.statName {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.statName b {
+  font-size: 15px;
+  font-family: var(--serif);
+  white-space: nowrap;
+}
+.statName small {
+  display: block;
+  font-size: 11px;
+  color: var(--mute);
+}
+.statAmount {
+  color: var(--tone);
+  position: relative;
+}
+.statAmount em {
+  position: absolute;
+  right: 0;
+  bottom: -5px;
+  height: 3px;
+  background: var(--tone);
+  border-radius: 2px;
+}
+.battleStats footer {
+  color: var(--tone);
+  padding: 8px 12px;
+  font-size: 13px;
+  text-align: right;
+}
+@media (max-width: 690px) {
+  .warScene .battleStats {
+    padding: 10px 9px;
+    gap: 12px;
+  }
+  .battleStats header {
+    gap: 6px;
+    padding: 5px 6px;
+  }
+  .battleStats header b {
+    font-size: 14px;
+  }
+  .battleStats header small,
+  .battleStats footer {
+    font-size: 11px;
+    padding: 3px;
+  }
+  .statName .avatar {
+    display: none;
+  }
+  .statName b {
+    font-size: 12px;
+  }
+  .statName small {
+    font-size: 10px;
+  }
+  .statsGrid {
+    padding: 6px 3px;
+    grid-template-columns: minmax(56px, 1.6fr) repeat(5, 1fr);
+    font-size: 12px;
+    gap: 2px;
+  }
+  .statsGrid.top {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+  .battlePage .panelSub {
+    display: none;
+  }
+  .battlePage .panelHead > .btn {
+    padding: 5px 9px;
+    min-height: 32px;
+    font-size: 13px;
+  }
+  .battlePage .panelHead > .btn svg {
+    display: none;
+  }
+  .battlePage .finalBanner .btn {
+    font-size: 14px;
+    padding: 7px 12px;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .warScene .battleStats {
+    inset: 23% 0 0;
+  }
+}
+@media (max-width: 520px) {
+  .warSuffix {
+    display: none;
+  }
+  .battlePage .panelTitle {
+    font-size: 20px;
+  }
+}
+@media (max-width: 374px) {
+  .battlePage .panelHead > .btn {
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+  .battlePage .panelTitle {
+    font-size: 17px;
   }
 }
