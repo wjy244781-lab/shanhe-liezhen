@@ -22,6 +22,9 @@ import './styles/rivals.css'
 import './styles/treasures.css'
 import './styles/counsel.css'
 import './styles/solar.css'
+import './styles/accord.css'
+import { mustering } from './engine/accord'
+import { Pavilion } from './ui/Pavilion'
 import { SolarGallery } from './ui/Solar'
 import { Treasures } from './ui/Treasures'
 import { RivalBoard } from './ui/RivalBoard'
@@ -131,6 +134,7 @@ function App() {
   const board = useRef<BoardHandle>(null)
   const expire = useRef(0)
   const seq = useRef(0)
+  const waiting = useRef(false)
   const last = useRef({ id: 0, season: 0, works: '', arrived: 0, gameEnd: false })
   const page = stack.at(-1)
   useEffect(
@@ -191,7 +195,9 @@ function App() {
           latest = p.reports[0],
           before = last.current
         const works = p.works.map((v) => v.kind).join(',')
-        if (!before.season || s.world.season !== before.season) {
+        const nowWaiting = mustering(s.world)
+        if (waiting.current && !nowWaiting) ask(undefined)
+        if (!before.season || s.world.season !== before.season || waiting.current !== nowWaiting) {
           const home = s.world.lords[s.id].home,
             [x, y] = center(home)
           viewport({ id: home, x, y, z: 1 })
@@ -208,6 +214,7 @@ function App() {
           }
           if (before.works && before.works.length > works.length) toast('城中营建已完成')
         }
+        waiting.current = nowWaiting
         if (s.world.finished && !before.gameEnd) nav([{ name: 'season' }])
         last.current = {
           id: latest?.id || 0,
@@ -218,6 +225,7 @@ function App() {
         }
       }
       if (!s) {
+        waiting.current = false
         close()
         last.current = { id: 0, season: 0, works: '', arrived: 0, gameEnd: false }
       }
@@ -274,7 +282,13 @@ function App() {
         back()
         return
       }
-      if (!session || prompt || stack.length || (e.target as Element)?.matches?.('input,textarea,select'))
+      if (
+        !session ||
+        mustering(session.world) ||
+        prompt ||
+        stack.length ||
+        (e.target as Element)?.matches?.('input,textarea,select')
+      )
         return
       if (e.key === 'Home' || e.key === ' ') board.current?.reset()
       if (e.key === '+' || e.key === '=') board.current?.zoom(1.2)
@@ -318,19 +332,25 @@ function App() {
     return (
       <AppContext.Provider value={ctx}>
         <main className={'game ' + (page?.name === 'tile' ? 'selecting' : '')}>
-          <Board
-            key={id + ':' + w.start + ':' + w.seed + ':' + l.home}
-            ref={board}
-            selected={active}
-            path={expansion?.path}
-            paused={!!page && page.name !== 'tile'}
-            onPick={(id) => {
-              sound.fx('tap')
-              focus(id)
-            }}
-            onViewport={(id, x, y, z) => viewport({ id, x, y, z })}
-          />
-          <Hud view={view} board={board} />
+          {mustering(w) ? (
+            <Pavilion />
+          ) : (
+            <>
+              <Board
+                key={id + ':' + w.start + ':' + w.seed + ':' + l.home}
+                ref={board}
+                selected={active}
+                path={expansion?.path}
+                paused={!!page && page.name !== 'tile'}
+                onPick={(id) => {
+                  sound.fx('tap')
+                  focus(id)
+                }}
+                onViewport={(id, x, y, z) => viewport({ id, x, y, z })}
+              />
+              <Hud view={view} board={board} />
+            </>
+          )}
           {code && (!client.connected || client.reconciling) && (
             <button className="syncIssue" aria-label="重新同步" onClick={() => void client.refresh()}>
               <i /> {client.reconciling ? '核对上次军令中' : '联机暂时中断'}　<b>重试</b>

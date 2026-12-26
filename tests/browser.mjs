@@ -59,7 +59,7 @@ async function snap(p, n) {
   const overflow = await p.evaluate(() =>
     [
       ...document.querySelectorAll(
-        '.solarChoice,.solarCount,.artZoom,.solarActions,.solarWallet,.lookGrid,.silkConfirm,.mentor,.adviserDesk,.reviewPaper,.directive,.coachOdds,.coachFacts,.studyRow,.highlights,.meritIndex,.treasuryList,.treasureDetail,.treasureHero,.treasureBody,.treasureAttributes,.refineLine,.onBearer,.relicStep,.heroGear,.council,.councilFooter,.chapterActions,.chapterCouncil,.chapterTreasure,.bearerList,.bearerQuery,.finalBanner,.rivalBoard,.rivalRows,.rivalNumbers,.rivalName,.rivalTimes,.difficulty,.draftBook,.draftList,.draftRow,.draftSave,.draftDetails,.draftTrio,.draftFilter,.draftEnd,.riverPage,.riverPrep,.riverOrders,.fleetCover,.riverRewards,.riverCurrent,.riverRanking,.shipOptions,.riverGoal,.sorties,.prediction,.forecast,.simRow,.forecastFoot,.formHint,.frontierMap,.frontierSheet,.planSteps,.planOptions,.goalChip,.albumBody,.volumeList,.albumIntro,.albumSelect,.albumRewards,.folio,.battleStats,.statsGrid,.archiveBody,.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
+        '.jadeRoutes,.seatModal,.seatsGrid,.seatPick,.pavilion,.pavilionHead,.musterCard,.musterList,.musterPerson,.accordChat,.moveBase,.musterEnd,.invitation,.onlineType,.solarChoice,.solarCount,.artZoom,.solarActions,.solarWallet,.lookGrid,.silkConfirm,.mentor,.adviserDesk,.reviewPaper,.directive,.coachOdds,.coachFacts,.studyRow,.highlights,.meritIndex,.treasuryList,.treasureDetail,.treasureHero,.treasureBody,.treasureAttributes,.refineLine,.onBearer,.relicStep,.heroGear,.council,.councilFooter,.chapterActions,.chapterCouncil,.chapterTreasure,.bearerList,.bearerQuery,.finalBanner,.rivalBoard,.rivalRows,.rivalNumbers,.rivalName,.rivalTimes,.difficulty,.draftBook,.draftList,.draftRow,.draftSave,.draftDetails,.draftTrio,.draftFilter,.draftEnd,.riverPage,.riverPrep,.riverOrders,.fleetCover,.riverRewards,.riverCurrent,.riverRanking,.shipOptions,.riverGoal,.sorties,.prediction,.forecast,.simRow,.forecastFoot,.formHint,.frontierMap,.frontierSheet,.planSteps,.planOptions,.goalChip,.albumBody,.volumeList,.albumIntro,.albumSelect,.albumRewards,.folio,.battleStats,.statsGrid,.archiveBody,.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
       ),
     ]
       .filter(
@@ -1063,6 +1063,126 @@ async function receipt() {
   await p.close()
   console.log('回执核对通过 · 提交后两次丢回包只执行一次，送达前双中断在刷新后核销，身份发生变化退回标题')
 }
+async function pavilion() {
+  const sign = async (p, n) => {
+    await btn(p, '初次征战，注册账号').click()
+    await p.locator('[autocomplete=username]').fill(n)
+    await p.locator('[type=password]').fill('qa-local-' + n)
+    await btn(p, '注册并登录').click()
+    await btn(p, '创建战局').waitFor()
+  }
+  const a = await open(1440, 900)
+  await btn(a, '联机征战').click()
+  await sign(a, '丹阳侯')
+  await btn(a, '好友约战').click()
+  await a.getByPlaceholder('新战局名称').fill('清江会猎')
+  await snap(a, '1440-fairChoose')
+  await btn(a, '创建战局').click()
+  const code = await shown(a, '.invitation b').innerText()
+  assert.match(code, /^[A-F0-9]{8}$/)
+  assert.ok(await btn(a, '鸣鼓开战').isDisabled())
+  assert.equal(await a.locator('.board').count(), 0)
+  await snap(a, '1440-await')
+  const link = service.url + '/#join=' + code
+  const b = await open(390, 844, link)
+  await shown(b, '.inviteSeed').waitFor()
+  await sign(b, '云梦客')
+  assert.equal(await b.getByPlaceholder('八位邀请码').inputValue(), code)
+  await btn(b, '加入战局').click()
+  await a.locator('.musterPerson').nth(1).waitFor()
+  await b.locator('.musterPerson').nth(1).waitFor()
+  assert.ok(!b.url().includes('#join='))
+  await btn(a, '我已就绪').click()
+  await shown(b, '.musterPerson .ready').waitFor()
+  await snap(b, '390-seat')
+  await b.getByLabel('更换起兵地').selectOption({ index: 1 })
+  await btn(b, '换地').click()
+  await btn(b, '确认换地').click()
+  await btn(a, '我已就绪').waitFor()
+  assert.equal(await b.locator('.musterPerson .ready').count(), 0)
+  await btn(a, '帐中议事').click()
+  await a.getByLabel('帐中发言').fill('东渡江水，取道荆州。')
+  await btn(a, '发送消息').click()
+  await b.getByLabel('新消息').waitFor()
+  await b.getByRole('button', { name: /帐中议事/ }).click()
+  await name(b, '东渡江水，取道荆州。').waitFor()
+  await b.getByLabel('帐中发言').fill('我军已至，听候军令。')
+  await btn(b, '发送消息').click()
+  await name(a, '我军已至，听候军令。').waitFor()
+  await snap(b, '390-councilChat')
+  await snap(a, '1440-councilChat')
+  await btn(b, '返回标题').click()
+  await btn(b, '联机征战').click()
+  await shown(b, '.roomList button').click()
+  await b.locator('.musterPerson').nth(1).waitFor()
+  await shown(a, '.musterTabs button').click()
+  const c = await open(820, 390, link)
+  await sign(c, '北辰使者')
+  await btn(c, '加入战局').click()
+  await a.locator('.musterPerson').nth(2).waitFor()
+  await snap(c, '820-seat')
+  await btn(c, '九州起兵图').click()
+  assert.equal(await c.locator('.seatModal .seatsGrid button').count(), 9)
+  await shown(c, '.seatModal .seatsGrid button:enabled').click()
+  await snap(c, '820-pickBase')
+  await btn(c, '确认换地').click()
+  await c.locator('.seatModal').waitFor({ state: 'detached' })
+  await c.locator('.moveBase .btn:disabled').waitFor()
+  await btn(c, '我已就绪').click()
+  await shown(a, '.musterPerson .ready').waitFor()
+  await btn(a, '请离北辰使者').click()
+  await btn(a, '确认请离').click()
+  await btn(c, '联机征战').waitFor()
+  await name(c, '候场席位已释放，已返回标题').waitFor()
+  await c.close()
+  await a.locator('.musterPerson').nth(2).waitFor({ state: 'detached' })
+  for (const [width, height] of [
+    [320, 640],
+    [768, 1024],
+    [820, 390],
+    [360, 710],
+    [1440, 900],
+  ]) {
+    await a.setViewportSize({ width, height })
+    await snap(a, width + '-pavilion')
+    if (width === 320 || width === 768) {
+      await btn(a, '九州起兵图').click()
+      await snap(a, width + '-chooseSeat')
+      await a.keyboard.press('Escape')
+    }
+  }
+  await btn(b, '我已就绪').click()
+  await btn(a, '我已就绪').click()
+  await name(a, '诸军已齐，可以开战').waitFor()
+  await snap(a, '1440-agreed')
+  await snap(b, '390-agreed')
+  await btn(a, '鸣鼓开战').click()
+  await btn(a, '确认开战').click()
+  await a.locator('.board').waitFor()
+  await b.locator('.board').waitFor()
+  await btn(a, '玉璧').click()
+  await shown(a, '.fairShop').waitFor()
+  assert.equal(await a.locator('.shopPage .storeGrid').count(), 0)
+  await snap(a, '1440-fairShop')
+  await btn(b, '玉璧').click()
+  await shown(b, '.fairShop').waitFor()
+  await snap(b, '390-fairShop')
+  await btn(b, '查看画册').click()
+  await shown(b, '.albumBody').waitFor()
+  await btn(a, '挑战列传').click()
+  await shown(a, '.campaignDetail').waitFor()
+  await b.reload()
+  await btn(b, '联机征战').click()
+  await shown(b, '.roomList button').click()
+  await b.locator('.board').waitFor()
+  await b.locator('.playerBadge').click()
+  await shown(b, '.accordSeal').waitFor()
+  await a.close()
+  await b.close()
+  console.log(
+    '好友约战通过 · 邀请链接、三账号同场、实时议事、换地、撤席与重进、六种窗口、共同开战与无充值商行',
+  )
+}
 async function online() {
   const a = await open(1280, 720),
     b = await open(390, 844)
@@ -1154,6 +1274,7 @@ try {
     portrait: () => mobile(390, 844),
     landscape: () => mobile(820, 390),
     online,
+    pavilion,
     receipt,
   }
   for (const c of process.argv.slice(2)) assert.ok(Object.hasOwn(cases, c), '未知浏览器测试 ' + c)

@@ -311,6 +311,7 @@ function inspect(w: World) {
   rule(
     w?.version === 1 &&
       w.mode === 'solo' &&
+      w.accord === undefined &&
       w.creator === soloId &&
       str(w.name) &&
       num(w.seed, 4294967295) &&

@@ -17,7 +17,8 @@ import { planOrder } from './expansion'
 import { claimVolume } from './albums'
 import { shopping } from './recruit'
 import { society } from './guild'
-import { advance, sync, nextSeason } from './world'
+import { mustering, prepare } from './accord'
+import { advance, sync, nextSeason, availableBases } from './world'
 import { challenge } from './war'
 import { reward, build, upkeep, organize, educate } from './management'
 export { forgeCost, fieldCost, busy, assigned, speedCost, manualGate, reinforce } from './management'
@@ -27,6 +28,11 @@ const commerce = ['draw', 'wish', 'buy', 'charge', 'style', 'redeem']
 const training = ['train', 'skill', 'rank', 'exchange', 'learn']
 function execute(w: World, p: Player, a: Action, random: RNG): Reply {
   const l = w.lords[p.id]
+  if (mustering(w)) {
+    if (a.type === 'chat' && a.to === 'world' && a.tile === undefined) return society(w, p, a)
+    return prepare(w, p.id, a, availableBases(w))
+  }
+  rule(!w.accord || a.type !== 'charge', '好友约战关闭模拟充值')
   rule(!w.finished || ['nextSeason', 'chat', 'seen', 'profile'].includes(a.type), '本季已结算')
   if (commerce.includes(a.type)) return shopping(p, a, w.now, random)
   if (civic.includes(a.type)) return upkeep(w, p, a)

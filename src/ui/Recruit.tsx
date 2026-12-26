@@ -2,7 +2,9 @@ import { useState, useEffect } from 'react'
 import { ChevronRight, HelpCircle, Heart, ShieldCheck, History, Plus } from 'lucide-react'
 import { heroes, clans, type Clan } from '../engine/roster'
 import { pools, packs, bannerInfo, jadePacks, storeGoods, drawCost, pityMax } from '../engine/recruit'
-import { missing, items } from '../engine/economy'
+import { volumeStatus, volumes, volumeGifts } from '../engine/albums'
+import { eventOf, prizes, riverGoals, riverScore } from '../engine/river'
+import { missing, items, dailyGift, stageReward, stageNames } from '../engine/economy'
 import { type ResultCard } from '../engine/types'
 import { sound } from '../sound'
 import {
@@ -339,9 +341,86 @@ export function DrawRules() {
     </Panel>
   )
 }
+function JadePaths() {
+  const { p, w, open } = useGame()
+  const checked = p.day === p.checkin
+  const today = checked ? p.login : p.checkin === p.day - 1 ? p.login + 1 : 1
+  const current = stageNames[p.stage]
+  const available = volumes.filter((v) => volumeStatus(p, v.index).next?.reached)
+  const river = eventOf(w)
+  const total = riverScore(river)
+  const next = riverGoals(river).find((g) => total < g.goal)
+  const routes = [
+    {
+      name: '查看军务',
+      art: 'court',
+      title: '每日签到',
+      detail: (checked ? '今日已领 ' : '今日可领 ') + dailyGift(today).jade + ' 玉璧',
+      go: () => open('quests', { tab: '每日' }),
+    },
+    {
+      name: '挑战列传',
+      art: 'war-gate',
+      title: '群雄列传',
+      detail: current
+        ? current[0] + ' · 首通 ' + stageReward(p.stage).jade + ' 玉璧'
+        : '本季已通关 · 可复盘补星',
+      go: () => open('story'),
+    },
+    {
+      name: '查看画册',
+      art: 'archive',
+      title: '群英绘卷',
+      detail: available.length
+        ? available.length + ' 卷有奖励可领'
+        : '集齐一卷可领 ' + volumeGifts[2].jade + ' 玉璧',
+      go: () => open('heroes', { tab: '画册', id: available[0]?.index }),
+    },
+    {
+      name: '江上会战',
+      art: 'river-raid',
+      title: '江上会战',
+      detail: next
+        ? '距「' + next.name + '」还差 ' + fmt(next.goal - total) + ' 战果'
+        : river.records[p.id]
+          ? '三档共讨奖励已发放'
+          : '参战可补领今日共讨奖励',
+      go: () => open('river'),
+    },
+  ]
+  return (
+    <div className="fairShop">
+      <div className="simulation">
+        <ShieldCheck size={20} />
+        {w.accord ? '好友约战关闭模拟充值，所有主公同时起兵。' : '玉璧可通过征战、签到和收集获得。'}
+      </div>
+      <div className="jadeRoutes">
+        {routes.map((q) => (
+          <button
+            key={q.name}
+            style={{
+              backgroundImage:
+                'linear-gradient(0deg,#041616ed 2%, #04161677 44%, transparent 90%), url(./art/' +
+                q.art +
+                '.webp)',
+            }}
+            aria-label={q.name}
+            onClick={q.go}
+          >
+            <b>{q.title}</b>
+            <span>{q.detail}</span>
+            <ChevronRight size={21} />
+          </button>
+        ))}
+      </div>
+      <p>参与江上会战并达到「破阵」和「平江」，共可获得 {prizes[1].loot.jade + prizes[2].loot.jade} 玉璧。</p>
+    </div>
+  )
+}
+
 export function Shop() {
-  const { p, page, open, send, confirm } = useGame(),
-    [tab, select] = useState(page?.tab || '物资')
+  const { p, page, open, send, confirm, w } = useGame(),
+    [tab, select] = useState(w.accord && page?.tab === '模拟充值' ? '玉璧来源' : page?.tab || '物资')
   return (
     <Panel
       title="万宝商行"
@@ -354,7 +433,11 @@ export function Shop() {
         </div>
       }
     >
-      <Tabs options={['物资', '功勋换将', '模拟充值', '账簿']} value={tab} onChange={select} />
+      <Tabs
+        options={w.accord ? ['物资', '功勋换将', '玉璧来源'] : ['物资', '功勋换将', '模拟充值', '账簿']}
+        value={tab}
+        onChange={select}
+      />
       {tab === '功勋换将' ? (
         <Gallery
           mode="redeem"
@@ -401,11 +484,16 @@ export function Shop() {
             <Btn onClick={() => open('heroes')}>查看武将</Btn>
           </div>
         </div>
+      ) : w.accord || tab === '玉璧来源' ? (
+        <JadePaths />
       ) : tab === '模拟充值' ? (
         <div className="inset stack">
           <div className="simulation">
             <ShieldCheck />
             本游戏仅提供模拟充值，不连接支付渠道，不扣款，无现金价值。
+            <button className="link" onClick={() => select('玉璧来源')}>
+              玉璧来源 ›
+            </button>
           </div>
           <div className="storeGrid">
             {jadePacks.map((t, i) => (

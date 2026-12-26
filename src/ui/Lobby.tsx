@@ -36,7 +36,15 @@ export function Lobby({
   set: (s: Partial<Prefs>) => void
   toast: (s: string) => void
 }) {
-  const [online, show] = useState(false)
+  const [invite] = useState(() =>
+    !filePlay ? location.hash.match(/^#join=([a-f0-9]{8})$/i)?.[1]?.toUpperCase() : undefined,
+  )
+  const [online, show] = useState(!!invite)
+  const [fair, setFair] = useState(false)
+  function clearInvite() {
+    if (invite && location.hash.toUpperCase() === '#JOIN=' + invite)
+      history.replaceState(null, '', location.pathname + location.search)
+  }
   const [help, guide] = useState(false)
   const [resources, cache] = useState(false)
   const [account, login] = useState<Account>({})
@@ -45,7 +53,7 @@ export function Lobby({
     [secret, setSecret] = useState('')
   const [title, setTitle] = useState('河洛风云'),
     [name, setName] = useState(''),
-    [code, setCode] = useState('')
+    [code, setCode] = useState(invite ?? '')
   const [pending, setPending] = useState(false),
     [error, err] = useState('')
   const [archives, manage] = useState(false)
@@ -81,11 +89,13 @@ export function Lobby({
     action(async () => {
       const s = await request<Session>(path, {
         asId: account.id,
+        fair: path === 'create' ? fair : undefined,
         title,
         name: name || account.name?.slice(0, 10),
         code: room || code.trim(),
         zone: region === '' ? undefined : Number(region),
       })
+      clearInvite()
       client.startOnline(s)
     })
   }
@@ -191,7 +201,13 @@ export function Lobby({
         </Drawer>
       )}
       {online && (
-        <Drawer title="联机征战" close={() => show(false)}>
+        <Drawer
+          title="联机征战"
+          close={() => {
+            clearInvite()
+            show(false)
+          }}
+        >
           {filePlay ? (
             <div className="textBlock">
               <h3>当前为离线版</h3>
@@ -204,6 +220,7 @@ export function Lobby({
           ) : !account.id ? (
             <form className="formBlock" onSubmit={submit}>
               <h3>{reg ? '新建账号' : '登录账号'}</h3>
+              {invite && <span className="inviteSeed">好友邀请 · {invite}　登录后可加入</span>}
               <label>
                 账号
                 <input
@@ -267,7 +284,10 @@ export function Lobby({
                   <h3>我的战局</h3>
                   {account.rooms.map((o) => (
                     <button key={o.code} onClick={() => enter('join', o.code)}>
-                      <span>{o.name}</span>
+                      <span>
+                        {o.name}
+                        {o.kind && o.kind !== '随时加入' && <small className="fairMark">{o.kind}</small>}
+                      </span>
                       <Tag>{o.code}</Tag>
                       <ChevronRight size={16} />
                     </button>
@@ -306,6 +326,21 @@ export function Lobby({
                 </Btn>
               </div>
               <div className="divider">或</div>
+              <div className="onlineType">
+                <div role="group" aria-label="开局方式">
+                  <button aria-pressed={!fair} onClick={() => setFair(false)}>
+                    随时加入
+                  </button>
+                  <button aria-pressed={fair} onClick={() => setFair(true)}>
+                    好友约战
+                  </button>
+                </div>
+                <p>
+                  {fair
+                    ? '2 至 11 位主公全部就绪后同时起兵。关闭模拟充值，开战后锁定席位。'
+                    : '立即开战，朋友可凭邀请码中途加入。可使用模拟充值。'}
+                </p>
+              </div>
               <div className="row">
                 <input
                   placeholder="新战局名称"

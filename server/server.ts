@@ -19,6 +19,7 @@ import {
   onlineLimit,
   availableBases,
 } from '../src/engine/world'
+import { releaseSeat, mustering } from '../src/engine/accord'
 import { transact } from '../src/engine/game'
 
 const root = resolve(fileURLToPath(new URL('./web', import.meta.url)))
@@ -65,7 +66,7 @@ cleanup()
 setInterval(cleanup, day).unref()
 function list(id: string) {
   return rows(
-    'SELECT r.code,r.name,r.updated FROM room r JOIN member m ON r.code=m.room WHERE m.uid=? ORDER BY r.updated DESC',
+    `SELECT r.code,r.name,r.updated, CASE WHEN json_type(r.state,'$.accord') IS NULL THEN '随时加入' WHEN json_type(r.state,'$.accord.launched') IS NULL THEN '约战候场' ELSE '约战' END AS kind FROM room r JOIN member m ON r.code=m.room WHERE m.uid=? ORDER BY r.updated DESC`,
     id,
   )
 }
@@ -79,8 +80,13 @@ function save(code: string, w: World) {
   write('UPDATE room SET state=?,updated=? WHERE code=?', JSON.stringify(w), Date.now(), code)
 }
 const listeners = new Map<string, Set<ServerResponse>>()
-function signal(code: string) {
-  for (const res of listeners.get(code) ?? []) res.write('event: change\ndata: 1\n\n')
+const viewer = new WeakMap<ServerResponse, string>()
+function signal(code: string, departed?: string) {
+  for (const res of listeners.get(code) ?? []) {
+    if (res.writableEnded) continue
+    if (departed && viewer.get(res) === departed) res.end('event: departed\ndata: 1\n\n')
+    else res.write('event: change\ndata: 1\n\n')
+  }
 }
 const throttle = new Map<string, { n: number; until: number }>()
 function limit(id: string, n: number, window: number) {
@@ -174,6 +180,7 @@ async function api(req: IncomingMessage, res: ServerResponse, path: string, url:
     rule(active.size < 80, '战局连接已满')
     listeners.set(code, active)
     active.add(res)
+    viewer.set(res, user.id)
     res.writeHead(200, {
       'Content-Type': 'text/event-stream',
       'Cache-Control': 'no-store',
@@ -231,6 +238,8 @@ async function api(req: IncomingMessage, res: ServerResponse, path: string, url:
     const title = words(b.title, 16),
       name = words(b.name, 10)
     const w = createWorld(id, name, Date.now(), randomInt(0x100000000), 'online', title, pickBase(b.zone))
+    rule(b.fair === undefined || typeof b.fair === 'boolean', '请选择有效的开局方式')
+    if (b.fair) w.accord = { revision: 1, ready: [] }
     tx(() => {
       write('INSERT INTO room VALUES(?,?,?,?,?)', code, title, id, w.now, JSON.stringify(w))
       write('INSERT INTO member VALUES(?,?)', id, code)
@@ -238,7 +247,7 @@ async function api(req: IncomingMessage, res: ServerResponse, path: string, url:
     return respond(req, res, { code, world: view(w, id), id })
   }
   const code = words(b.code, 8, 8).toUpperCase()
-  if (!['join', 'act', 'poll', 'resolve'].includes(path)) throw new HttpError(404, '无此接口')
+  if (!['join', 'act', 'poll', 'resolve', 'releaseSeat'].includes(path)) throw new HttpError(404, '无此接口')
   const read = path === 'poll'
   if (!read) limit('act' + id, 60, 10000)
   const data = tx(() => {
@@ -249,7 +258,22 @@ async function api(req: IncomingMessage, res: ServerResponse, path: string, url:
     const previous = w.now
     const changed = advance(w, now)
     let reply: unknown
+    if (path === 'releaseSeat') {
+      const target = words(b.target, 24, 24)
+      const empty = releaseSeat(w, id, target, b.revision)
+      write('DELETE FROM member WHERE uid=? AND room=?', target, code)
+      if (empty) {
+        write('DELETE FROM receipt WHERE room=?', code)
+        write('DELETE FROM room WHERE code=?', code)
+      } else {
+        sync(w)
+        write('UPDATE room SET creator=? WHERE code=?', w.creator, code)
+        save(code, w)
+      }
+      return { left: id === target }
+    }
     if (path === 'join' && !member) {
+      rule(!w.accord || mustering(w), '约战已经开始，不能中途加入')
       rule(onlineLimit(w) < maxHumans, '战局已满')
       rule(list(id).length < 20, '最多参与 20 个战局')
       addPlayer(w, id, words(b.name, 10), pickBase(b.zone, w))
@@ -277,7 +301,7 @@ async function api(req: IncomingMessage, res: ServerResponse, path: string, url:
     if (!read || changed || w.now - previous >= 15000) save(code, w)
     return { id, code, world: view(w, id), reply }
   })
-  if (!read) signal(code)
+  if (!read) signal(code, path === 'releaseSeat' ? words(b.target, 24, 24) : undefined)
   return respond(req, res, data)
 }
 const mime: Record<string, string> = {

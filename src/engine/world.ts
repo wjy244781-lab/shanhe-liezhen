@@ -1,3 +1,4 @@
+import { mustering, changeSeats } from './accord'
 import { inheritTreasures } from './treasures'
 import {
   type Difficulty,
@@ -75,6 +76,7 @@ export function availableBases(w: World) {
   return spawnOptions.filter((a) => !w.land[a] && !neighbors[a].some((i) => w.land[i]))
 }
 export function addPlayer(w: World, id: string, name: string, slot?: number, bot = -1) {
+  rule(!w.accord || mustering(w), '约战已经开始，不能中途加入')
   rule(!w.finished, '该战局已结束')
   rule(!w.lords[id], '本战局已有该主公')
   rule(!Object.values(w.lords).some((l) => l.name === name), '此名号已被使用')
@@ -112,6 +114,7 @@ export function addPlayer(w: World, id: string, name: string, slot?: number, bot
   w.land[home] = { by: id, since: w.now, fort: 0, develop: 0, until: 0 }
   recalc(w, p)
   if (!cpu) {
+    changeSeats(w)
     notice(w, name + ' 起兵于 ' + zones[tiles[home].zone] + '，招贤纳士，整备新军。')
     note(p, w.now, '赵云、孙尚香、诸葛亮已编入第一军。开府赠礼已入库，前往招贤馆可免费访贤一次。')
   }
@@ -284,6 +287,10 @@ export function sync(w: World) {
 export function advance(w: World, now: number) {
   for (const p of Object.values(w.players)) if (p.stage && (!p.treasures || !p.merits)) inheritTreasures(p)
   if (now <= w.now) return false
+  if (mustering(w)) {
+    w.now = now
+    return false
+  }
   const elapsed = now - w.now
   const accrueUntil = w.now + 8 * hour
   if (w.aiAt < now - 180000) w.aiAt = now + 15000

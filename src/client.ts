@@ -8,7 +8,7 @@ export type Session = { id: string; world: World; code?: string; reply?: Reply }
 export type Account = {
   id?: string
   name?: string
-  rooms?: { code: string; name: string; updated: number }[]
+  rooms?: { code: string; name: string; updated: number; kind?: string }[]
 }
 export const prefsKey = 'slz.prefs.1'
 export const filePlay = location.protocol === 'file:'
@@ -227,7 +227,16 @@ export class Client {
     this.emit(s)
     if (this.pending) void this.refresh()
     this.source = new EventSource('./api/events?code=' + s.code)
-    this.source.addEventListener('change', () => this.refresh())
+    const source = this.source
+    this.source.addEventListener('departed', () => {
+      if (this.source !== source) return
+      cachePending(s)
+      this.stop(false)
+      this.onError('候场席位已释放，已返回标题')
+    })
+    this.source.addEventListener('change', () => {
+      if (this.source === source) void this.refresh()
+    })
     this.pollTimer = window.setInterval(() => this.refresh(), 2600)
   }
   stop(save = true) {
@@ -240,6 +249,28 @@ export class Client {
     this.emit(null)
     this.busy = false
     this.connected = true
+  }
+  async releaseSeat(target: string, revision: number) {
+    const s = this.session
+    rule(s?.code && s.world.accord, '请先进入好友约战')
+    rule(!this.busy && !this.pending && this.connected, '请等待上次指令完成')
+    this.busy = true
+    const gen = this.generation
+    this.fresh++
+    try {
+      const out = await request<{ left: boolean }>('releaseSeat', {
+        code: s.code,
+        asId: s.id,
+        target,
+        revision,
+      })
+      if (this.generation === gen && out.left) this.stop(false)
+    } finally {
+      if (this.generation === gen) {
+        this.busy = false
+        void this.refresh()
+      }
+    }
   }
   async send(a: Action) {
     const s = this.session

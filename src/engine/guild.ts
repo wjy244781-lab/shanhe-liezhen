@@ -95,7 +95,7 @@ export function society(w: World, p: Player, a: Action): Reply {
   const group = Object.values(w.leagues).find((o) => o.id === target)
   switch (a.type) {
     case 'chat': {
-      const text = words(a.text, 140),
+      const text = words(a.text, 140, 1, 'NFC'),
         to = words(a.to, 48)
       rule(
         to === 'world' ||

@@ -238,6 +238,14 @@ export function Season() {
 }
 export function RoomCode() {
   const { w, code, toast } = useGame()
+  if (w.accord?.launched !== undefined)
+    return (
+      <div className="roomCode accordSeal">
+        <span>{w.name}</span>
+        <b>好友约战</b>
+        <small>已封席 · 无充值</small>
+      </div>
+    )
   return (
     <button
       className="roomCode"
@@ -664,6 +672,10 @@ export const guide = [
   [
     '养成路线',
     '在武将页消耗兵书和铜钱研习、提升战法，装配兵书。信物可以进阶或转为兵书。重复获得武将也有功勋，在商行直接兑换指定武将。衣装只改变造型。人物来自史传、古典小说和民间传说，人物关系、属性、战法及州郡位置均为本作演绎。',
+  ],
+  [
+    '好友约战',
+    '联机征战中选择好友约战后创建战局，分享邀请码或约战链接。到场后可先聊天、换起兵地。人员或席位有变化时全员需要重新就绪。至少两位主公就绪且无人待定，房主可鸣鼓开战。候场不计时，开战后关闭加入和模拟充值。返回标题保留席位，主动离席释放位置。',
   ],
   [
     '四时衣冠',

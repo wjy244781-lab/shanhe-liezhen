@@ -234,6 +234,7 @@ export type RiverEvent = { day: number; seats: number; records: Record<string, R
 export const difficulties = ['安民', '逐鹿', '鏖兵'] as const
 export type Difficulty = (typeof difficulties)[number]
 export type World = {
+  accord?: { revision: number; ready: string[]; launched?: number }
   difficulty?: Difficulty
   aiTurn?: number
   river?: RiverEvent
@@ -283,10 +284,10 @@ export function choice<T extends string>(v: unknown, set: readonly T[]): T {
   rule(typeof v === 'string' && set.includes(v as T), '无效选项')
   return v as T
 }
-export function words(v: unknown, max: number, min = 1): string {
+export function words(v: unknown, max: number, min = 1, normalization: 'NFKC' | 'NFC' = 'NFKC'): string {
   rule(typeof v === 'string', '文字有误')
   const s = v
-    .normalize('NFKC')
+    .normalize(normalization)
     .trim()
     .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '')
   rule(s.length <= max && s.length >= min, '请输入 ' + min + ' 至 ' + max + ' 个字')
