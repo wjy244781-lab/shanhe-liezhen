@@ -115,6 +115,21 @@ try {
   assert.deepEqual(same[0].reply.draw, same[2].reply.draw)
   assert.equal((await a.poll()).players[a.id].draws.length, 10)
   assert.equal((await b.poll()).players[b.id].draws.length, 0)
+  const loggedDay = (await a.poll()).players[a.id].day
+  const raid = { type: 'river', day: loggedDay, slot: 0, fleet: 0, plan: '锋矢' }
+  const unique = randomUUID()
+  const baselineA = (await a.poll()).players[a.id].stock.badge
+  const baselineB = (await b.poll()).players[b.id].stock.badge
+  const baselineC = (await c.poll()).players[c.id].stock.badge
+  const [turn1, turn2] = await Promise.all([a.act(raid, 200, unique), a.act(raid, 200, unique), b.act(raid)])
+  assert.equal(turn1.reply.report, turn2.reply.report)
+  const repeated = await a.poll()
+  assert.equal(repeated.river.records[a.id].attempts, 1)
+  assert.equal(repeated.river.records[b.id].attempts, 1)
+  assert.equal(repeated.players[a.id].stock.badge, baselineA + 12)
+  assert.equal((await b.poll()).players[b.id].stock.badge, baselineB + 12)
+  assert.equal((await c.poll()).players[c.id].stock.badge, baselineC)
+  assert.equal((await c.act(raid)).world.players[c.id].stock.badge, baselineC + 12)
   const home = created.world.lords[a.id].home
   const order = await a.act({ type: 'march', kind: '征战', tile: home + 1, plan: '锋矢', slot: 0 })
   assert.equal(order.world.marches.length, 1)
@@ -122,6 +137,8 @@ try {
   await app.restart()
   const gw = await a.poll()
   assert.equal(gw.players[a.id].stock.jade, balance + 1980)
+  assert.equal((await a.act(raid, 200, unique)).world.river.records[a.id].attempts, 1)
+  assert.equal(Object.values(gw.river.records).length, 3)
   assert.deepEqual((await a.act(pull, 200, nonce)).reply, same[0].reply)
   await new Promise((r) => setTimeout(r, Math.max(0, order.world.marches[0].order.end - Date.now() + 80)))
   const report = (await a.poll()).players[a.id].reports[0]
@@ -144,7 +161,7 @@ try {
   assert.equal(former.leagues[g].target, undefined)
   assert.ok(former.messages.some((x) => x.text === '南门有信'))
   console.log(
-    '多人联机通过 · 注册和回登、邀请、同盟审核和离盟权限、军令、私信隔离、推送、充值与招募重试、服务重启、跨账号观察行军与占地',
+    '多人联机通过 · 注册和回登、邀请、同盟审核和离盟权限、军令、私信隔离、推送、充值与招募重试、会战并发与补发、服务重启、跨账号观察行军与占地',
   )
 } finally {
   await app.close()

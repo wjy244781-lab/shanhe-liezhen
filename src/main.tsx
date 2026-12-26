@@ -14,6 +14,8 @@ import './styles/archives.css'
 import './styles/albums.css'
 import './styles/frontier.css'
 import './styles/forecast.css'
+import './styles/river.css'
+import { River } from './ui/River'
 import { Frontier } from './ui/Frontier'
 import { frontier } from './engine/expansion'
 import { client, errorMessage, type Session } from './client'
@@ -70,6 +72,8 @@ function ScreenView({ page }: { page: Screen }) {
       return <Reports />
     case 'battle':
       return <Battle />
+    case 'river':
+      return <River />
     case 'story':
       return <Campaign />
     case 'quests':
@@ -109,7 +113,10 @@ function App() {
   const seq = useRef(0)
   const last = useRef({ id: 0, season: 0, works: '', arrived: 0, gameEnd: false })
   const page = stack.at(-1)
-  useEffect(() => sound.setScene(page?.name === 'battle' || page?.name === 'story'), [page?.name])
+  useEffect(
+    () => sound.setScene(page?.name === 'battle' || page?.name === 'story' || page?.name === 'river'),
+    [page?.name],
+  )
   const toast = (s: ReactNode) => {
     if (!s) return
     say(s)

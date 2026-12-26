@@ -371,6 +371,10 @@ export function advance(w: World, now: number) {
       }
     }
     w.now = at
+    if (w.river && w.river.day !== nowDay(at)) {
+      delete w.river
+      changed = true
+    }
     for (const p of people) {
       p.works = p.works.filter((b) => {
         if (b.ends > w.now) return true

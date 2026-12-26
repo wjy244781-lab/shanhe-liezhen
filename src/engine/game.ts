@@ -1,3 +1,4 @@
+import { navalAction } from './river'
 import {
   words,
   choice,
@@ -321,6 +322,8 @@ function execute(w: World, p: Player, a: Action, random: RNG): Reply {
     case 'login':
     case 'quest':
       return reward(w, p, a)
+    case 'river':
+      return navalAction(w, p, a, random)
     case 'challenge':
       return challenge(w, p, a)
     case 'build':

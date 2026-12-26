@@ -217,7 +217,10 @@ export type Tally = {
   score: number
   cause: string
 }
+export type RiverRecord = { attempts: number; points: number; best: number; wins: number }
+export type RiverEvent = { day: number; seats: number; records: Record<string, RiverRecord> }
 export type World = {
+  river?: RiverEvent
   version: 1
   seed: number
   serial: number

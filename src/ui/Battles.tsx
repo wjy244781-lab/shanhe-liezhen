@@ -1,3 +1,4 @@
+import { fleets } from '../engine/river'
 import { Forecast } from './Forecast'
 import { BattleFX } from './BattleFX'
 import { BattleStats } from './BattleStats'
@@ -12,6 +13,7 @@ import {
   Lock,
   Flag,
   MapPin,
+  Anchor,
   ScrollText,
   Swords,
 } from 'lucide-react'
@@ -73,12 +75,21 @@ export function Reports() {
                     {r.kind}　{r.tile === w.lords[p.id].home && !r.defense ? '' : t.name}
                   </b>
                   <small>
-                    {showClock(r.time)}　{coords(t)}
+                    {showClock(r.time)}　{fleets.some((b) => b.title === r.kind) ? '江上会战' : coords(t)}
                   </small>
                 </div>
-                <IconBtn title="战场定位" onClick={() => focus(r.tile)}>
-                  <MapPin size={17} />
-                </IconBtn>
+                {fleets.some((b) => b.title === r.kind) ? (
+                  <IconBtn
+                    title="前往会战"
+                    onClick={() => open('river', { id: fleets.findIndex((b) => b.title === r.kind) })}
+                  >
+                    <Anchor size={17} />
+                  </IconBtn>
+                ) : (
+                  <IconBtn title="战场定位" onClick={() => focus(r.tile)}>
+                    <MapPin size={17} />
+                  </IconBtn>
+                )}
                 {f && (
                   <Btn tiny primary onClick={() => open('battle', { id: r.id, data: r })}>
                     回放 <Play size={14} />
@@ -162,8 +173,9 @@ function Playback({ report }: { report: Report }) {
   const audit = breakdown(f, cursor),
     us = audit.units,
     hp = audit.stats.map((r) => r.hp)
+  const incident = fleets.findIndex((b) => b.title === report.kind)
   const fieldStyle = {
-    '--ground': 'url(./art/' + battleground(f.terrain) + '.webp)',
+    '--ground': 'url(./art/' + (fleets[incident]?.art ?? battleground(f.terrain)) + '.webp)',
     '--turn': duration / speed + 'ms',
     '--run': play ? 'running' : 'paused',
   } as CSSProperties
@@ -192,6 +204,7 @@ function Playback({ report }: { report: Report }) {
   }, [all, cursor])
   const chapter = stageNames.findIndex((r) => r[0] === report.kind)
   const isCampaign = chapter !== -1
+  const returnRiver = incident !== -1 && page?.tab === 'river'
   const canAdvance =
     isCampaign &&
     report.won &&
@@ -357,12 +370,14 @@ function Playback({ report }: { report: Report }) {
                   <Btn
                     primary
                     onClick={() =>
-                      isCampaign && page?.tab === 'campaign'
-                        ? open('story', { id: chapter, slot: page?.slot }, true)
-                        : back()
+                      returnRiver
+                        ? open('river', { id: incident, slot: page?.slot }, true)
+                        : isCampaign && page?.tab === 'campaign'
+                          ? open('story', { id: chapter, slot: page?.slot }, true)
+                          : back()
                     }
                   >
-                    {isCampaign ? '返回' : '收兵'}
+                    {returnRiver ? '回到会战' : isCampaign ? '返回' : '收兵'}
                   </Btn>
                 )}
               </div>
@@ -468,7 +483,14 @@ export function Campaign() {
       sub={'破阵 ' + p.stage + ' / ' + stageNames.length}
       wide
       className="campaign"
-      head={<span className="goldText">军令 {p.orders}</span>}
+      head={
+        <>
+          <span className="goldText campaignStock">军令 {p.orders}</span>
+          <Btn tiny onClick={() => open('river', { slot })}>
+            江上会战
+          </Btn>
+        </>
+      }
     >
       <div className="chapterList">
         {stageNames.map(([n], i) => (

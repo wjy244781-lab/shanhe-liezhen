@@ -58,7 +58,7 @@ async function snap(p, n) {
   const overflow = await p.evaluate(() =>
     [
       ...document.querySelectorAll(
-        '.prediction,.forecast,.simRow,.forecastFoot,.formHint,.frontierMap,.frontierSheet,.planSteps,.planOptions,.goalChip,.albumBody,.volumeList,.albumIntro,.albumSelect,.albumRewards,.folio,.battleStats,.statsGrid,.archiveBody,.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
+        '.riverPage,.riverPrep,.riverOrders,.fleetCover,.riverRewards,.riverCurrent,.riverRanking,.shipOptions,.riverGoal,.sorties,.prediction,.forecast,.simRow,.forecastFoot,.formHint,.frontierMap,.frontierSheet,.planSteps,.planOptions,.goalChip,.albumBody,.volumeList,.albumIntro,.albumSelect,.albumRewards,.folio,.battleStats,.statsGrid,.archiveBody,.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
       ),
     ]
       .filter(
@@ -206,6 +206,72 @@ async function stockSite() {
   console.log(
     '单人浏览器流程通过 · 地图、城建、行军、军务、战报、招募、图鉴、衣装、编队、商行、列传、同盟、导出、导入、续玩',
   )
+}
+async function river() {
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+    [820, 390],
+    [360, 708],
+  ]) {
+    const p = await open(width, height)
+    await btn(p, '单人征战').click()
+    if (width === 1440 || width === 820) await dock(p, 'story')
+    else if (width === 390) await dock(p, 'more')
+    else await btn(p, '签到').click()
+    await btn(p, '江上会战').click()
+    await p.locator('.riverPage').waitFor()
+    const data = (await save(p)).players.lord
+    await snap(p, width + '-river')
+    await btn(p, '会战规则').click()
+    await p.locator('.drawer').waitFor()
+    await p.keyboard.press('Escape')
+    await btn(p, '楼船夜渡').click()
+    await snap(p, width + '-tower')
+    await btn(p, '阵型推演').click()
+    await btn(p, '推演奇袭').click()
+    await btn(p, '采用奇袭').click()
+    await btn(p, '赤壁横江').click()
+    await snap(p, width + '-fireboat')
+    await btn(p, '芦汀游哨').click()
+    await p.locator('.riverPage .formOptions nav button').first().click()
+    await btn(p, '出战 · 1 军令').click()
+    await p.locator('.warScene').waitFor()
+    await p.waitForTimeout(480)
+    await snap(p, width + '-river-fight')
+    await btn(p, '跳过').click()
+    await btn(p, '回到会战').waitFor()
+    await snap(p, width + '-river-settled')
+    const played = await save(p)
+    const record = played.river.records.lord
+    assert.equal(record.attempts, 1)
+    assert.ok(record.points > 0)
+    assert.equal(played.players.lord.teams[0].troops, data.teams[0].troops)
+    assert.equal(played.players.lord.reports[0].kind, '芦汀游哨')
+    await btn(p, '回到会战').click()
+    await p.locator('.riverRanking .me').waitFor()
+    await snap(p, width + '-river-results')
+    if (width === 1440) {
+      for (let i = 0; i < 4; i++) {
+        await btn(p, '出战 · 1 军令').click()
+        await btn(p, '跳过').click()
+        await btn(p, '回到会战').click()
+      }
+      assert.equal(await btn(p, '今日已战满').isDisabled(), true)
+      assert.equal((await save(p)).river.records.lord.attempts, 5)
+      await snap(p, width + '-river-final')
+    }
+    await close(p)
+    await btn(p, '战报').click()
+    await btn(p, '前往会战').click()
+    await p.locator('.riverPage').waitFor()
+    await p.reload()
+    await btn(p, '继续征战').click()
+    await p.locator('.board').waitFor()
+    assert.equal((await save(p)).river.records.lord.attempts, width === 1440 ? 5 : 1)
+    await p.close()
+  }
+  console.log('江上会战通过 · 三路船队、规则、推演与出战、回放、贡献榜、满次数和续玩')
 }
 async function forecasts() {
   for (const [width, height] of [
@@ -593,9 +659,28 @@ async function online() {
   await btn(b, '规划').click()
   await b.locator('.frontier').waitFor()
   await snap(b, '390-allied-route')
+  for (const actor of [a, b]) {
+    await close(actor)
+    await dock(actor, 'more')
+    await btn(actor, '江上会战').click()
+  }
+  await btn(a, '出战 · 1 军令').click()
+  await b.locator('.riverRanking button').filter({ hasText: '红叶客' }).waitFor()
+  await btn(b, '出战 · 1 军令').click()
+  for (const actor of [a, b]) {
+    await btn(actor, '跳过').click()
+    await btn(actor, '回到会战').click()
+    await actor.locator('.riverRanking button').nth(1).waitFor()
+    assert.equal(await actor.locator('.riverGoal.reached').count(), 1)
+  }
+  await snap(a, '1280-cooperative-river')
+  await b.locator('.riverRanking').scrollIntoViewIfNeeded()
+  await snap(b, '390-cooperative-river')
   await a.close()
   await b.close()
-  console.log('联机双浏览器通过 · 分别注册、创建、分享口令、入局、聊天、同盟成员实时同步，约时集结与接令规划')
+  console.log(
+    '联机双浏览器通过 · 分别注册、创建、分享口令、入局、聊天、同盟成员实时同步，约时集结与接令规划、两人会战实时榜单',
+  )
 }
 try {
   service = await serverHarness()
@@ -605,6 +690,7 @@ try {
     army,
     frontier,
     forecasts,
+    river,
     albums,
     combat,
     portrait: () => mobile(390, 844),

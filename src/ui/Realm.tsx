@@ -1,3 +1,4 @@
+import { RiverLink } from './River'
 import { version } from '../../package.json'
 import { useState } from 'react'
 import {
@@ -84,6 +85,7 @@ export function Quests() {
           <p>每七天领取加赠礼。每日 00:00（北京时间）刷新。</p>
         </div>
       )}
+      {day && <RiverLink />}
       <div className="taskList">
         {sorted.map(({ q, i, v }) => {
           const done = taken.includes(i),
@@ -397,6 +399,7 @@ export function More() {
     <Panel title="行军帐" sub={code ? '联机 · ' + w.name : '单人战局'}>
       <div className="inset stack">
         {code && <RoomCode />}
+        <RiverLink />
         <div className="moreGrid">
           {more.map(([page, title, I]) => (
             <button key={page} onClick={() => open(page)}>

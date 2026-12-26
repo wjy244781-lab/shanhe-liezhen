@@ -11,7 +11,18 @@ import {
   type Tally,
   type Battle,
 } from './types'
-import { maxLevel, maxSkill, maxOrders, buildingIds, moneyKeys, stageNames, dailies, quests } from './economy'
+import { sorties, maxRiverScore } from './river'
+import {
+  nowDay,
+  maxLevel,
+  maxSkill,
+  maxOrders,
+  buildingIds,
+  moneyKeys,
+  stageNames,
+  dailies,
+  quests,
+} from './economy'
 import { approaches } from './expansion'
 import { shelfSize } from './albums'
 import { plans } from './battle'
@@ -267,6 +278,23 @@ function inspect(w: World) {
       keys(w.damage, tiles.length),
     '战局资料缺失',
   )
+  if (w.river !== undefined) {
+    const e = w.river
+    rule(
+      record(e) && e.seats === 1 && e.day === nowDay(w.now) && keys(e.records, 1) && own(e.records, soloId),
+      '会战资料有误',
+    )
+    const r = e.records[soloId]
+    rule(
+      record(r) &&
+        num(r.attempts, sorties, 1) &&
+        num(r.wins, r.attempts) &&
+        num(r.points, maxRiverScore * r.attempts) &&
+        num(r.best, Math.min(maxRiverScore, r.points)) &&
+        r.points <= r.best * r.attempts,
+      '会战战绩有误',
+    )
+  }
   const ids = Object.keys(w.players)
   const person = (s: string) => str(s) && own(w.players, s)
   const league = (s: string) => str(s) && own(w.leagues, s)
