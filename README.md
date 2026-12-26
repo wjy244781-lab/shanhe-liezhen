@@ -1,0 +1,54 @@
+# 山河列阵
+
+汉末群雄题材的中文沙盘策略游戏。开府、招募与编队，从一块沃野打到帝都洛阳。可以在本机单人开局，也可以邀请朋友共用一片大地图。全部充值为模拟操作，不会付款。
+
+[下载最新游戏包](https://github.com/wjy244781-lab/shanhe-liezhen/releases/latest) · [玩法手册](docs/PLAY.md) · [联机与存档](docs/OPERATIONS.md) · [设计记录](docs/DESIGN.md) · [原画制作](docs/ART.md)
+
+![山河列阵标题画面](docs/screens/01-title.jpg)
+
+## 马上开始
+
+从 Releases 下载文件名以 `shanhe-liezhen-v` 开头的游戏 ZIP 并完整解压。GitHub 自动打包的 Source code 需要另行构建。
+
+- **单人**　在新版 Chrome 或 Edge 打开 `web/index.html`。点击「单人征战」。第一军已经就绪，可以点左侧主线箭头选择第一块地。进度保存在浏览器。移动目录或升级前从「设置」导出存档。
+- **联机**　服务器需要 Node.js 22.14 或更新版本。运行包内 `start.cmd`、`./start.sh` 或 `node server.mjs`，访问 [本机游戏](http://127.0.0.1:4180/)，注册后创建或加入战局。与其他设备联机见[部署说明](docs/OPERATIONS.md)。
+
+## 实际画面
+
+![九州地图](docs/screens/02-world.jpg)
+
+| 主城营建 | 十连招募 |
+| --- | --- |
+| ![城建](docs/screens/03-city.jpg) | ![招募结果](docs/screens/08-ten.jpg) |
+| 战斗回放 | 典藏衣装 |
+| ![战斗](docs/screens/06-replay.jpg) | ![衣装](docs/screens/10-outfit.jpg) |
+
+## 游戏内容
+
+- 54 × 60 的六边形地图，九州、45 座城关和五路电脑势力。一局最多 11 位真人，支持组建同盟、共享前线、协防、集结、停战及分频道聊天。
+- 360 位取材于史传、古典小说和民间传说的武将。每人一套重绘的典藏衣装，另有两种绘卷效果。三类招募、心愿、保底、功勋兑换和招募记录。
+- 四支可配置部队，前中后三将、四类兵种、五种阵型、战法、兵书和羁绊。侦察、长途士气、屯田、扫荡、驻防和攻城，含逐回合战报。
+- 十二种建筑、五项科技、征兵、交易、主线与每日军务、签到和 24 关列传。占领含洛阳在内的三座城关并守满两分钟，可提前结算。七日届满按势力决胜，跨季保留长期养成。
+- 原创国风美术与配乐，资源随包提供。电脑和手机浏览器均有布局，桌面支持快捷键，触屏支持双指缩放。
+
+## 从源码构建
+
+```sh
+npm ci
+npm run build
+npm start
+```
+
+开发时可用 `npm run dev` 监听文件并重建。客户端输出至 `dist/web`，服务器为 `dist/server.mjs`。服务默认监听 127.0.0.1 的 4180 端口。联机数据写入当前目录下的 `data/`，打包时不会包含该目录。
+
+| 命令 | 检查内容 |
+| --- | --- |
+| `npm run check` | 严格 TypeScript 类型检查 |
+| `npm test` | 核心规则、抽卡分布、地图连通、战斗和跨季通关 |
+| `npm run verify` | 类型检查、单元测试、发行构建、联机与浏览器回归 |
+| `npm run package` | 构建、生成可直接游玩的 ZIP 和 SHA-256 文件 |
+| `npm run test:package` | 校验摘要、解压、断网打开单人游戏和独立启动服务器 |
+
+浏览器测试使用 Playwright Core 和本机 Chrome。非标准路径可设置 `CHROME_PATH`。打包及解压测试使用命令行 zip、unzip。原画以可直接运行的 WebP 图集提交，无需重新生成。发行目录下的 `web/THIRD-PARTY.txt` 与 `web/fonts/*-license.txt` 保留依赖和字体的许可文本。
+
+`src/engine` 是单人与联机共用的规则，`src/world` 绘制地图，`src/ui` 管理游戏面板，`server` 负责联机账号、指令和持久化，`tests` 包含自动化回归。项目面向单人与小组联机。未接入真实支付或公开运营服务。

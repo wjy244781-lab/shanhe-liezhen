@@ -1,0 +1,75 @@
+// Package the source sprite atlases. The compiled textures in public/ are ready to use;
+// original production PNGs stay outside the distribution.
+import sharp from 'sharp'
+import { readFile, writeFile, mkdir, readdir, stat } from 'node:fs/promises'
+import path from 'node:path'
+const src = process.env.ART_SOURCE || '.local/masters'
+const out = 'public/art'
+await mkdir(out, { recursive: true })
+const all = (await readdir(src))
+  .filter((n) => n.endsWith('.png'))
+  .map((n) => n.slice(0, -4))
+  .sort()
+const portrait = /^(leads|crowns|blades|orchid|skin\d+|star\d+|moon\d+|river\d+)$/
+const meta = []
+for (const name of all) {
+  const file = path.join(src, name + '.png')
+  const img = sharp(file)
+  const { width, height, hasAlpha } = await img.metadata()
+  const dest = out + '/' + name + '.webp'
+  const prev = await stat(dest).catch(() => null)
+  if (!prev || prev.mtimeMs < (await stat(file)).mtimeMs) {
+    await img
+      .webp({ quality: portrait.test(name) ? 91 : 94, alphaQuality: 100, effort: 5, smartSubsample: true })
+      .toFile(dest)
+  }
+  const prompt = await readFile(path.join(src, name + '.txt'), 'utf8').catch(() => null)
+  if (prompt) meta.push('## ' + name + '.webp\n\n' + prompt.trim() + '\n')
+  console.log(
+    name,
+    width,
+    height,
+    hasAlpha ? 'RGBA' : 'RGB',
+    Math.round((await stat(dest)).size / 1024) + 'KiB',
+  )
+}
+await writeFile(
+  'docs/ART.md',
+  '# 《山河列阵》原画档案\n\n以下是内置 imagegen 生成的游戏原画与图集所用提示词。发行文件位于 public/art，已转为 WebP。skin0 至 skin25 分别参考 leads、crowns、blades、orchid、star1 至 star3、moon1 至 moon10、river1 至 river9 中对应位置的原创立绘。\n\n' +
+    meta.join('\n'),
+)
+if (process.argv.includes('--review')) {
+  const sheet = all.filter((s) => portrait.test(s))
+  for (let k = 0; k < sheet.length; k += 6) {
+    const part = sheet.slice(k, k + 6)
+    const pieces = []
+    for (let i = 0; i < part.length; i++) {
+      const key = part[i],
+        left = (i % 3) * 440,
+        top = Math.floor(i / 3) * 465
+      pieces.push({
+        input: await sharp(out + '/' + key + '.webp')
+          .resize(435, 435, { fit: 'fill' })
+          .png()
+          .toBuffer(),
+        left,
+        top,
+      })
+      pieces.push({
+        input: Buffer.from(
+          '<svg width="440" height="30" xmlns="http://www.w3.org/2000/svg"><text x="8" y="20" fill="white" font-size="17">' +
+            key +
+            '</text></svg>',
+        ),
+        left,
+        top: top + 435,
+      })
+    }
+    await sharp({
+      create: { width: 1320, height: Math.ceil(part.length / 3) * 465, channels: 3, background: '#161a24' },
+    })
+      .composite(pieces)
+      .jpeg({ quality: 89 })
+      .toFile('.local/review/grid' + k / 6 + '.jpg')
+  }
+}

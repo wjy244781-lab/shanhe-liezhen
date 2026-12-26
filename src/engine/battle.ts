@@ -1,0 +1,311 @@
+import { heroes, arts, bonds, armEdge } from './roster'
+import {
+  pick,
+  type Unit,
+  type Force,
+  type Hit,
+  type Turn,
+  type Plan,
+  type Battle,
+  type RNG,
+  type Weather,
+  type LandKind,
+} from './types'
+export const formations: Record<Plan, string> = {
+  锋矢: '前两轮兵刃伤害 +22%，防御 -8%',
+  方圆: '全程防御 +18%，行动速度 -12',
+  雁行: '谋略和治疗 +20%，弓兵伤害 +8%',
+  冲车: '攻城破坏 +65，造成伤害 -8%',
+  奇袭: '前两轮速度 +27，暴击率 +12%',
+}
+export const plans = Object.keys(formations) as Plan[]
+export function rating(u: Unit) {
+  const h = heroes[u.id],
+    f = 1 + (u.lv - 1) * 0.024 + u.rank * 0.065
+  return {
+    atk: Math.round(h.atk * f),
+    def: Math.round(h.def * f),
+    wit: Math.round(h.wit * f),
+    spd: Math.round(h.spd * (1 + (f - 1) / 2)),
+  }
+}
+export function forceValue(f: Force) {
+  const units = f.units.filter((u) => u.hp > 0)
+  const v = units.reduce((n, u) => {
+    const { atk, def, wit, spd } = rating(u)
+    return (
+      n +
+      ((u.hp * (Math.max(atk, wit) * 0.5 + def * 0.3 + spd * 0.2)) / 90) *
+        (1 + (u.ability - 1) * 0.022 + (u.manual ? 0.09 : 0))
+    )
+  }, 0)
+  return Math.round((v * (1 + f.buff / 100 + bonds(units.map((u) => u.id)).length * 0.055) * f.morale) / 100)
+}
+export function makeUnit(id: number, hp: number, lv: number, manual = 0): Unit {
+  return { id, hp, lv, rank: 0, ability: Math.max(1, Math.ceil(lv / 5)), manual }
+}
+export function divide(n: number, count: number, i: number) {
+  return Math.floor(n / count) + Number(i < n % count)
+}
+export function troopCount(f: Force) {
+  return f.units.reduce((s, u) => s + u.hp, 0)
+}
+export function fight(left: Force, right: Force, weather: Weather, terrain: LandKind, random: RNG): Battle {
+  const teams = [left, right]
+  const fighters = teams.flatMap((team, side) => {
+    const bond = bonds(team.units.map((u) => u.id)).length
+    return team.units.map((u, pos) => {
+      const h = heroes[u.id],
+        stats = rating(u),
+        t = team.plan
+      const terrainBoost =
+        (h.arm === '骑' && terrain === '沃野') ||
+        (h.arm === '弓' && terrain === '林地') ||
+        (h.arm === '枪' && terrain === '渡口') ||
+        (h.arm === '盾' && ['丘陵', '要关', '州府', '帝都', '郡城'].includes(terrain))
+      const f =
+        (team.morale / 100) *
+        (1 + team.buff / 100 + 0.055 * bond + (terrainBoost ? 0.09 : 0)) *
+        (t === '冲车' ? 0.92 : 1)
+      const defense = t === '方圆' ? 1.18 : t === '锋矢' ? 0.92 : 1
+      const swift = stats.spd + (u.manual === 4 ? 22 : 0) - (t === '方圆' ? 12 : 0)
+      return {
+        ...u,
+        ...stats,
+        side,
+        pos,
+        f,
+        defense,
+        swift,
+        t,
+        h,
+        max: u.hp,
+        index: side * 3 + pos,
+        stun: 0,
+        fire: 0,
+        burn: 0,
+        weak: 0,
+        guard: 0,
+        boost: 0,
+        exposed: 0,
+        saved: false,
+      }
+    })
+  })
+  type F = (typeof fighters)[number]
+  const living = (side: number) => fighters.filter((u) => u.side === side && u.hp > 0)
+  const low = (arr: F[]) => arr.reduce((a, b) => (a.hp / a.max <= b.hp / b.max ? a : b))
+  const strong = (arr: F[]) => arr.reduce((a, b) => (a.hp >= b.hp ? a : b))
+  const turns: Turn[] = []
+  const both = () => living(0).length > 0 && living(1).length > 0
+  let round = 0
+  const speed = (a: F) => a.swift + (round < 3 && a.t === '奇袭' ? 27 : 0)
+  function event(a: F, title: string, hits: Hit[]) {
+    if (hits.length) turns.push({ round, actor: a.index, title, hits })
+  }
+  function heal(target: F, amount: number): Hit {
+    const actual = Math.max(0, Math.min(Math.round(amount), target.max - target.hp))
+    target.hp += actual
+    return { to: target.index, amt: -actual, note: actual ? '恢复' : '已满' }
+  }
+  function shield(target: F, amount: number): Hit {
+    const inc = Math.max(0, Math.min(Math.round(amount), Math.floor(target.max * 0.55) - target.guard))
+    target.guard += inc
+    return { to: target.index, amt: 0, shield: inc, note: '护盾' }
+  }
+  function wound(target: F, raw: number, note = '', crit = false): Hit {
+    let amount = Math.max(1, Math.round(raw * (target.manual === 3 ? 0.86 : 1)))
+    const absorbed = Math.min(target.guard, amount)
+    target.guard -= absorbed
+    amount -= absorbed
+    if (amount >= target.hp && !target.saved && target.manual === 8) {
+      amount = Math.max(0, target.hp - Math.max(1, Math.round(target.max * 0.15)))
+      note = '不屈'
+      target.saved = true
+    }
+    const real = Math.min(target.hp, amount)
+    target.hp -= real
+    return {
+      to: target.index,
+      amt: real,
+      crit,
+      note: target.hp === 0 ? '溃退' : note || (absorbed ? '格挡' : ''),
+    }
+  }
+  for (round = 1; round <= 10 && both(); round++) {
+    const sequence = fighters
+      .filter((a) => a.hp > 0)
+      .map((a) => ({ a, initiative: speed(a) + random() * 10 }))
+      .sort((x, y) => y.initiative - x.initiative)
+    for (const { a } of sequence) {
+      if (!both()) break
+      if (a.hp <= 0) continue
+      if (a.fire > 0) {
+        a.fire--
+        event(a, '灼烧', [wound(a, a.burn, '灼烧')])
+        if (!a.hp) continue
+      }
+      if (a.manual === 5 && a.hp < a.max) event(a, '济军', [heal(a, a.max * 0.04)])
+      if (a.stun > 0) {
+        a.stun--
+        event(a, '受制', [{ to: a.index, amt: 0, note: '眩晕' }])
+        continue
+      }
+      const allies = living(a.side),
+        enemies = () => living(1 - a.side)
+      const foe = enemies(),
+        front = foe[0],
+        back = foe.at(-1)!
+      const hits: Hit[] = []
+      const proc =
+        (round === 1 && a.manual === 4) || random() < 0.35 + 0.025 * a.ability + (a.pos === 1 ? 0.045 : 0)
+      const skill = proc ? arts[a.h.art].kind : 'basic'
+      const power =
+        (proc ? 1 + (a.ability - 1) * 0.06 : 1) *
+        a.f *
+        (a.boost >= round ? 1.16 : 1) *
+        (a.weak > 0 ? 0.54 : 1)
+      const base = (a.hp * 0.105 + a.max * 0.08 + 10) * power
+      const support = base * (a.wit / 98) * (a.t === '雁行' ? 1.2 : 1) * (a.manual === 2 ? 1.16 : 1)
+      const hit = (victim: F | undefined, mult: number, magic = false, note = '') => {
+        if (!victim || victim.hp <= 0) return 0
+        const crit = random() < 0.06 + (a.t === '奇袭' && round <= 2 ? 0.12 : 0) + (a.manual === 7 ? 0.1 : 0)
+        const edge = armEdge[a.h.arm] === victim.h.arm ? 1.22 : armEdge[victim.h.arm] === a.h.arm ? 0.85 : 1
+        const strat = magic
+          ? (a.t === '雁行' ? 1.2 : 1) * (a.manual === 2 ? 1.16 : 1)
+          : (a.t === '锋矢' && round < 3 ? 1.22 : 1) * (a.manual === 1 ? 1.16 : 1)
+        const off = magic ? a.wit : a.atk
+        const def =
+          (magic ? victim.wit * 0.65 + victim.def * 0.35 : victim.def) *
+          (victim.exposed >= round ? 0.73 : 1) *
+          victim.defense *
+          (victim.pos === 0 ? 1.09 : 1)
+        const bow =
+          a.h.arm === '弓'
+            ? (weather === '风' ? 1.15 : weather === '雾' ? 0.89 : 1) * (a.t === '雁行' ? 1.08 : 1)
+            : 1
+        const raw =
+          base *
+          mult *
+          ((off + 26) / (def + 30)) ** 1.32 *
+          (0.91 + random() * 0.18) *
+          (crit ? 1.48 : 1) *
+          strat *
+          edge *
+          bow
+        const result = wound(victim, raw, note || (edge > 1 ? '克制' : ''), crit)
+        hits.push(result)
+        return result.amt
+      }
+      switch (skill) {
+        case 'pierce':
+          hit(back, 1.85)
+          break
+        case 'sweep':
+          foe.slice(0, 2).forEach((e) => hit(e, e.hp < e.max / 2 ? 1.37 : 0.99))
+          break
+        case 'stun':
+          front.stun = 1
+          foe.slice(0, 2).forEach((e) => hit(e, 0.78, true, e === front ? '眩晕' : ''))
+          break
+        case 'volley':
+          for (let i = 0; i < 3 && enemies().length; i++) hit(pick(enemies(), random), 0.76)
+          break
+        case 'rally':
+          allies.forEach((e) => {
+            e.boost = round + 1
+            hits.push({ to: e.index, amt: 0, note: '振奋' })
+          })
+          hit(front, 1.16, true)
+          break
+        case 'fire':
+          foe.forEach((e) => {
+            const rain = weather === '雨' && a.manual !== 6 ? 0.66 : 1
+            hit(e, 0.55 * rain, true, '灼烧')
+            e.burn = Math.max(e.burn, support * 0.22 * rain)
+            e.fire = 2
+          })
+          break
+        case 'duel':
+          a.exposed = round + 1
+          hit(front, 1.21)
+          hit(enemies()[0], 1.17)
+          break
+        case 'weaken':
+          back.weak = 2
+          hit(back, 1.56, true, '虚弱')
+          break
+        case 'heal':
+          allies.forEach((e) => {
+            e.fire = 0
+            hits.push(heal(e, support * 0.66))
+          })
+          hit(front, 0.5, true)
+          break
+        case 'guard':
+          allies.forEach((e) => hits.push(shield(e, support * 0.45)))
+          hit(front, 0.76, true)
+          break
+        case 'storm':
+          foe.forEach((e) => hit(e, 0.54 + 0.075 * round, true))
+          break
+        case 'crush':
+          front.stun = 1
+          front.exposed = round + 1
+          hit(front, 1.38, false, '眩晕')
+          break
+        case 'hunt': {
+          const u = low(foe)
+          hit(u, 1.8)
+          if (u.hp === 0) hit(enemies()[0], 1.3)
+          break
+        }
+        case 'raid':
+          foe.slice(-2).forEach((e) => hit(e, 0.58 + speed(a) / 215))
+          break
+        case 'drain': {
+          const n = hit(front, 1.45, true)
+          hits.push(heal(low(allies), n * 0.64))
+          break
+        }
+        case 'break':
+          front.exposed = round + 2
+          hit(front, 0.84, false, '破甲')
+          hit(foe[1] ?? front, 1.1)
+          break
+        case 'support': {
+          const u = low(allies)
+          u.stun = u.weak = u.fire = 0
+          hits.push(heal(u, support * 1.08), shield(u, support * 0.63))
+          hit(front, 0.56, true)
+          break
+        }
+        case 'block':
+          hits.push(shield(a, base * 0.94))
+          hit(strong(foe), 1.39)
+          break
+        case 'basic':
+          hit(a.manual === 7 ? back : front, 1, a.wit > a.atk + 10)
+      }
+      if (a.weak > 0) a.weak--
+      event(a, proc ? a.h.skill : '普攻', hits)
+    }
+  }
+  const hp = (side: number) => living(side).reduce((n, u) => n + u.hp, 0)
+  const leftHp = hp(0),
+    rightHp = hp(1)
+  const win =
+    leftHp > 0 &&
+    (rightHp === 0 || leftHp / Math.max(1, troopCount(left)) > rightHp / Math.max(1, troopCount(right)))
+  return {
+    left,
+    right,
+    weather,
+    terrain,
+    rounds: turns,
+    leftHp,
+    rightHp,
+    win,
+    reason: !leftHp || !rightHp ? '全军溃退' : '十合已尽，按剩余兵力比例裁定',
+  }
+}

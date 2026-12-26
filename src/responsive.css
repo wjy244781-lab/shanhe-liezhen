@@ -1,0 +1,2307 @@
+/* Small desktop displays and tablets */
+@media (max-width: 1120px) {
+  .upperHud {
+    gap: 9px;
+    padding-inline: 12px;
+  }
+  .tools {
+    padding-inline: 4px;
+  }
+  .resLine {
+    padding-inline: 3px;
+  }
+  .resBtn {
+    padding-inline: 6px;
+    gap: 3px;
+  }
+  .resBtn b {
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+  .resBtn .sprite {
+    width: 27px !important;
+    height: 27px !important;
+  }
+  .playerBadge {
+    min-width: 190px;
+    gap: 8px;
+    padding-right: 18px;
+  }
+  .playerBadge b {
+    font-size: 17px;
+  }
+  .playerBadge small {
+    gap: 5px;
+    font-size: 11px;
+  }
+  .missionStack {
+    left: 12px;
+  }
+  .mapTools {
+    right: 13px;
+  }
+  .dock {
+    gap: 4px;
+  }
+  .dockBtn .sprite {
+    width: 49px !important;
+    height: 49px !important;
+  }
+  .dockBtn.draw .sprite {
+    width: 56px !important;
+    height: 56px !important;
+  }
+  .dockBtn.more span {
+    width: 39px;
+    height: 39px;
+  }
+  .armyShow {
+    gap: 15px;
+    grid-template-columns: minmax(0, 1fr) 345px;
+  }
+  .armyStats {
+    padding: 10px 0 10px 16px;
+  }
+  .squadCards {
+    gap: 9px;
+  }
+  .galleryList {
+    grid-template-columns: repeat(auto-fill, minmax(113px, 1fr));
+  }
+  .cityPage .panelBody {
+    grid-template-columns: minmax(0, 1fr) 418px;
+  }
+  .townPoints button {
+    font-size: 13px;
+    gap: 4px;
+    padding: 6px 8px;
+  }
+  .buildingGrid button {
+    padding-left: 9px;
+  }
+  .drawBody {
+    padding-right: 4%;
+  }
+  .bannerMenu button {
+    padding-left: 10%;
+  }
+  .campaign .panelBody {
+    grid-template-columns: 187px minmax(0, 1fr);
+  }
+}
+@media (max-width: 955px) {
+  .upperHud {
+    align-items: center;
+  }
+  .tools .iconBtn {
+    width: 30px;
+  }
+  .resBtn .sprite {
+    width: 21px !important;
+    height: 21px !important;
+  }
+  .resBtn {
+    padding-inline: 3px;
+  }
+  .resBtn b {
+    font-size: 12px;
+  }
+  .playerBadge .avatar {
+    width: 53px !important;
+    height: 53px !important;
+  }
+  .playerBadge {
+    min-height: 54px;
+  }
+  .playerBadge em {
+    left: 36px;
+  }
+  .resLine {
+    min-height: 41px;
+  }
+  .missionStack {
+    top: 79px;
+  }
+  .messageBar {
+    left: 12px;
+  }
+  .mini {
+    width: 111px;
+    height: 72px;
+  }
+  .mapTools {
+    top: 78px;
+  }
+  .panel.wide {
+    width: 98vw;
+  }
+  .panelHead {
+    padding-inline: 14px;
+  }
+  .panelTitle {
+    font-size: 25px;
+  }
+  .panelHead > .iconBtn:first-child {
+    margin-left: -6px;
+  }
+  .cityPage .panelBody {
+    grid-template-columns: minmax(0, 1fr) 374px;
+  }
+  .cityInner {
+    padding: 13px;
+    gap: 12px;
+  }
+  .townPoints button {
+    font-size: 12px;
+    gap: 3px;
+    padding: 6px;
+  }
+  .townPoints em {
+    font-size: 11px;
+    min-width: 13px;
+  }
+  .cityQuick {
+    gap: 6px;
+  }
+  .cityQuick button {
+    padding: 4px 7px;
+  }
+  .cityQuick .sprite {
+    width: 25px !important;
+    height: 25px !important;
+  }
+  .buildingGrid {
+    gap: 5px;
+  }
+  .buildingGrid button {
+    gap: 6px;
+    font-size: 13px;
+    padding: 6px 5px 6px 9px;
+  }
+  .editTeam .panelBody {
+    grid-template-columns: 352px minmax(0, 1fr);
+  }
+  .arrange {
+    padding: 13px;
+  }
+  .slotRow .iconBtn {
+    width: 26px;
+  }
+  .slotRow > button:first-child {
+    gap: 6px;
+  }
+  .teamRoster .filterBar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .teamRoster .searchBox {
+    grid-column: 1/-1;
+  }
+  .bannerMenu {
+    padding-right: 7px;
+  }
+  .bannerMenu button b {
+    font-size: 23px;
+    letter-spacing: 1px;
+  }
+  .bannerMenu button svg {
+    right: 6%;
+  }
+  .bannerMenu button span {
+    font-size: 11px;
+  }
+  .heroInfo .panelBody {
+    grid-template-columns: 42% 58%;
+  }
+  .hDetail,
+  .hTitle {
+    padding: 16px 18px;
+  }
+  .artName h2 {
+    font-size: 34px;
+  }
+  .squadCards .pos:before,
+  .squadCards .pos:after {
+    margin-inline: 4px;
+  }
+  .campaign .panelBody {
+    grid-template-columns: 171px minmax(0, 1fr);
+  }
+  .campaign .forceFaces {
+    gap: 11px;
+  }
+  .chapterList button {
+    gap: 9px;
+    padding: 14px 10px;
+  }
+  .campaignDetail > .inset,
+  .chapterScene {
+    padding: 17px 22px;
+  }
+}
+@media (max-width: 780px) {
+  .lobbyArt {
+    background-position: 75% 50%;
+  }
+  .lobbyFade {
+    background: linear-gradient(0deg, #081c1cf0, #061a1aa1 28%, transparent 67%, #160e0929);
+  }
+  .titleStack {
+    top: auto;
+    bottom: max(12dvh, 68px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(86%, 480px);
+  }
+  .subtitle {
+    font-size: clamp(14px, 3.4vw, 19px);
+    margin-top: 1.6dvh;
+    gap: 9px;
+    letter-spacing: 0.9vw;
+  }
+  .seal {
+    right: 0;
+    font-size: 14px;
+  }
+  .entrances {
+    margin-top: 5.5dvh;
+    gap: 14px;
+  }
+  .entrance {
+    height: 58px;
+    width: min(275px, 72vw);
+    font-size: 21px;
+  }
+  .entrance.online {
+    height: 48px;
+    font-size: 18px;
+  }
+  .saveHint {
+    font-size: 12px;
+  }
+  .chapterMark {
+    font-size: 14px;
+    gap: 10px;
+    letter-spacing: 2px;
+  }
+  .lobbyTop {
+    top: max(env(safe-area-inset-top), 3dvh);
+    left: 6vw;
+    right: 6vw;
+  }
+  .lobbyFoot {
+    letter-spacing: 1px;
+    font-size: 11px;
+    bottom: max(env(safe-area-inset-bottom), 2.4dvh);
+  }
+  .lobbyTop .iconBtn {
+    width: 38px;
+    height: 38px;
+  }
+  .lobbyTop .row {
+    gap: 6px;
+  }
+  .upperHud {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 99px;
+    display: block;
+    padding: 0;
+  }
+  .playerBadge {
+    position: absolute;
+    left: 9px;
+    top: 8px;
+    min-height: 47px;
+    min-width: 172px;
+    padding: 2px 18px 2px 4px;
+    gap: 9px;
+  }
+  .playerBadge .avatar {
+    width: 47px !important;
+    height: 47px !important;
+  }
+  .playerBadge b {
+    font-size: 15px;
+    max-width: 121px;
+  }
+  .playerBadge em {
+    left: 30px;
+    width: 17px;
+    line-height: 15px;
+    font-size: 11px;
+    bottom: 0;
+  }
+  .playerBadge small {
+    font-size: 10px;
+  }
+  .tools {
+    position: absolute;
+    right: 9px;
+    top: 10px;
+    gap: 5px;
+    padding: 2px 4px;
+  }
+  .tools svg {
+    width: 18px;
+  }
+  .tools .iconBtn {
+    height: 32px;
+    width: 32px;
+  }
+  .resLine {
+    position: absolute;
+    inset: 62px 8px auto;
+    min-height: 35px;
+    padding: 1px 0;
+    gap: 0;
+  }
+  .resBtn {
+    gap: 2px;
+    min-height: 31px;
+    padding: 2px 3px;
+  }
+  .resBtn b {
+    font: 500 clamp(10px, 2.6vw, 13px) var(--sans);
+    font-variant-numeric: tabular-nums;
+  }
+  .resBtn .sprite {
+    height: clamp(17px, 4.6vw, 25px) !important;
+    width: clamp(17px, 4.6vw, 25px) !important;
+  }
+  .resBtn svg {
+    display: none;
+  }
+  .resBtn + .resBtn:before {
+    height: 16px;
+  }
+  .missionStack {
+    left: 9px;
+    top: 107px;
+    gap: 7px;
+  }
+  .seasonLink {
+    padding: 6px 8px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .seasonLink svg {
+    width: 14px;
+    height: 14px;
+  }
+  .objectiveText {
+    padding: 9px 0 9px 9px;
+    min-width: 155px;
+    gap: 4px;
+  }
+  .objectiveText b {
+    font-size: 14px;
+  }
+  .objectiveText span {
+    gap: 6px;
+  }
+  .objectiveText i {
+    font-size: 11px;
+  }
+  .objectiveText em {
+    font-size: 12px;
+  }
+  .objectiveText small {
+    font-size: 11px;
+  }
+  .goQuest {
+    padding: 8px 5px;
+  }
+  .goQuest svg {
+    width: 19px;
+  }
+  .workLine {
+    font-size: 11px;
+    padding: 5px 8px;
+  }
+  .armyRail {
+    gap: 6px;
+    margin-top: 1px;
+    pointer-events: auto;
+    overflow: auto;
+    max-height: calc(100dvh - 443px);
+  }
+  .armyRail button {
+    min-width: 128px;
+    padding: 4px 9px 4px 4px;
+    gap: 7px;
+  }
+  .armyRail .avatar {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  .armyRail b {
+    font-size: 12px;
+    gap: 8px;
+  }
+  .armyRail span,
+  .armyRail small {
+    font-size: 10px;
+  }
+  .armyRail span {
+    display: block;
+  }
+  .armyRail .track {
+    height: 3px;
+  }
+  .mapTools {
+    top: 107px;
+    right: 8px;
+    gap: 6px;
+  }
+  .mini {
+    width: 101px;
+    height: 62px;
+  }
+  .miniFrame {
+    padding: 3px;
+  }
+  .miniFrame span {
+    font-size: 10px;
+    min-height: 18px;
+  }
+  .weather {
+    font-size: 11px;
+    padding: 4px 8px;
+    gap: 6px;
+  }
+  .zooms {
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .zooms button {
+    width: 33px;
+    height: 33px;
+  }
+  .zooms svg {
+    width: 17px;
+  }
+  .messageBar {
+    left: 8px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    gap: 7px;
+  }
+  .message,
+  .energy {
+    padding: 5px 7px;
+    font-size: 11px;
+    gap: 4px;
+    max-width: 49vw;
+    min-height: 31px;
+  }
+  .message span {
+    font-size: 10px;
+  }
+  .message b {
+    flex: none;
+  }
+  .energy .sprite {
+    width: 18px !important;
+    height: 18px !important;
+  }
+  .energy svg {
+    margin-left: 0;
+  }
+  .hudActions {
+    right: 12px;
+    bottom: calc(94px + env(safe-area-inset-bottom));
+    gap: 10px;
+  }
+  .hudActions button {
+    width: 33px;
+    height: 33px;
+  }
+  .hudActions svg {
+    width: 18px;
+  }
+  .hudActions button small {
+    font-size: 11px;
+    top: 100%;
+  }
+  .hudActions i,
+  .dockBtn > i:last-child {
+    width: 8px;
+    height: 8px;
+  }
+  .dock {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    gap: 0;
+    padding: 7px 3px max(7px, env(safe-area-inset-bottom));
+    justify-content: space-around;
+    background: linear-gradient(0deg, #071c1bf2, #0b211ae8 75%, transparent);
+  }
+  .dock:before {
+    display: none;
+  }
+  .dockBtn {
+    flex: 1;
+    min-width: 0;
+    gap: 1px;
+  }
+  .dockBtn b {
+    font-size: clamp(12px, 3.1vw, 16px);
+    letter-spacing: 1px;
+    text-indent: 1px;
+  }
+  .dockBtn .sprite {
+    width: min(10.6vw, 47px) !important;
+    height: min(10.6vw, 47px) !important;
+  }
+  .dockBtn.draw .sprite {
+    width: min(12.3vw, 52px) !important;
+    height: min(12.3vw, 52px) !important;
+  }
+  .dockBtn.more span {
+    width: min(7.6vw, 34px);
+    height: min(7.6vw, 34px);
+    margin: 0 0 6px;
+  }
+  .dockBtn.more svg {
+    width: 18px;
+  }
+  .capitalNews,
+  .rallyNews {
+    font-size: 12px;
+    padding: 5px 11px;
+    top: auto;
+    bottom: 167px;
+  }
+  .rallyNews {
+    bottom: 200px;
+  }
+  .selecting .mapTools,
+  .selecting .missionStack,
+  .selecting .messageBar,
+  .selecting .capitalNews,
+  .selecting .rallyNews {
+    display: none;
+  }
+  .tilePanel {
+    width: min(100vw, 490px);
+    left: 50%;
+    top: auto;
+    bottom: 0;
+    transform: translateX(-50%);
+    max-height: 53dvh;
+    animation: appear 0.2s ease-out;
+  }
+  .tileHead {
+    padding: 0 6px 0 13px;
+  }
+  .tileScroll {
+    padding: 11px 15px max(10px, env(safe-area-inset-bottom));
+    gap: 9px;
+  }
+  .tileName {
+    padding-bottom: 7px;
+  }
+  .tileName h2 {
+    font-size: 23px;
+  }
+  .tileName > .sprite {
+    width: 41px !important;
+    height: 41px !important;
+  }
+  .bImage {
+    width: 66px;
+    height: 55px;
+  }
+  .tileScroll .detailList > div:not(.track) {
+    padding-block: 5px;
+    font-size: 13px;
+  }
+  .tileMore {
+    padding-top: 6px;
+  }
+  .panel,
+  .panel.wide,
+  .panel.recruit,
+  .panel.results,
+  .panel.cityPage,
+  .panel.heroInfo,
+  .panel.wardrobe {
+    width: 98vw;
+    max-height: 96dvh;
+  }
+  .panelHead {
+    gap: 7px;
+    padding: 7px 12px;
+    min-height: 51px;
+  }
+  .panelTitle {
+    font-size: 23px;
+    letter-spacing: 1px;
+  }
+  .panelTitle:first-child:before {
+    margin-right: 8px;
+    height: 16px;
+  }
+  .panelHead > .iconBtn {
+    width: 27px;
+  }
+  .panelHead > .iconBtn:first-child {
+    margin-left: -7px;
+  }
+  .panelHead > .iconBtn:last-child,
+  .drawer .iconBtn {
+    margin: 0 4px 0 6px;
+    width: 26px;
+    height: 26px;
+  }
+  .panelHead > .iconBtn:last-child svg,
+  .drawer .iconBtn svg {
+    width: 20px;
+  }
+  .panelSub {
+    font-size: 12px;
+  }
+  .panelFoot {
+    min-height: 55px;
+    gap: 7px;
+    padding: 8px 13px;
+  }
+  .btn {
+    padding: 8px 15px;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .btn.tiny {
+    font-size: 12px;
+    min-height: 32px;
+    padding: 6px 10px;
+  }
+  .inset,
+  .panelBody > .textBlock {
+    padding: 16px;
+  }
+  .tabs {
+    padding-inline: 5px;
+    min-height: 41px;
+  }
+  .tabs button {
+    font-size: 14px;
+    min-width: 63px;
+    height: 41px;
+  }
+  .stack {
+    gap: 13px;
+  }
+  .heading h3,
+  h3 {
+    font-size: 16px;
+  }
+  body {
+    font-size: 14px;
+  }
+  .tag {
+    font-size: 11px;
+    padding: 2px 6px;
+  }
+  .line {
+    gap: 7px;
+  }
+  .plainList {
+    padding-inline: 13px;
+  }
+  .plainList > button,
+  .plainList > div:not(.empty) {
+    gap: 9px;
+    font-size: 13px;
+  }
+  .plainList small {
+    font-size: 11px;
+  }
+  .amt {
+    font-size: 12px;
+  }
+  .amt .sprite {
+    width: 20px !important;
+    height: 20px !important;
+  }
+  .cost {
+    gap: 4px 7px;
+  }
+  .toast {
+    font-size: 14px;
+    gap: 8px;
+    padding: 10px 15px;
+  }
+  .cityPage .panelBody,
+  .heroInfo .panelBody,
+  .wardrobe .panelBody,
+  .editTeam .panelBody,
+  .campaign .panelBody,
+  .bookPage .panelBody,
+  .shopPage .panelBody,
+  .recruit .panelBody,
+  .results .panelBody {
+    height: auto;
+    display: block;
+    overflow: auto;
+  }
+  .cityScene {
+    height: clamp(240px, 34dvh, 350px);
+  }
+  .townPoints {
+    bottom: 40px;
+    left: 5px;
+    right: 5px;
+  }
+  .cityQuick {
+    bottom: 8px;
+  }
+  .cityPane,
+  .heroPane,
+  .teamRoster {
+    border-left: none;
+    border-top: 1px solid var(--edge);
+  }
+  .cityInner,
+  .heroPane .hDetail,
+  .arrange,
+  .teamRoster .galleryList,
+  .campaignDetail {
+    overflow: visible;
+  }
+  .cityInner {
+    padding: 14px 15px;
+  }
+  .stockLine .amt {
+    font-size: 11px;
+  }
+  .stockLine .sprite {
+    width: 17px !important;
+    height: 17px !important;
+  }
+  .cityPane .tabs {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: #132e2c;
+  }
+  .workDetail {
+    gap: 8px;
+  }
+  .workDetail .btn {
+    padding-inline: 12px;
+  }
+  .leagueHero {
+    margin: -16px -16px 0;
+    padding: 16px;
+  }
+  .filterBar,
+  .teamRoster .filterBar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+    padding: 10px 12px;
+  }
+  .filterBar input:not([type='checkbox']):not([type='range']),
+  .filterBar select {
+    min-height: 34px;
+    padding: 5px 8px;
+    font-size: 13px;
+    width: 100%;
+  }
+  .filterBar .searchBox input:not([type='checkbox']):not([type='range']) {
+    padding-left: 33px;
+  }
+  .filterBar .searchBox,
+  .filterBar > input {
+    grid-column: 1/-1;
+  }
+  .filterBar:has(> input) {
+    display: flex;
+  }
+  .filterBar > select:only-of-type {
+    width: auto;
+  }
+  .galleryList,
+  .teamRoster .galleryList,
+  .drawer .galleryList {
+    padding: 14px;
+    gap: 10px;
+    grid-template-columns: repeat(auto-fill, minmax(102px, 1fr));
+  }
+  .bookPage .panelBody,
+  .shopPage .panelBody {
+    height: 82dvh;
+  }
+  .bondList .faces {
+    gap: 10px;
+  }
+  .bigPortrait {
+    width: 100%;
+    height: clamp(280px, 45dvh, 445px);
+    background: radial-gradient(ellipse at 50% 80%, #4c6748, #16201f);
+  }
+  .bigPortrait .portrait {
+    width: min(100%, 345px);
+    margin: auto;
+  }
+  .heroPane .tabs {
+    padding-inline: 7px;
+  }
+  .artName h2 {
+    font-size: 39px;
+  }
+  .artName .stars svg {
+    width: 15px;
+    height: 15px;
+  }
+  .hTitle {
+    padding: 14px 17px;
+    gap: 10px;
+  }
+  .hTitle h2 {
+    font-size: 28px;
+  }
+  .heroPane .clan {
+    height: 31px;
+    width: 28px;
+    font-size: 20px;
+  }
+  .hDetail {
+    padding: 18px;
+    gap: 15px;
+  }
+  .lookPane {
+    padding: 15px 10px;
+    gap: 10px;
+  }
+  .lookPane h2 {
+    font-size: 28px;
+  }
+  .lookGrid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 9px;
+    width: min(96%, 500px);
+    margin-block: 4px;
+  }
+  .lookGrid button {
+    aspect-ratio: 0.75;
+  }
+  .lookGrid small {
+    font-size: 11px;
+  }
+  .armyShow {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .squadCards {
+    width: min(100%, 500px);
+  }
+  .armyStats {
+    padding: 10px 0 0;
+    border: none;
+    gap: 13px;
+  }
+  .pos {
+    font-size: 13px;
+  }
+  .armyStats > .row {
+    justify-content: space-between;
+  }
+  .troopChoice {
+    gap: 6px;
+  }
+  .troopChoice button {
+    max-width: none;
+    gap: 2px 8px;
+    font-size: 13px;
+  }
+  .troopChoice span {
+    font-size: 11px;
+  }
+  .formOptions nav {
+    gap: 6px;
+  }
+  .formOptions button {
+    font-size: 13px;
+  }
+  .arrange {
+    padding: 13px;
+    gap: 8px;
+  }
+  .arrange .hint {
+    font-size: 12px;
+  }
+  .slotRow {
+    min-height: 57px;
+    padding: 4px 5px 4px 11px;
+  }
+  .slotRow .avatar {
+    width: 43px !important;
+    height: 43px !important;
+  }
+  .slotRow .iconBtn {
+    width: 32px;
+  }
+  .campaign .panelBody {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    max-height: 86dvh;
+  }
+  .chapterList {
+    flex-direction: row;
+    overflow-x: auto;
+    flex: none;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .chapterList button {
+    font-size: 14px;
+    gap: 10px;
+    padding: 11px 14px;
+  }
+  .chapterList em {
+    font-size: 14px;
+  }
+  .campaignDetail {
+    overflow: auto;
+  }
+  .campaignDetail > .inset,
+  .chapterScene {
+    padding: 16px;
+  }
+  .chapterName h2 {
+    font-size: 30px;
+  }
+  .chapterName p {
+    font-size: 14px;
+  }
+  .chapterName {
+    margin-bottom: 15px;
+  }
+  .recruit .panelBody,
+  .results .panelBody {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: min(82dvh, 745px);
+  }
+  .bannerMenu {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    display: flex;
+    flex-direction: row;
+    background: #102625;
+    gap: 0;
+  }
+  .bannerMenu button {
+    align-items: center;
+    gap: 3px;
+    padding: 9px 0;
+    width: 33.33%;
+    clip-path: none;
+    border-top: none;
+  }
+  .bannerMenu button svg {
+    display: none;
+  }
+  .bannerMenu button b {
+    font-size: 21px;
+    letter-spacing: 1px;
+  }
+  .bannerMenu button span {
+    font-size: 10px;
+  }
+  .drawBody {
+    padding: 14px;
+    min-height: 416px;
+  }
+  .bannerTitle h2 {
+    font-size: 36px;
+  }
+  .bannerTitle > .row {
+    right: 11px;
+    top: 14px;
+    gap: 5px;
+  }
+  .bannerTitle .iconBtn {
+    width: 30px;
+    height: 30px;
+  }
+  .bannerTitle svg {
+    width: 17px;
+  }
+  .bannerHero {
+    height: min(90cqh, 54cqw);
+  }
+  .bannerName b {
+    font-size: clamp(18px, 5cqw, 26px);
+  }
+  .bannerName svg {
+    width: clamp(9px, 2.8cqw, 14px);
+  }
+  .bannerArts {
+    margin-block: 3px;
+    min-height: 155px;
+  }
+  .drawBtns {
+    gap: 12px;
+  }
+  .drawBtns > .btn {
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    gap: 3px;
+    padding: 10px 7px;
+    font-size: 17px;
+    max-width: 230px;
+  }
+  .pity {
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+  .pity b {
+    font-size: 16px;
+  }
+  .bannerDesc {
+    font-size: 12px;
+  }
+  .recruit .drawer p {
+    padding: 10px 14px 0;
+  }
+  .recruit .drawer .filterBar {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pullList {
+    width: min(98%, 600px);
+    gap: 9px;
+  }
+  .reveal {
+    padding: 12px;
+    gap: 12px;
+  }
+  .reveal.single .pullList {
+    width: min(75%, 36dvh);
+  }
+  .reveal > h2 {
+    font-size: 32px;
+  }
+  .storeGrid {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 15px;
+    gap: 10px;
+  }
+  .storeItem {
+    padding: 13px 7px;
+  }
+  .storeItem .btn {
+    padding-inline: 11px;
+  }
+  .storeItem b {
+    font-size: 16px;
+  }
+  .storeItem p {
+    font-size: 12px;
+  }
+  .moreGrid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .switchList {
+    gap: 7px 18px;
+  }
+  .taskList {
+    padding-inline: 14px;
+  }
+  .taskList > div {
+    gap: 10px;
+  }
+  .taskSeal {
+    width: 35px;
+    height: 35px;
+    font-size: 14px;
+  }
+  .loginGift,
+  .profileHeader {
+    padding: 16px;
+  }
+  .profileHeader .avatar {
+    width: 66px !important;
+    height: 66px !important;
+  }
+  .roomCode {
+    padding: 10px;
+    font-size: 13px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .reportList {
+    padding-inline: 13px;
+  }
+  .battleMini {
+    padding: 8px;
+    gap: 8px;
+  }
+  .battleMini b,
+  .reportList article p {
+    font-size: 13px;
+  }
+  .warHead {
+    gap: 8px;
+    padding: 13px 10px 23px;
+  }
+  .warHead > span {
+    min-width: 67px;
+    padding: 5px 6px;
+    font-size: 17px;
+  }
+  .warHealth .line {
+    font-size: 13px;
+    gap: 1px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .warHealth.east .line {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  .warHealth .track {
+    height: 7px;
+  }
+  .warHealth small {
+    font-size: 11px;
+  }
+  .battlePage .panelBody {
+    height: min(82dvh, 620px);
+  }
+  .warOfficer {
+    gap: 3px;
+    padding: 3px 5px;
+  }
+  .warOfficer .avatar {
+    width: 28px !important;
+    height: 28px !important;
+  }
+  .warOfficer b {
+    font-size: 12px;
+  }
+  .warOfficer small {
+    font-size: 10px;
+  }
+  .warOfficer > div:last-child {
+    min-width: 36px;
+  }
+  .warOfficer,
+  .east .warOfficer {
+    padding: 3px 5px;
+    max-width: 130%;
+  }
+  .abilityCue {
+    width: 62%;
+    top: -6%;
+    font-size: 22px;
+  }
+  .abilityCue.ordinary {
+    font-size: 16px;
+  }
+  .regiment {
+    width: 19%;
+    height: 32%;
+  }
+  .unitPiece {
+    margin-top: 1px;
+    max-height: 25vw;
+  }
+  .warLog {
+    padding: 8px 13px;
+  }
+  .logLine {
+    grid-template-columns: 39px 1fr;
+    gap: 4px 9px;
+  }
+  .logLine p {
+    grid-column: 1/-1;
+    font-size: 12px;
+  }
+  .controls {
+    gap: 8px;
+    padding: 8px 11px;
+  }
+  .finalBanner {
+    gap: 10px;
+  }
+}
+@media (max-width: 600px) {
+  .versus {
+    gap: 24px;
+  }
+  .versus .vs {
+    font-size: 21px;
+    width: 33px;
+    height: 33px;
+  }
+  .forceStrip,
+  .campaign .forceStrip {
+    padding: 12px 3px;
+    gap: 8px;
+    font-size: 13px;
+    align-self: stretch;
+    align-content: center;
+  }
+  .forceStrip > b {
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .forceFaces,
+  .campaign .forceFaces {
+    gap: 4px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-inline: 2px;
+  }
+  .forceFaces .avatar {
+    width: min(9.7vw, 48px) !important;
+    height: min(9.7vw, 48px) !important;
+  }
+  .forceFaces small {
+    font-size: clamp(9px, 2.5vw, 12px);
+    font-family: var(--sans);
+  }
+  .forceStrip > small {
+    font-size: 11px;
+  }
+  .orderInfo {
+    grid-template-columns: repeat(2, 1fr);
+    padding-block: 9px;
+    gap: 7px;
+    font-size: 13px;
+  }
+  .orderInfo b {
+    margin-left: 8px;
+  }
+  .formOptions p {
+    font-size: 12px;
+  }
+  .placeSummary {
+    gap: 3px;
+    padding: 8px;
+  }
+  .placeSummary p {
+    font-size: 12px;
+  }
+  .tileScroll {
+    padding-top: 9px;
+  }
+  .panelHero .panelHead .row,
+  .heroInfo .panelHead .row,
+  .wardrobe .panelHead .row,
+  .moneyHead {
+    gap: 6px;
+  }
+  .heroInfo .panelSub,
+  .results .panelSub,
+  .recruit .panelSub,
+  .wardrobe .panelSub {
+    display: none;
+  }
+  .lookPane .btn {
+    margin: 5px 0;
+  }
+  .hDetail .line {
+    flex-wrap: wrap;
+  }
+  .lookGrid small {
+    font-size: clamp(10px, 2.6vw, 12px);
+  }
+  .bigPortrait .portrait {
+    width: 100%;
+    max-width: 390px;
+    aspect-ratio: 3/4;
+    height: auto;
+    min-height: 100%;
+  }
+  .bigPortrait .artName {
+    padding: 11% 6% 5%;
+  }
+  .reveal:not(.single) .pullList {
+    width: 100%;
+    display: flex;
+    gap: 8px 2.3%;
+    justify-content: center;
+    align-content: center;
+    flex-wrap: wrap;
+  }
+  .reveal:not(.single) .heroCard {
+    width: min(23%, calc((80dvh - 180px) * 0.22));
+  }
+  .reveal:not(.single) .heroCard .cardLvl {
+    display: none;
+  }
+  .reveal:not(.single) .heroCard .cardFlag {
+    font-size: 10px;
+    padding: 1px 3px;
+    bottom: 35%;
+  }
+  .reveal {
+    padding-inline: 10px;
+  }
+  .reveal:not(.single) {
+    min-height: 390px;
+  }
+  .reveal > small {
+    font-size: 12px;
+  }
+  .reveal .row {
+    gap: 7px;
+  }
+  .reveal .btn {
+    padding-inline: 12px;
+  }
+  .bannerHero {
+    height: min(85cqh, 51cqw);
+  }
+  .bannerArts {
+    overflow: visible;
+  }
+  .bannerName b {
+    font-size: clamp(17px, 5.5cqw, 24px);
+  }
+  .resBtn b {
+    letter-spacing: -0.3px;
+  }
+  .chapterScene,
+  .campaignDetail > .inset {
+    padding-inline: 12px;
+  }
+  .campaignDetail .line {
+    flex-wrap: wrap;
+  }
+  .townPoints {
+    left: 2%;
+    right: 2%;
+  }
+  .townPoints button {
+    font-size: 12px;
+    padding: 5px 6px;
+  }
+  .cityScene {
+    height: clamp(228px, 30dvh, 297px);
+  }
+  .cityInner {
+    padding: 12px;
+    gap: 10px;
+  }
+  .workDetail {
+    gap: 6px;
+    padding-top: 10px;
+  }
+  .workDetail p {
+    font-size: 13px;
+    margin-bottom: 0;
+  }
+  .hDetail > .row.wrap {
+    gap: 5px;
+  }
+  .btn:has(.cost) {
+    letter-spacing: 0;
+  }
+  .taskList .btn {
+    padding: 7px 12px;
+  }
+  .switchList button {
+    font-size: 13px;
+  }
+  .guide p {
+    font-size: 13px;
+  }
+  .member {
+    gap: 7px;
+    font-size: 13px;
+  }
+  .legend {
+    gap: 11px;
+    font-size: 12px;
+  }
+  .resourceRow .line {
+    font-size: 13px;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .resourceRow .line small {
+    font-size: 11px;
+  }
+  .resourceRow + .line {
+    flex-wrap: wrap;
+  }
+  .buildingGrid button {
+    min-width: 0;
+  }
+}
+@media (max-width: 380px) {
+  .resBtn {
+    padding-inline: 2px;
+  }
+  .resBtn .sprite {
+    width: 16px !important;
+    height: 16px !important;
+  }
+  .resBtn b {
+    font-size: 9px;
+  }
+  .playerBadge {
+    min-width: 155px;
+  }
+  .hudActions {
+    gap: 7px;
+  }
+  .hudActions button {
+    width: 30px;
+    height: 30px;
+  }
+  .mini {
+    width: 85px;
+    height: 55px;
+  }
+  .missionStack .objectiveText {
+    min-width: 133px;
+  }
+  .objectiveText small {
+    font-size: 10px;
+  }
+  .objectiveText b {
+    font-size: 13px;
+  }
+  .tabs button {
+    font-size: 13px;
+    min-width: 56px;
+  }
+  .btn {
+    padding-inline: 12px;
+  }
+  .btn.tiny {
+    padding-inline: 8px;
+  }
+  .panelTitle {
+    font-size: 21px;
+  }
+  .galleryList,
+  .teamRoster .galleryList,
+  .drawer .galleryList {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    padding: 11px;
+  }
+  .buildingGrid button {
+    gap: 3px;
+    padding: 6px;
+    font-size: 12px;
+  }
+  .stockLine {
+    gap: 3px;
+  }
+  .stockLine .amt {
+    font-size: 10px;
+  }
+  .stockLine .sprite {
+    width: 15px !important;
+    height: 15px !important;
+  }
+  .filterBar,
+  .teamRoster .filterBar {
+    gap: 5px;
+    padding: 8px;
+  }
+  .filterBar select,
+  .teamRoster .filterBar select {
+    font-size: 12px;
+    padding: 5px;
+  }
+  .slotRow > button:first-child {
+    gap: 5px;
+  }
+  .slotRow .iconBtn {
+    width: 27px;
+  }
+  .arrange {
+    padding: 9px;
+  }
+  .forceStrip {
+    gap: 5px;
+  }
+  .forceFaces small {
+    font-size: 9px;
+  }
+  .forceFaces .avatar {
+    width: 33px !important;
+    height: 33px !important;
+  }
+  .pity {
+    font-size: 12px;
+  }
+  .pity b {
+    font-size: 13px;
+  }
+  .bannerMenu button b {
+    font-size: 18px;
+  }
+  .bannerTitle h2 {
+    font-size: 29px;
+    letter-spacing: 4px;
+  }
+  .bannerTitle > .row {
+    right: 6px;
+  }
+  .drawBody {
+    padding: 10px 7px;
+  }
+  .drawBtns {
+    gap: 6px;
+  }
+  .pickClan {
+    gap: 10px;
+  }
+  .heroInfo .panelHead .amt,
+  .wardrobe .panelHead .amt,
+  .results .panelHead .amt {
+    font-size: 11px;
+  }
+  .profileHeader {
+    gap: 10px;
+  }
+  .toast {
+    top: 12%;
+  }
+  .taskSeal {
+    display: none;
+  }
+  .taskList > div {
+    gap: 5px;
+  }
+  .switchList {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+  .stepper {
+    gap: 6px;
+  }
+  .stepper input[type='number'] {
+    width: 80px;
+  }
+  .forceStrip b {
+    font-size: 12px;
+  }
+  .campaignDetail > .inset .line {
+    gap: 5px;
+  }
+  .battlePage .warOfficer .avatar {
+    display: none;
+  }
+  .warHead > span {
+    font-size: 15px;
+    min-width: 55px;
+  }
+  .warOfficer,
+  .east .warOfficer {
+    border-radius: 3px;
+  }
+  .seasonHead h2 {
+    font-size: 32px;
+  }
+  .plainList > button,
+  .plainList > div:not(.empty) {
+    gap: 6px;
+  }
+  .legend {
+    gap: 8px;
+  }
+  .legend span:before {
+    width: 9px;
+    height: 9px;
+    margin-right: 3px;
+  }
+}
+/* Phones in landscape orientation */
+@media (max-height: 550px) and (orientation: landscape) {
+  .lobbyArt {
+    background-position: center 35%;
+  }
+  .lobbyFade {
+    background: linear-gradient(90deg, #0b1515a8, transparent 67%);
+  }
+  .titleStack {
+    top: 50%;
+    bottom: auto;
+    left: 6%;
+    transform: translateY(-50%);
+    width: min(45vw, 105dvh);
+  }
+  .chapterMark {
+    font-size: 12px;
+    gap: 9px;
+  }
+  .chapterMark i {
+    height: 8px;
+    width: 8px;
+  }
+  .lobbyTop {
+    top: 12px;
+    left: 4%;
+    right: 4%;
+  }
+  .lobbyTop .iconBtn {
+    width: 31px;
+    height: 31px;
+  }
+  .lobbyTop svg {
+    width: 17px;
+  }
+  .subtitle {
+    font-size: 13px;
+    letter-spacing: 3px;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .entrances {
+    gap: 8px;
+    margin-top: 6dvh;
+  }
+  .entrance,
+  .entrance.online {
+    height: 40px;
+    width: 206px;
+    font-size: 16px;
+  }
+  .entrance.online {
+    height: 36px;
+    font-size: 15px;
+  }
+  .entrance span,
+  .entrance i {
+    height: 6px;
+    width: 6px;
+  }
+  .seal {
+    font-size: 11px;
+  }
+  .lobbyFoot {
+    bottom: 8px;
+    font-size: 10px;
+  }
+  .saveHint {
+    font-size: 10px;
+    top: calc(100% + 6px);
+  }
+  .panelWrap {
+    padding-block: 4px;
+  }
+  .panel,
+  .panel.wide,
+  .panel.slim,
+  .drawer,
+  .panel.cityPage,
+  .panel.heroInfo,
+  .panel.wardrobe,
+  .panel.results,
+  .panel.recruit {
+    max-height: 97dvh;
+  }
+  .drawer {
+    max-height: 96dvh;
+  }
+  .panelHead,
+  .drawer > header {
+    padding: 4px 11px;
+    min-height: 42px;
+  }
+  .panelTitle {
+    font-size: 21px;
+  }
+  .panelHead > .iconBtn {
+    height: 27px;
+  }
+  .panelFoot {
+    min-height: 48px;
+    padding: 5px 13px;
+  }
+  .panelHead > .btn {
+    font-size: 12px;
+    padding: 5px 10px;
+    min-height: 30px;
+  }
+  .btn {
+    font-size: 13px;
+    min-height: 35px;
+    padding: 6px 15px;
+  }
+  .tabs,
+  .tabs button {
+    min-height: 36px;
+    height: 36px;
+    font-size: 13px;
+  }
+  .inset {
+    padding: 13px 18px;
+  }
+  .upperHud {
+    display: flex;
+    inset: 0 0 auto;
+    align-items: center;
+    gap: 7px;
+    height: auto;
+    padding: 7px 9px;
+  }
+  .playerBadge,
+  .tools,
+  .resLine {
+    position: relative;
+    inset: auto;
+  }
+  .playerBadge {
+    min-width: 149px;
+    min-height: 40px;
+    padding: 1px 11px 1px 3px;
+    gap: 6px;
+  }
+  .playerBadge b {
+    font-size: 13px;
+  }
+  .playerBadge small {
+    font-size: 9px;
+  }
+  .playerBadge .avatar {
+    height: 40px !important;
+    width: 40px !important;
+  }
+  .playerBadge em {
+    font-size: 10px;
+    width: 16px;
+    line-height: 15px;
+    left: 25px;
+  }
+  .resLine {
+    min-height: 34px;
+    padding: 0;
+  }
+  .resBtn {
+    padding-inline: 2px;
+    gap: 2px;
+  }
+  .resBtn b {
+    font-size: 10px;
+  }
+  .resBtn .sprite {
+    width: 18px !important;
+    height: 18px !important;
+  }
+  .resBtn svg {
+    display: none;
+  }
+  .tools {
+    padding: 1px 4px;
+    gap: 1px;
+  }
+  .tools .iconBtn {
+    width: 29px;
+    height: 29px;
+  }
+  .tools svg {
+    width: 16px;
+  }
+  .missionStack,
+  .mapTools {
+    top: 60px;
+    gap: 5px;
+  }
+  .seasonLink {
+    font-size: 11px;
+    padding: 5px 8px;
+    gap: 4px;
+  }
+  .objectiveText {
+    min-width: 142px;
+    padding: 6px 0 6px 8px;
+    gap: 3px;
+  }
+  .objectiveText b {
+    font-size: 13px;
+  }
+  .objectiveText i,
+  .objectiveText small {
+    font-size: 10px;
+  }
+  .objectiveText em {
+    font-size: 11px;
+  }
+  .goQuest {
+    padding: 5px;
+  }
+  .goQuest svg {
+    width: 16px;
+  }
+  .armyRail,
+  .workLine {
+    display: none;
+  }
+  .mobileOrder {
+    display: flex;
+    position: absolute;
+    left: 10px;
+    top: 170px;
+    font-size: 11px;
+    padding: 4px 10px;
+  }
+  .mapTools {
+    right: 8px;
+  }
+  .mini {
+    width: 94px;
+    height: 52px;
+  }
+  .miniFrame span {
+    font-size: 10px;
+    min-height: 17px;
+  }
+  .weather {
+    display: none;
+  }
+  .zooms {
+    flex-direction: row;
+    margin: 0;
+    gap: 4px;
+  }
+  .zooms button {
+    width: 28px;
+    height: 28px;
+  }
+  .zooms svg {
+    width: 15px;
+  }
+  .dock {
+    left: auto;
+    right: 8px;
+    bottom: 5px;
+    gap: 2px;
+    padding: 0;
+    background: none;
+  }
+  .dockBtn {
+    min-width: 0;
+    width: clamp(41px, 6.4vw, 56px);
+    flex: none;
+  }
+  .dockBtn .sprite {
+    width: 37px !important;
+    height: 37px !important;
+  }
+  .dockBtn.draw .sprite {
+    width: 42px !important;
+    height: 42px !important;
+  }
+  .dockBtn b {
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+  .dockBtn.more span {
+    width: 25px;
+    height: 25px;
+    margin-bottom: 6px;
+  }
+  .dockBtn.more svg {
+    width: 15px;
+  }
+  .messageBar {
+    left: 10px;
+    bottom: 7px;
+    gap: 4px;
+  }
+  .message,
+  .energy {
+    min-height: 24px;
+    padding: 3px 7px;
+    font-size: 10px;
+    max-width: 32vw;
+  }
+  .energy .sprite {
+    width: 18px !important;
+    height: 18px !important;
+  }
+  .message span {
+    font-size: 10px;
+  }
+  .hudActions {
+    right: 12px;
+    bottom: 88px;
+    gap: 8px;
+  }
+  .hudActions button {
+    width: 30px;
+    height: 30px;
+  }
+  .hudActions svg {
+    width: 16px;
+  }
+  .hudActions button small {
+    font-size: 10px;
+  }
+  .tilePanel {
+    top: 50%;
+    left: auto;
+    right: 6px;
+    transform: translateY(-50%);
+    width: min(314px, 44vw);
+    max-height: 97dvh;
+  }
+  .tileHead {
+    padding: 1px 8px 1px 13px;
+  }
+  .tileScroll {
+    gap: 8px;
+    padding: 10px 14px;
+  }
+  .tileName {
+    padding-bottom: 4px;
+  }
+  .tileName h2 {
+    font-size: 22px;
+  }
+  .tileName > .sprite {
+    height: 38px !important;
+    width: 38px !important;
+  }
+  .detailList > div:not(.track) {
+    font-size: 13px;
+    padding-block: 5px;
+  }
+  .battlePage .panelBody,
+  .campaign .panelBody,
+  .recruit .panelBody,
+  .results .panelBody {
+    height: calc(97dvh - 53px);
+  }
+  .controls {
+    padding: 3px 10px;
+    gap: 6px;
+  }
+  .controls .iconBtn {
+    width: 30px;
+    height: 30px;
+  }
+  .warHead {
+    padding: 6px 12px;
+    gap: 7px;
+  }
+  .warHead > span {
+    font-size: 17px;
+    padding: 3px;
+    min-width: 76px;
+  }
+  .warHealth {
+    gap: 3px;
+  }
+  .warHealth .line,
+  .warHealth.east .line {
+    font-size: 12px;
+    align-items: center;
+    flex-direction: row;
+  }
+  .warHealth small {
+    display: none;
+  }
+  .warHealth .track {
+    height: 5px;
+  }
+  .warOfficer,
+  .east .warOfficer {
+    gap: 5px;
+    padding: 2px 7px;
+  }
+  .warOfficer .avatar {
+    width: 25px !important;
+    height: 25px !important;
+  }
+  .warOfficer b {
+    font-size: 11px;
+  }
+  .warOfficer > div:last-child {
+    min-width: 34px;
+  }
+  .warOfficer small {
+    font-size: 9px;
+    line-height: 1;
+    margin-bottom: 1px;
+  }
+  .warOfficer .track {
+    display: none;
+  }
+  .abilityCue {
+    top: -10%;
+    font-size: 18px;
+    max-width: 38%;
+  }
+  .formationField {
+    inset: 22% 0 7%;
+  }
+  .finalBanner {
+    gap: 5px;
+    padding: 10px;
+  }
+  .finalBanner h2 {
+    font-size: 34px;
+  }
+  .finalBanner p {
+    font-size: 12px;
+  }
+  .recruit .panelBody {
+    display: flex;
+    flex-direction: row;
+  }
+  .bannerMenu {
+    flex-direction: column;
+    width: 24%;
+    gap: 10px;
+  }
+  .bannerMenu button {
+    width: 100%;
+    padding: 9px 5%;
+  }
+  .bannerMenu button b {
+    font-size: 18px;
+  }
+  .bannerMenu button span {
+    font-size: 10px;
+  }
+  .drawBody {
+    padding: 6px 4% 6px 0;
+    min-height: 0;
+    gap: 4px;
+  }
+  .bannerTitle h2,
+  .reveal > h2 {
+    font-size: 23px;
+    letter-spacing: 4px;
+  }
+  .bannerTitle > .row {
+    top: 9px;
+  }
+  .bannerTitle .iconBtn {
+    height: 28px;
+    width: 28px;
+  }
+  .bannerTitle svg {
+    width: 16px;
+  }
+  .bannerArts {
+    min-height: 72px;
+    margin-block: 0 2px;
+  }
+  .bannerName b {
+    font-size: 15px;
+  }
+  .bannerName svg {
+    width: 7px;
+  }
+  .wish,
+  .pickClan {
+    padding: 1px 10px;
+    font-size: 11px;
+  }
+  .pickClan button {
+    font-size: 15px;
+    padding: 1px;
+  }
+  .pity,
+  .bannerDesc,
+  .pity b {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+  .drawBtns {
+    gap: 10px;
+  }
+  .drawBtns > .btn {
+    flex-direction: row;
+    font-size: 14px;
+    min-height: 34px;
+    padding: 6px 13px;
+    gap: 5px;
+  }
+  .bannerDesc {
+    font-size: 10px;
+  }
+  .drawBtns .amt {
+    font-size: 12px;
+  }
+  .reveal {
+    padding: 6px;
+    gap: 5px;
+  }
+  .reveal > small {
+    display: none;
+  }
+  .pullList {
+    width: min(95%, calc((97dvh - 140px) * 1.7));
+    gap: 7px;
+  }
+  .reveal.single .pullList {
+    width: min(60%, calc((97dvh - 150px) * 0.69));
+  }
+  .reveal .btn {
+    padding: 6px 13px;
+    font-size: 13px;
+    min-height: 34px;
+  }
+  .pullList .cardLvl {
+    display: none;
+  }
+  .pullList .cardFlag {
+    padding: 1px 3px;
+    font-size: 9px;
+  }
+}
+@media (min-width: 781px) and (max-height: 630px) {
+  .panel,
+  .panel.wide,
+  .drawer {
+    max-height: 96dvh;
+  }
+  .heroInfo .panelBody,
+  .wardrobe .panelBody {
+    grid-template-columns: minmax(240px, 38%) 1fr;
+  }
+  .bigPortrait .portrait {
+    width: min(100%, 60dvh);
+    margin: auto;
+  }
+}
+@media (max-height: 380px) and (orientation: landscape) {
+  .entrances {
+    margin-top: 3.6dvh;
+    gap: 5px;
+  }
+  .seal {
+    display: none;
+  }
+  .lobbyFoot {
+    font-size: 9px;
+    bottom: 5px;
+  }
+  .brand {
+    width: 88%;
+  }
+  .hudActions {
+    bottom: 77px;
+  }
+  .miniFrame {
+    display: flex;
+  }
+  .mini {
+    display: none;
+  }
+  .zooms {
+    margin-top: 6px;
+  }
+  .playerBadge small {
+    display: none;
+  }
+  .playerBadge {
+    min-width: 110px;
+  }
+  .bannerDesc {
+    display: none;
+  }
+  .warOfficer .avatar {
+    display: none;
+  }
+  .warOfficer,
+  .east .warOfficer {
+    border-radius: 1px;
+  }
+  .controls,
+  .controls .btn {
+    font-size: 11px;
+  }
+  .controls svg {
+    width: 16px;
+  }
+  .controls .btn {
+    min-height: 26px;
+    padding-block: 3px;
+  }
+}
+@media (max-width: 480px) {
+  .battlePage .panelSub,
+  .march .panelSub {
+    display: none;
+  }
+  .panelTitle {
+    min-width: 0;
+    max-width: 70vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .panelHead > .iconBtn:last-child {
+    margin-inline: 3px;
+  }
+  .battlePage .panelHead .btn {
+    gap: 4px;
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .panelHead .panelSub {
+    flex-shrink: 2;
+  }
+  .battlePage .panelHead > .btn svg {
+    display: none;
+  }
+  .panelBody > .inset > .line:has(> .amt) {
+    flex-wrap: wrap;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .leagueHero {
+    margin: -13px -18px 0;
+  }
+  .panelHead .panelTitle {
+    max-width: 52vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+@media (max-width: 620px) and (orientation: landscape) {
+  .tools .iconBtn:first-child,
+  .resBtn svg {
+    display: none;
+  }
+  .resBtn .sprite {
+    width: 16px !important;
+    height: 16px !important;
+  }
+  .resBtn b {
+    font-size: 9px;
+  }
+  .resBtn {
+    padding-inline: 1px;
+  }
+  .messageBar {
+    max-width: 143px;
+  }
+  .message {
+    min-width: 0;
+    width: 100%;
+  }
+  .upperHud {
+    gap: 4px;
+  }
+  .playerBadge {
+    min-width: 106px;
+  }
+  .playerBadge small {
+    display: none;
+  }
+}

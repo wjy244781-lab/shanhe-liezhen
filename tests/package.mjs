@@ -1,0 +1,63 @@
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { mkdtemp, readFile, rm, stat } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import assert from 'node:assert/strict'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { chromium } from 'playwright-core'
+import { serverHarness } from './server-harness.mjs'
+const { name, version } = JSON.parse(await readFile('package.json', 'utf8'))
+const label = name + '-v' + version
+const file = 'release/' + label + '.zip'
+assert.equal(
+  createHash('sha256')
+    .update(await readFile(file))
+    .digest('hex'),
+  (await readFile(file + '.sha256', 'utf8')).split(' ')[0],
+)
+const tmp = await mkdtemp(join(tmpdir(), 'shanhe-pack-'))
+const dir = join(tmp, label)
+let service, browser
+try {
+  execFileSync('unzip', ['-q', file, '-d', tmp])
+  assert.ok(!existsSync(join(dir, 'data')))
+  assert.ok((await stat(join(dir, 'start.sh'))).mode & 0o100)
+  const executablePath = [
+    process.env.CHROME_PATH,
+    '/usr/bin/google-chrome',
+    '/usr/bin/chromium',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+  ].find((f) => f && existsSync(f))
+  browser = await chromium.launch({
+    executablePath,
+    headless: true,
+    args: ['--disable-dev-shm-usage', '--no-sandbox', '--no-proxy-server'],
+  })
+  const p = await browser.newPage()
+  const errors = []
+  p.on('pageerror', (e) => errors.push(e.message))
+  p.on('requestfailed', (r) => errors.push(r.url()))
+  await p.context().setOffline(true)
+  await p.goto(pathToFileURL(join(dir, 'web/index.html')).href)
+  await p.getByRole('button', { name: '单人征战', exact: true }).click({ timeout: 8000 })
+  await p.locator('.board').waitFor({ timeout: 8000 })
+  await p.waitForFunction(() => !!localStorage.getItem('slz.local.1'))
+  await p.evaluate(() => document.fonts.ready)
+  await p.waitForTimeout(600)
+  assert.deepEqual(errors, [])
+  await p.close()
+  service = await serverHarness(join(dir, 'server.mjs'))
+  assert.deepEqual(await (await fetch(service.url + '/api/health')).json(), { ok: true, version })
+  const html = await (await fetch(service.url)).text()
+  assert.match(html, /山河列阵/)
+  console.log(
+    '✓ ZIP digest, clean extraction, disconnected Chromium, new save and standalone HTTP server v' + version,
+  )
+} finally {
+  await browser?.close()
+  await service?.close()
+  await rm(tmp, { recursive: true, force: true })
+}

@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+out/
+.local/
+data/
+release/
+playwright-report/
+test-results/
+coverage/
+*.log
+.env*
+!.env.example
+*.sqlite*
+*.db*
+*.dat
+.DS_Store

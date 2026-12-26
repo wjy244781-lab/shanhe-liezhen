@@ -1,0 +1,338 @@
+.plainList > div:not(.empty) {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 12px 5px;
+  border-bottom: 1px solid #c4a36844;
+}
+.plainList .stretch {
+  overflow-wrap: anywhere;
+}
+.plainList svg {
+  color: var(--gold);
+}
+.loginGift {
+  padding: 18px 25px;
+  background:
+    linear-gradient(85deg, #382314ee, #34220ea1),
+    url(./art/hall.webp) center/cover;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  border-bottom: 1px solid var(--edge);
+}
+.loginGift p {
+  font-size: 13px;
+}
+.taskList {
+  padding: 0 22px 18px;
+}
+.taskList > div {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid #ac956344;
+}
+.taskList h3 {
+  color: var(--ivory);
+  font-size: 16px;
+}
+.taskList p {
+  margin-block: 3px 6px;
+  font: 13px/1.65 var(--sans);
+  color: #b4c8b6;
+}
+.taskList .taken {
+  opacity: 0.54;
+}
+.taskSeal {
+  font: 600 17px var(--serif);
+  background: #2e4137;
+  color: #ecd599;
+  border-color: var(--edge);
+  box-shadow:
+    inset 0 0 0 3px #192726,
+    inset 0 0 0 4px #998046;
+}
+.taskSeal.lit {
+  color: #ffdf9d;
+  background: #913f2a;
+  box-shadow:
+    inset 0 0 0 3px #582519,
+    inset 0 0 0 4px #c39859;
+}
+.seasonHead,
+.profileHeader,
+.leagueHero {
+  padding: 24px 27px;
+  border-bottom: 1px solid #c6a1698c;
+  background:
+    linear-gradient(90deg, #0b1b1cf2, #0b151570 68%),
+    url(./art/court.webp) center/cover;
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  text-shadow: 0 1px 5px #0009;
+}
+.seasonHead {
+  flex-direction: column;
+  gap: 8px;
+  text-align: center;
+  padding: 32px 16px;
+  background:
+    linear-gradient(0deg, #16140b96, #211d1296),
+    url(./art/court.webp) center 32% / cover;
+}
+.seasonHead .tag {
+  color: #ffde9a;
+  background: #492416b0;
+}
+.seasonHead h2 {
+  font-size: 42px;
+  color: #ffdb99;
+  letter-spacing: 5px;
+}
+.seasonHead p {
+  color: #f7e1bc;
+}
+.roomCode {
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  border: 1px solid var(--line);
+  background: #183834;
+}
+.roomCode b,
+.roomCode svg {
+  color: var(--sun);
+  letter-spacing: 2px;
+}
+.roomCode b {
+  user-select: all;
+}
+.profileHeader h2 {
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.facePicker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, 56px);
+  gap: 14px;
+  max-height: 254px;
+  overflow: auto;
+  padding: 5px;
+}
+.facePicker button {
+  display: grid;
+  place-items: center;
+}
+.facePicker .on .avatar {
+  outline: 2px solid #ffeea6;
+  outline-offset: 2px;
+}
+.moreGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 13px;
+}
+.moreGrid button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-direction: column;
+  padding: 19px 5px;
+  background: linear-gradient(160deg, #30483b88, #0b191633);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  color: #ffe4b6;
+}
+.moreGrid svg {
+  color: var(--gold);
+  width: 27px;
+  height: 27px;
+}
+.settingPane input[type='range'] {
+  flex: 1;
+  max-width: 68%;
+}
+.switchList {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 32px;
+}
+.switchList button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  gap: 8px;
+  min-height: 42px;
+  padding-block: 5px;
+  border-bottom: 1px solid #b6996047;
+  font-size: 14px;
+}
+.switchList i {
+  position: relative;
+  flex: none;
+  width: 37px;
+  height: 21px;
+  background: #0a1615;
+  border: 1px solid #97865c;
+  border-radius: 20px;
+}
+.switchList i:after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  background: #c3b593;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+.switchList [aria-checked='true'] i {
+  background: #317161;
+}
+.switchList [aria-checked='true'] i:after {
+  background: #ffe2a0;
+  transform: translateX(16px);
+}
+.guide details {
+  width: 100%;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.guide summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 16px;
+}
+.guide summary span {
+  margin-right: 15px;
+  font-size: 14px;
+  color: #c6a26d;
+}
+.guide summary:after {
+  content: '＋';
+  float: right;
+  color: var(--gold);
+}
+.guide details[open] summary {
+  color: var(--sun);
+}
+.guide details[open] summary:after {
+  content: '－';
+}
+.guide p {
+  font: 14px/2 var(--sans);
+  padding: 10px 10px 0 32px;
+}
+.leagueHero {
+  margin: -22px -26px 3px;
+  padding: 21px 26px;
+  background:
+    linear-gradient(90deg, #1a231cf5, #161d1680),
+    url(./art/battle.webp) center 50% / cover;
+}
+.leagueHero p {
+  color: #e8e3d1;
+  overflow-wrap: anywhere;
+}
+.leagueHero h2 {
+  color: #ffdc9a;
+  margin-bottom: 8px;
+}
+.guildCard {
+  border: 1px solid var(--line);
+  padding: 15px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.guildCard p {
+  overflow-wrap: anywhere;
+}
+.member,
+.member > button:first-child {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+}
+.member {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+  font-size: 14px;
+}
+.drawer > .stack {
+  padding: 25px;
+}
+.chatPanel .panelBody {
+  display: flex;
+  flex-direction: column;
+  height: min(70dvh, 670px);
+}
+.choosePlayer {
+  margin: 12px 20px;
+}
+.messages {
+  flex: 1;
+  padding: 16px 20px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  user-select: text;
+}
+.messages > div:not(.empty) {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin-bottom: 19px;
+}
+.messages > div > div {
+  max-width: 75%;
+  text-align: left;
+}
+.messages > div.self {
+  flex-direction: row-reverse;
+}
+.messages .self > div {
+  text-align: right;
+}
+.messages p {
+  border: 1px solid #ad96594d;
+  margin: 5px 0 0;
+  padding: 8px 12px;
+  background: #314039cc;
+  text-align: left;
+  color: var(--ivory);
+  font: 15px/1.7 var(--sans);
+  overflow-wrap: anywhere;
+  border-radius: 0 5px 5px 5px;
+}
+.messages .self p {
+  background: #195451c9;
+  border-radius: 5px 0 5px 5px;
+}
+.chatCompose {
+  padding: 15px 20px;
+  border-top: 1px solid var(--line);
+}
+.chatCompose > .link {
+  margin-top: 9px;
+}
+@media (hover: hover) {
+  .moreGrid button:hover,
+  .roomCode:hover,
+  .switchList button:hover,
+  .facePicker button:hover {
+    filter: brightness(1.25);
+    border-color: var(--gold);
+  }
+}

@@ -1,0 +1,129 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { serverHarness } from './server-harness.mjs'
+const app = await serverHarness()
+class Player {
+  cookie = ''
+  async api(path, body, expected = 200) {
+    const r = await fetch(app.url + '/api/' + path, {
+      method: body ? 'POST' : 'GET',
+      headers: { 'X-Shanhe': '1', 'Content-Type': 'application/json', Cookie: this.cookie, Origin: app.url },
+      body: body ? JSON.stringify(body) : undefined,
+    })
+    const data = await r.json()
+    assert.equal(r.status, expected, path + ' ' + (data.error || ''))
+    if (r.headers.has('set-cookie')) {
+      const raw = r.headers.get('set-cookie')
+      assert.match(raw, /HttpOnly/)
+      this.cookie = raw.split(';')[0]
+    }
+    return data
+  }
+  act(action, expected, nonce = randomUUID()) {
+    return this.api('act', { code: this.code, action, nonce }, expected)
+  }
+  async enter(code, name) {
+    this.code = code
+    const s = await this.api('join', { code, name })
+    assert.equal(s.id, this.id)
+    return s.world
+  }
+  async poll() {
+    return (await this.api('poll', { code: this.code })).world
+  }
+}
+try {
+  assert.equal((await (await fetch(app.url + '/api/health')).json()).ok, true)
+  const page = await fetch(app.url)
+  assert.equal(page.status, 200)
+  assert.match(await page.text(), /山河列阵/)
+  const piece = await fetch(app.url + '/music/valley.mp3', { headers: { range: 'bytes=0-599' } })
+  assert.equal(piece.status, 206)
+  assert.equal((await piece.arrayBuffer()).byteLength, 600)
+  const a = new Player(),
+    b = new Player(),
+    c = new Player()
+  assert.deepEqual(await a.api('session'), {})
+  const password = randomUUID()
+  const acc = await a.api('register', { name: '望江楼', password })
+  a.id = acc.id
+  b.id = (await b.api('register', { name: '竹影', password })).id
+  c.id = (await c.api('register', { name: '镜湖', password })).id
+  const created = await a.api('create', { title: '三江试剑', name: '陆将军' })
+  const code = (a.code = created.code)
+  assert.match(code, /^[A-F0-9]{8}$/)
+  assert.equal(created.world.mode, 'online')
+  assert.equal(Object.keys(created.world.lords).length, 6)
+  assert.deepEqual(Object.keys(created.world.players), [a.id])
+  await b.api('poll', { code }, 403)
+  await b.enter(code, '顾将军')
+  await c.enter(code, '孙将军')
+  assert.equal(Object.keys((await a.poll()).lords).length, 8)
+  const s = new AbortController()
+  const events = await fetch(app.url + '/api/events?code=' + code, {
+    headers: { Cookie: b.cookie },
+    signal: s.signal,
+  })
+  assert.equal(events.status, 200)
+  const reader = events.body.getReader()
+  await reader.read()
+  const g = (await a.act({ type: 'found', name: '江南' })).world.lords[a.id].guild
+  const signal = await reader.read()
+  assert.match(new TextDecoder().decode(signal.value), /event: change/)
+  s.abort()
+  await a.act({ type: 'guildPolicy', open: false, notice: '直取洛阳' })
+  await b.act({ type: 'join', target: g })
+  assert.deepEqual((await a.poll()).leagues[g].pending, [b.id])
+  assert.deepEqual((await c.poll()).leagues[g].pending, [])
+  await a.act({ type: 'review', target: b.id, allow: true })
+  await b.act({ type: 'mark', tile: created.world.lords[a.id].home }, 400)
+  await a.act({ type: 'promote', target: b.id })
+  await b.act({ type: 'mark', tile: created.world.lords[a.id].home })
+  const timestamp = (await a.poll()).leagues[g].targetAt
+  assert.ok(timestamp > 0)
+  assert.equal((await c.poll()).leagues[g].target, undefined)
+  await a.act({ type: 'chat', to: g, text: '同盟消息' })
+  await c.act({ type: 'chat', to: b.id, text: '南门有信' })
+  assert.deepEqual(
+    (await b.poll()).messages.slice(-2).map((x) => x.text),
+    ['同盟消息', '南门有信'],
+  )
+  assert.ok((await a.poll()).messages.every((x) => x.text !== '南门有信'))
+  assert.ok((await c.poll()).messages.every((x) => x.text !== '同盟消息'))
+  const voucher = randomUUID(),
+    tier = { type: 'charge', index: 1, simulated: true }
+  const balance = (await a.poll()).players[a.id].stock.jade
+  const paid = await Promise.all(Array.from({ length: 4 }, () => a.act(tier, 200, voucher)))
+  assert.ok(paid.every((result) => result.world.players[a.id].stock.jade === balance + 1980))
+  assert.equal((await a.poll()).players[a.id].transactions.length, 1)
+  const nonce = randomUUID(),
+    pull = { type: 'draw', banner: '群星入汉', n: 10, clan: '吴' }
+  const same = await Promise.all(Array.from({ length: 3 }, () => a.act(pull, 200, nonce)))
+  assert.deepEqual(same[0].reply.draw, same[2].reply.draw)
+  assert.equal((await a.poll()).players[a.id].draws.length, 10)
+  assert.equal((await b.poll()).players[b.id].draws.length, 0)
+  const home = created.world.lords[a.id].home
+  const order = await a.act({ type: 'march', kind: '征战', tile: home + 1, plan: '锋矢', slot: 0 })
+  assert.equal(order.world.marches.length, 1)
+  assert.equal((await b.poll()).marches[0].lord, a.id)
+  await app.restart()
+  const gw = await a.poll()
+  assert.equal(gw.players[a.id].stock.jade, balance + 1980)
+  assert.deepEqual((await a.act(pull, 200, nonce)).reply, same[0].reply)
+  await new Promise((r) => setTimeout(r, Math.max(0, order.world.marches[0].order.end - Date.now() + 80)))
+  const report = (await a.poll()).players[a.id].reports[0]
+  assert.equal(report.won, true)
+  assert.equal((await b.poll()).land[home + 1].by, a.id)
+  await a.api('logout', {})
+  await a.api('poll', { code }, 401)
+  const logged = await a.api('login', { name: '望江楼', password })
+  assert.equal(logged.rooms[0].code, code)
+  const resumed = await a.enter(code, '不改名')
+  assert.equal(resumed.players[a.id].reports[0].id, report.id)
+  assert.equal(resumed.lords[a.id].name, '陆将军')
+  console.log(
+    '多人联机通过 · 注册和回登、邀请、同盟审核、军令、私信隔离、推送、充值与招募重试、服务重启、跨账号观察行军与占地',
+  )
+} finally {
+  await app.close()
+}
