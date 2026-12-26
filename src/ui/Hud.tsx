@@ -1,3 +1,4 @@
+import { GoalChip } from './Frontier'
 import React from 'react'
 import {
   ScrollText,
@@ -154,10 +155,16 @@ export function Hud({ view, board }: { view: Viewpoint; board: React.RefObject<B
           <ScrollText size={18} />
           军务 {alerts > 0 ? <b>{alerts}</b> : null}
         </button>
+        {g.expansion && <GoalChip plan={g.expansion} />}
         {!!p.works.length && (
           <button className="workLine" onClick={() => open('city')}>
             <Timer size={14} />
             {buildings[p.works[0].kind].name}　{leftTime(p.works[0].ends - now)}
+          </button>
+        )}
+        {order && (
+          <button className="mobileOrder" onClick={() => focus(order.to, false)}>
+            {order.kind} {leftTime(order.end - now)}
           </button>
         )}
         <div className="armyRail">
@@ -269,12 +276,7 @@ export function Hud({ view, board }: { view: Viewpoint; board: React.RefObject<B
       {guild?.target !== undefined && (
         <button className="rallyNews" onClick={() => focus(guild.target!)}>
           <Flag size={14} />
-          盟军集结 · {leftTime(guild.targetAt - now)}
-        </button>
-      )}
-      {order && (
-        <button className="mobileOrder" onClick={() => focus(order.to, false)}>
-          {order.kind} {leftTime(order.end - now)}
+          盟军集结 · {guild.targetAt > now ? leftTime(guild.targetAt - now) : '已到时'}
         </button>
       )}
       <nav className="dock" aria-label="主菜单">

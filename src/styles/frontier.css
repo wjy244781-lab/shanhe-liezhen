@@ -1,0 +1,439 @@
+/* The solid gold campaign line is distinct from the march indicators. */
+.tilePlan {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 10px 0 5px;
+  color: var(--sun);
+  font-size: 14px;
+  padding: 9px 12px;
+  width: 100%;
+  background: linear-gradient(90deg, #b594483d, #77552e14);
+  border-block: 1px solid #e9cb8d33;
+}
+.tilePlan svg:last-child {
+  margin-left: auto;
+}
+.goalChip {
+  display: flex;
+  color: #ffe7ad;
+  align-items: stretch;
+  background: linear-gradient(105deg, #433221f7, #17332edb);
+  min-height: 38px;
+  max-width: 238px;
+  border: 1px solid #f2c87597;
+  box-shadow:
+    0 3px 9px #27190466,
+    inset 0 0 0 2px #142a27aa;
+}
+.goalChip.reached {
+  background: #153f35f2;
+  color: #c1fcd6;
+}
+.goalChip button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  min-width: 0;
+}
+.goalChip b {
+  max-width: 6em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+}
+.goalChip span {
+  font-size: 13px;
+  white-space: nowrap;
+  color: #ffde94;
+}
+.goalChip > .iconBtn {
+  border-left: 1px solid #ddad6a70;
+  border-radius: 0;
+  width: 38px;
+  height: auto;
+  min-height: 33px;
+}
+.frontier .panelBody {
+  display: grid;
+  grid-template-columns: 52% minmax(0, 1fr);
+  height: min(76dvh, 672px);
+  overflow: hidden;
+}
+.frontier .panelFoot {
+  display: flex;
+}
+.frontierMap {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 24px;
+  background:
+    linear-gradient(#191d18a6, #19211bd4),
+    url(./art/valley.webp) center/cover;
+  border-right: 1px solid var(--line);
+  padding: 22px;
+  min-width: 0;
+  overflow: auto;
+}
+.frontierMap .atlas {
+  width: min(100%, 76dvh);
+  margin: 3px 0;
+}
+.planLegend {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  color: #ffedcf;
+  font-size: 14px;
+}
+.planLegend span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.planLegend span:before {
+  content: '';
+  border-radius: 50%;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #ffefaf;
+  background: #248e81;
+}
+.planLegend span:nth-child(2):before {
+  background: #ffdc79;
+  width: 22px;
+  height: 4px;
+  border: none;
+  border-radius: 1px;
+}
+.planLegend span:nth-child(3):before {
+  background: #c53717;
+  outline: 1px solid #f7c083;
+  outline-offset: 2px;
+}
+.frontierSheet {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+.frontierSheet header {
+  padding: 17px 18px 12px;
+  background: linear-gradient(#29443c6b, transparent);
+}
+.frontierSheet h2 {
+  font: 400 34px/1.15 var(--brush);
+  color: var(--sun);
+  overflow-wrap: anywhere;
+}
+.planOptions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0 0;
+}
+.planOptions button {
+  text-align: left;
+  padding: 10px 13px;
+  font-size: 17px;
+  color: #f5e6c8;
+  border: 1px solid #a89d796b;
+  background: #0e211f;
+  min-width: 0;
+}
+.planOptions button[aria-pressed='true'] {
+  color: #ffdf97;
+  background: linear-gradient(110deg, #7861377d, #50442b59);
+  outline: 1px solid #d0ad6a99;
+  outline-offset: -4px;
+  border-color: #fcd893;
+}
+.planOptions span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.planOptions b {
+  margin-left: auto;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.planOptions small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #c1c8b3;
+}
+.planData {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  margin: 15px 0 6px;
+}
+.planData span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.planData b {
+  display: block;
+  font-family: var(--serif);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+  color: #f5e6c8;
+}
+.planWarning {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  color: #ffb386;
+  margin-top: 7px;
+  font-size: 13px;
+}
+.planWarning svg {
+  flex: none;
+}
+.frontierSheet .hint {
+  margin: 9px 0 0;
+  font-size: 13px;
+  line-height: 1.62;
+}
+.planOrigin {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 18px;
+  color: #94e4cf;
+  font-size: 14px;
+  background: #28544854;
+  border-block: 1px solid #8dd4bd4f;
+}
+.planSteps {
+  flex: 1;
+  min-height: 123px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 18px;
+}
+.waypoint {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  border-bottom: 1px solid #cbb17d37;
+  text-align: left;
+  color: #f1e7cf;
+  padding: 7px 0;
+}
+.waypoint > span:first-child {
+  color: #dbc087;
+  font: 400 19px var(--brush);
+}
+.waypoint span:nth-child(3) {
+  display: grid;
+  gap: 3px;
+}
+.waypoint small {
+  color: #c4cbb9;
+  font-size: 13px;
+}
+.waypoint svg {
+  color: #b6985d;
+}
+.waypoint.first b {
+  color: #ffdd91;
+}
+@media (hover: hover) {
+  .waypoint:hover,
+  .goalChip button:hover,
+  .planOrigin:hover {
+    background-color: #b58b3726;
+  }
+  .tilePlan:hover,
+  .planOptions button:hover {
+    border-color: #ffd78c;
+  }
+}
+@media (max-width: 1000px) {
+  .frontier .panelBody {
+    grid-template-columns: 44% minmax(0, 1fr);
+  }
+  .frontierMap {
+    padding: 15px;
+    gap: 14px;
+  }
+  .frontierSheet header {
+    padding: 12px 14px;
+  }
+  .planOptions button {
+    padding: 9px 10px;
+  }
+  .planOptions small {
+    font-size: 11px;
+  }
+  .frontierSheet h2 {
+    font-size: 27px;
+  }
+  .planLegend {
+    font-size: 12px;
+    gap: 14px;
+  }
+}
+@media (max-width: 620px) {
+  .frontier .panelHead .panelSub {
+    display: none;
+  }
+  .frontier .panelHead .panelTitle {
+    font-size: 21px;
+    flex: 1;
+    letter-spacing: 1px;
+  }
+}
+@media (max-width: 780px) {
+  .goalChip {
+    max-width: min(194px, 50vw);
+    min-height: 34px;
+  }
+  .goalChip button:first-child {
+    padding: 4px 8px;
+    gap: 5px;
+  }
+  .goalChip b {
+    font-size: 14px;
+  }
+  .goalChip span {
+    font-size: 12px;
+  }
+  .goalChip > .iconBtn {
+    width: 34px;
+    min-height: 32px;
+  }
+  .tilePlan {
+    font-size: 13px;
+    margin: 6px 0 1px;
+    padding: 6px 9px;
+  }
+  .frontier .panelBody {
+    height: auto;
+    display: block;
+    overflow: auto;
+  }
+  .frontierMap {
+    padding: 12px;
+    gap: 11px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .frontierMap .atlas {
+    width: min(68vw, 38dvh, 315px);
+  }
+  .frontierSheet {
+    display: block;
+    overflow: visible;
+  }
+  .planSteps {
+    flex: none;
+    overflow: visible;
+    padding: 0 13px;
+  }
+  .planOptions {
+    margin-top: 10px;
+    gap: 8px;
+  }
+  .planData {
+    margin: 10px 0 4px;
+  }
+  .planOptions button {
+    font-size: 15px;
+  }
+  .frontierSheet .hint {
+    font-size: 12px;
+  }
+  .planOrigin {
+    font-size: 13px;
+    padding: 8px 13px;
+  }
+  .frontier .panelFoot {
+    padding: 8px 12px;
+    gap: 6px;
+  }
+  .frontier .panelFoot .btn {
+    padding: 9px 13px;
+    font-size: 14px;
+  }
+  .waypoint {
+    gap: 8px;
+    min-height: 55px;
+  }
+  .waypoint small {
+    font-size: 12px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .frontier .panelBody {
+    display: grid;
+    height: auto;
+    overflow: hidden;
+    grid-template-columns: 40% minmax(0, 1fr);
+  }
+  .frontierMap {
+    padding: 8px;
+    gap: 8px;
+  }
+  .frontierMap .atlas {
+    width: min(100%, 55dvh);
+  }
+  .frontierSheet {
+    display: block;
+    overflow: auto;
+  }
+  .frontierSheet header {
+    padding: 8px 14px;
+  }
+  .frontierSheet h2 {
+    font-size: 24px;
+  }
+  .planOptions {
+    margin-top: 8px;
+  }
+  .planOptions button {
+    padding: 6px 10px;
+    font-size: 14px;
+  }
+  .planSteps {
+    overflow: visible;
+  }
+  .planData {
+    margin-top: 8px;
+  }
+  .planData span,
+  .frontierSheet .hint,
+  .planLegend {
+    font-size: 11px;
+  }
+  .hud .mobileOrder {
+    position: static;
+    align-self: flex-start;
+  }
+  .goalChip {
+    max-width: 170px;
+    min-height: 31px;
+  }
+  .goalChip b {
+    font-size: 13px;
+  }
+  .goalChip button:first-child {
+    padding: 3px 6px;
+  }
+  .goalChip > .iconBtn {
+    width: 33px;
+    min-height: 28px;
+  }
+}

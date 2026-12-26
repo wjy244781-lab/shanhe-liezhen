@@ -15,6 +15,7 @@ import {
 import { heroes, techniques } from './roster'
 import { tiles } from './map'
 import { plans } from './battle'
+import { planOrder } from './expansion'
 import { claimVolume } from './albums'
 import { shopping } from './recruit'
 import { society } from './guild'
@@ -311,6 +312,8 @@ function execute(w: World, p: Player, a: Action, random: RNG): Reply {
   if (military.includes(a.type)) return organize(w, p, a)
   if (training.includes(a.type)) return educate(p, a)
   switch (a.type) {
+    case 'plan':
+      return planOrder(w, p, a)
     case 'album':
       return claimVolume(p, a)
     case 'nextSeason':

@@ -1,7 +1,9 @@
+import { Forecast } from './Forecast'
 import { RouteMap } from '../world/RouteMap'
 import { useState, useMemo } from 'react'
-import { ArrowRight, Flag, X, Eye, ChevronRight, Send } from 'lucide-react'
+import { ArrowRight, Flag, X, Eye, ChevronRight, Send, Route } from 'lucide-react'
 import {
+  weather,
   tiles,
   throne,
   dist,
@@ -45,7 +47,7 @@ import { smartTarget } from './tasks'
 import { sound } from '../sound'
 export function TilePanel() {
   const g = useGame(),
-    { w, p, l, page, now, send, open, confirm, focus, close } = g
+    { w, p, l, page, now, send, open, confirm, close } = g
   const n = page!.id!,
     t = tiles[n],
     c = w.land[n],
@@ -90,14 +92,36 @@ export function TilePanel() {
         {league && isOfficer(league, l.id) && !t.blocked && (
           <IconBtn
             title="同盟集结"
-            onClick={() =>
+            onClick={() => {
+              let minutes = 1
               confirm(
                 '发起集结',
-                '令同盟成员在一分钟后集结于此。',
-                () => send({ type: 'mark', tile: n, minutes: 1 }),
+                <div className="stack">
+                  <b>
+                    {zones[t.zone]} · {home ? owner.name + '府' : t.name}　{coords(t)}
+                  </b>
+                  <label className="line">
+                    集结时间
+                    <select
+                      aria-label="集结时间"
+                      defaultValue={1}
+                      onChange={(e) => {
+                        minutes = +e.target.value
+                      }}
+                    >
+                      {[0, 1, 3, 5, 10, 15, 30, 60, 120].map((m) => (
+                        <option key={m} value={m}>
+                          {m ? m + ' 分钟后' : '立即集结'}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <p className="hint">同盟成员可查看军令和倒计时，仍需自行调兵。</p>
+                </div>,
+                () => send({ type: 'mark', tile: n, minutes }),
                 '发布军令',
               )
-            }
+            }}
           >
             <Flag size={18} />
           </IconBtn>
@@ -209,6 +233,22 @@ export function TilePanel() {
                 <span>{leftTime(m.order.end - now)}</span>
               </div>
             ))}
+            {((!friendly && near) || p.goal?.tile === n) && (
+              <button
+                className="tilePlan"
+                onClick={() =>
+                  open('plan', { id: g.expansion?.next === n ? g.expansion.target : n, slot: page?.slot })
+                }
+              >
+                <Route size={16} />
+                {p.goal?.tile === n
+                  ? '查看开拓目标'
+                  : g.expansion?.next === n
+                    ? '开拓下一格 · ' + tiles[g.expansion.target].name
+                    : '规划开拓路线'}
+                <ChevronRight size={14} />
+              </button>
+            )}
             {!friendly && !near && <p className="hint">需先占领相邻地块，盟友领地也可作为跳板。</p>}
             {t.town && !friendly && <p className="hint">击败守军后削减城防。冲车阵和盾兵善于攻城。</p>}
             <div className="tileActions">
@@ -240,8 +280,9 @@ export function TilePanel() {
                       {building ? '攻城' : '出征'}
                     </Btn>
                   ) : (
-                    <Btn primary onClick={() => focus(smartTarget(g))}>
-                      前往前线
+                    <Btn primary onClick={() => open('plan', { id: n, slot: page?.slot })}>
+                      <Route size={16} />
+                      开拓路线
                     </Btn>
                   )}
                 </>
@@ -310,7 +351,15 @@ export function TilePanel() {
     </aside>
   )
 }
-export function Formation({ value, onChange }: { value: Plan; onChange: (v: Plan) => void }) {
+export function Formation({
+  value,
+  onChange,
+  children,
+}: {
+  value: Plan
+  onChange: (v: Plan) => void
+  children?: React.ReactNode
+}) {
   return (
     <div className="formOptions">
       <nav>
@@ -320,7 +369,10 @@ export function Formation({ value, onChange }: { value: Plan; onChange: (v: Plan
           </button>
         ))}
       </nav>
-      <p>{formations[value]}</p>
+      <div className="formHint">
+        <p>{formations[value]}</p>
+        {children}
+      </div>
     </div>
   )
 }
@@ -469,7 +521,26 @@ export function March() {
                 <b>选择阵型</b>
                 <Odds a={f} b={opp} />
               </div>
-              <Formation value={plan} onChange={setPlan} />
+              <Formation value={plan} onChange={setPlan}>
+                {tr && (
+                  <Forecast
+                    left={f}
+                    right={opp}
+                    terrain={t.kind}
+                    weather={weather(w, now + tr.duration)}
+                    onChange={setPlan}
+                    siege={t.town && kind === '征战' ? (v) => assault(p, s, v) : undefined}
+                    source={
+                      (scout?.recon
+                        ? '按侦察快照和预计抵达天气推演，仅计算首队。守军可能变化。'
+                        : kind === '征战' && w.land[id]
+                          ? '按地块守军和预计抵达天气推演，不含未侦察的驻军。'
+                          : '按地块守军和预计抵达天气推演。') +
+                      (t.town && kind === '征战' ? '清除驻军后，胜利方可破城。' : '')
+                    }
+                  />
+                )}
+              </Formation>
             </>
           )}
           <div className="orderInfo">
@@ -593,8 +664,14 @@ export function Atlas() {
             />
             <Btn onClick={goto}>定位</Btn>
           </div>
-          <div className="row center">
-            <Btn onClick={() => focus(smartTarget(g))}>推荐领地</Btn>
+          <div className="row center wrap">
+            <Btn onClick={() => focus(smartTarget(g))}>
+              {g.expansion?.next !== undefined ? '前往下一格' : '推荐领地'}
+            </Btn>
+            <Btn onClick={() => g.open('plan', { id: p.goal?.tile ?? throne })}>
+              <Route size={16} />
+              {p.goal ? '开拓目标' : '规划去洛阳'}
+            </Btn>
             <Btn primary onClick={() => focus(throne)}>
               帝都洛阳
             </Btn>

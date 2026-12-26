@@ -4,6 +4,7 @@ import type { Context, Page } from './shared'
 
 export function smartTarget(g: Context) {
   const { w, p, l } = g
+  if (g.expansion?.next !== undefined) return g.expansion.next
   const front = holdings(w, p.id)
   const next = [...new Set(front.flatMap((t) => neighbors[t.id]))].filter((n) => !w.land[n])
   const score = (id: number) => tiles[id].lv * 3 + dist(id, throne) * 0.9 + Number(tiles[id].town) * 16

@@ -1,0 +1,304 @@
+.formHint,
+.simHeading,
+.forecastFoot,
+.simConclusion,
+.prediction {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.formHint {
+  margin-top: 7px;
+}
+.formOptions .formHint p {
+  margin: 0;
+}
+.formHint .forecastBtn {
+  padding: 4px 12px;
+  flex: none;
+  gap: 6px;
+  color: var(--sun);
+  background: linear-gradient(125deg, #79512a45, #5e402222);
+  border-color: #d1ac6880;
+}
+.drawer:has(> .forecast) {
+  width: min(610px, 95vw);
+}
+.forecast {
+  margin: 0 4px;
+  overflow: auto;
+  min-height: 0;
+}
+.prediction {
+  padding: 16px 28px 13px;
+  background-position: 50% 43%;
+  background-size: cover;
+  text-shadow: 0 1px 6px #140901;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+}
+.prediction > div {
+  display: grid;
+  align-items: center;
+  gap: 2px;
+  justify-items: center;
+  color: var(--sun);
+  font-size: 13px;
+}
+.prediction > div:first-child {
+  justify-items: start;
+  text-align: left;
+  color: #c6fff0;
+}
+.prediction > div:last-child {
+  justify-items: end;
+  text-align: right;
+  color: #ffdbbf;
+}
+.prediction b {
+  font-size: 19px;
+  letter-spacing: 1px;
+}
+.prediction span {
+  white-space: nowrap;
+}
+.simContent {
+  padding: 16px 24px;
+}
+.simHeading {
+  font-size: 17px;
+  color: var(--gold);
+  padding-bottom: 8px;
+}
+.simHeading span {
+  font-size: 13px;
+  color: var(--mute);
+}
+.simRow {
+  display: grid;
+  grid-template-columns: 18% 36% 23% 23%;
+  width: 100%;
+  align-items: center;
+  padding: 10px 8px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  min-height: 45px;
+  border: 1px solid transparent;
+  border-bottom-color: #bc9d5e2b;
+}
+.simRow.labels {
+  color: var(--mute);
+  font-size: 13px;
+  min-height: 35px;
+  background: #070f1538;
+  padding: 5px 8px;
+}
+.simRow b,
+.simRow:not(.labels) span:first-of-type {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.simRow b {
+  color: var(--gold);
+  font-size: 17px;
+}
+.simRow[aria-pressed='true'] {
+  background: linear-gradient(100deg, #ab854837, #655c3233);
+  border: 1px solid var(--edge);
+  color: var(--sun);
+}
+.simRow[aria-pressed='true'] b {
+  color: var(--sun);
+}
+.simRow i {
+  flex: 1;
+  height: 6px;
+  background: #06171b;
+  box-shadow: 0 0 0 1px #85825a44;
+  margin: 0 7px;
+}
+.simRow em {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #2e7970, #9ce7c1);
+}
+.simConclusion {
+  padding: 15px 0 11px;
+  justify-content: flex-start;
+  gap: 15px;
+  font-size: 14px;
+}
+.simConclusion b {
+  background: #733826;
+  color: #fedca1;
+  font: 400 22px/1.25 var(--brush);
+  display: grid;
+  place-items: center;
+  padding: 6px 10px;
+  white-space: nowrap;
+  clip-path: var(--clip);
+}
+.simConclusion span {
+  color: var(--sun);
+}
+.simConclusion p {
+  margin-top: 3px;
+}
+.simContent .hint {
+  font-size: 13px;
+  line-height: 1.75;
+}
+.forecastFoot {
+  margin: 0 4px 4px;
+  padding: 12px 24px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  background: #071a1c66;
+  color: var(--mute);
+}
+@media (hover: hover) {
+  .simRow[aria-pressed='false']:hover {
+    background: #3b5e4f80;
+  }
+}
+@media (max-width: 600px) {
+  .formHint .forecastBtn {
+    padding: 4px 7px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .prediction {
+    padding: 12px 14px;
+  }
+  .prediction > div {
+    font-size: 11px;
+  }
+  .prediction b {
+    font-size: 16px;
+  }
+  .simHeading {
+    font-size: 15px;
+  }
+  .simHeading span {
+    font-size: 11px;
+  }
+  .simContent {
+    padding: 14px;
+  }
+  .simRow {
+    padding: 8px 1px;
+    font-size: 14px;
+    min-height: 44px;
+    grid-template-columns: 20% 34% 23% 23%;
+  }
+  .simRow b {
+    font-size: 15px;
+    gap: 2px;
+  }
+  .simRow.labels {
+    font-size: 12px;
+    padding: 4px 1px;
+  }
+  .simRow i {
+    height: 5px;
+  }
+  .simConclusion {
+    font-size: 13px;
+    gap: 9px;
+  }
+  .simConclusion b {
+    font-size: 20px;
+    padding: 6px 8px;
+  }
+  .simContent .hint {
+    font-size: 12px;
+  }
+  .forecastFoot {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 374px) {
+  .formHint .forecastBtn svg {
+    display: none;
+  }
+  .prediction {
+    padding: 9px 6px;
+    gap: 4px;
+  }
+  .prediction > div {
+    font-size: 10px;
+  }
+  .simContent {
+    padding: 11px 8px;
+  }
+  .simRow b {
+    font-size: 14px;
+  }
+  .simRow b svg {
+    width: 11px;
+  }
+  .simRow.labels {
+    font-size: 11px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .drawer:has(> .forecast) {
+    max-height: 97dvh;
+  }
+  .drawer:has(> .forecast) > header {
+    min-height: 36px;
+    padding: 1px 10px 1px 16px;
+  }
+  .drawer:has(> .forecast) > header h2 {
+    font-size: 21px;
+  }
+  .prediction {
+    padding: 5px 18px;
+  }
+  .prediction > div {
+    font-size: 11px;
+  }
+  .prediction b {
+    font-size: 15px;
+  }
+  .prediction svg {
+    width: 17px;
+    height: 17px;
+  }
+  .simContent {
+    padding: 6px 16px;
+  }
+  .simHeading {
+    font-size: 14px;
+    padding-bottom: 4px;
+  }
+  .simHeading span,
+  .simContent .hint,
+  .simConclusion {
+    font-size: 12px;
+  }
+  .simRow,
+  .simRow.labels {
+    min-height: 28px;
+    padding: 3px;
+    font-size: 12px;
+  }
+  .simRow b {
+    font-size: 14px;
+  }
+  .simConclusion {
+    padding: 8px 0;
+    font-size: 12px;
+  }
+  .forecastFoot {
+    padding: 5px 18px;
+  }
+  .forecastFoot .btn {
+    min-height: 32px;
+    padding: 5px 16px;
+  }
+}

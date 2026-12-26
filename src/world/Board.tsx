@@ -421,7 +421,60 @@ function effects(
     c.lineWidth = 1
     c.stroke()
   }
-  if (path) trace(c, path, '#ffdf81', clock)
+  if (path?.length) {
+    c.save()
+    trace(c, path, '#ffed84', clock)
+    for (const [i, id] of path.entries()) {
+      const [px, py] = center(id)
+      if (
+        px < cam.x - dim[0] / (2 * cam.z) - DX ||
+        px > cam.x + dim[0] / (2 * cam.z) + DX ||
+        py < cam.y - dim[1] / (2 * cam.z) - DY ||
+        py > cam.y + dim[1] / (2 * cam.z) + DY
+      )
+        continue
+      const last = i === path.length - 1
+      if (!last && !i) continue
+      const next = i === 1
+      if (next || last) {
+        hex(c, px, py, 0.9)
+        c.lineWidth = 5
+        c.strokeStyle = '#351c0f9a'
+        c.stroke()
+        c.lineWidth = 2.8
+        c.strokeStyle = last ? '#ffc49c' : '#ffef82'
+        c.stroke()
+        const text = last ? (path.length === 1 ? '已占领' : '目标') : '下一格'
+        pill(
+          c,
+          px,
+          py - (tiles[id].town ? 57 : 36) + Math.sin(clock * 0.003) * 2,
+          text,
+          last ? '#822918ed' : '#584014ed',
+          '#fff2b0',
+          cam.z < 0.7 ? 19 : 13,
+        )
+      } else if (cam.z >= 0.73) {
+        c.beginPath()
+        c.moveTo(px, py - 15)
+        c.lineTo(px + 16, py)
+        c.lineTo(px, py + 15)
+        c.lineTo(px - 16, py)
+        c.closePath()
+        c.fillStyle = '#ffe184'
+        c.fill()
+        c.strokeStyle = '#563a15'
+        c.lineWidth = 1.8
+        c.stroke()
+        c.textAlign = 'center'
+        c.textBaseline = 'middle'
+        c.fillStyle = '#3a2206'
+        c.font = 'bold 12px sans-serif'
+        c.fillText(String(i), px, py + 0.5)
+      }
+    }
+    c.restore()
+  }
   const [hx, hy] = center(own.home)
   if (cam.z >= 0.57) flag(c, hx - 26, hy - 19, '#106763', own.name[0], clock)
   for (const m of w.marches) {

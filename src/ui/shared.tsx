@@ -19,6 +19,7 @@ import {
   type Officer,
   type Weather,
 } from '../engine/types'
+import type { FrontierPlan } from '../engine/expansion'
 import type { Prefs } from '../sound'
 export type Page =
   | 'city'
@@ -31,6 +32,7 @@ export type Page =
   | 'team'
   | 'edit'
   | 'march'
+  | 'plan'
   | 'reports'
   | 'battle'
   | 'story'
@@ -63,6 +65,7 @@ export interface Screen {
 export type Open = (name: Page, args?: Omit<Screen, 'name'>, replace?: boolean) => void
 export type Confirm = (title: string, body: ReactNode, run: () => unknown, ok?: string) => void
 export type Context = {
+  expansion?: FrontierPlan
   w: World
   p: Player
   l: Lord

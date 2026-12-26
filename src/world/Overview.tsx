@@ -6,14 +6,18 @@ import type { Viewpoint } from '../ui/Hud'
 
 export function Mini({
   view,
+  path: preview,
   big = false,
   onPick,
 }: {
   view?: Viewpoint
+  path?: number[]
   big?: boolean
   onPick?: (id: number) => void
 }) {
-  const { w, l } = useGame()
+  const { w, l, expansion } = useGame()
+  const path = preview ?? expansion?.path
+  const routeKey = path?.join(',')
   const ref = useRef<HTMLCanvasElement>(null),
     backdrop = useRef<HTMLCanvasElement | null>(null)
   const [texture, refresh] = useState(0)
@@ -134,6 +138,48 @@ export function Mini({
         c.fillText(name, x, y)
       })
     }
+    if (path?.length) {
+      c.save()
+      const point = (n: number): [number, number] => [(tiles[n].x + 0.5) * d, (tiles[n].y + 0.5) * k]
+      c.lineJoin = 'round'
+      c.lineCap = 'round'
+      c.beginPath()
+      path.forEach((n, i) => {
+        const [x, y] = point(n)
+        if (i) c.lineTo(x, y)
+        else c.moveTo(x, y)
+      })
+      c.lineWidth = big ? 9 : 6
+      c.strokeStyle = '#34200ad9'
+      c.stroke()
+      c.lineWidth = big ? 5 : 3
+      c.strokeStyle = '#ffdc79'
+      c.stroke()
+      path.forEach((n, i) => {
+        const last = i === path.length - 1,
+          first = i === 0
+        if (!big && !last && !first) return
+        const [x, y] = point(n)
+        c.beginPath()
+        c.arc(x, y, first || last ? (big ? 10 : 6) : 4, 0, Math.PI * 2)
+        c.fillStyle = last ? '#cc3717' : first ? '#248e81' : '#fff2a6'
+        c.fill()
+        c.strokeStyle = first || last ? '#fff5c4' : '#5a400d'
+        c.lineWidth = first || last ? 2.5 : 1.4
+        c.stroke()
+        if (last) {
+          c.beginPath()
+          c.arc(x, y, big ? 18 : 10, 0, Math.PI * 2)
+          c.strokeStyle = '#813211'
+          c.lineWidth = big ? 5 : 3
+          c.stroke()
+          c.strokeStyle = '#ffdb81'
+          c.lineWidth = big ? 3 : 1.6
+          c.stroke()
+        }
+      })
+      c.restore()
+    }
     if (view) {
       const a = (window.innerWidth / view.z / DX) * d,
         b = (window.innerHeight / view.z / DY) * k
@@ -146,7 +192,7 @@ export function Mini({
       c.strokeStyle = '#fffad1'
       c.strokeRect(x, y, a, b)
     }
-  }, [texture, w.serial, l.power, w.season, view, big])
+  }, [texture, w.serial, l.power, w.season, view, big, routeKey])
   return (
     <canvas
       ref={ref}

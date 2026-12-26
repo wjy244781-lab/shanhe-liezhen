@@ -137,7 +137,9 @@ export type QuestKey =
   | 'build'
   | 'scout'
   | 'pvp'
+export type CampaignPlan = { tile: number; approach: '直取' | '稳进' }
 export type Player = {
+  goal?: CampaignPlan
   id: string
   stock: Bag
   built: Record<Building, number>

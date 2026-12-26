@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { MessageCircle, Flag, MapPin, Send, X } from 'lucide-react'
 import { guildMembers, guildPower, guildCost, isOfficer } from '../engine/guild'
-import { tiles, mapLabel, zones } from '../engine/map'
+import { tiles, mapLabel, zones, ally } from '../engine/map'
 import { RoomCode } from './Realm'
 import {
   useGame,
@@ -126,6 +126,11 @@ export function Alliance() {
                       集结　{mapLabel(tiles[g.target])} ·{' '}
                       {g.targetAt > now ? leftTime(g.targetAt - now) : '已到时'}
                     </button>
+                    {!ally(w, p.id, w.land[g.target]?.by) && (
+                      <Btn tiny onClick={() => open('plan', { id: g.target })}>
+                        规划
+                      </Btn>
+                    )}
                     {officer && (
                       <Btn tiny onClick={() => send({ type: 'mark' })}>
                         撤令

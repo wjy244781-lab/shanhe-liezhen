@@ -12,6 +12,10 @@ import './styles/realm.css'
 import './responsive.css'
 import './styles/archives.css'
 import './styles/albums.css'
+import './styles/frontier.css'
+import './styles/forecast.css'
+import { Frontier } from './ui/Frontier'
+import { frontier } from './engine/expansion'
 import { client, errorMessage, type Session } from './client'
 import { sound, preferences, type Prefs } from './sound'
 import { Lobby } from './ui/Lobby'
@@ -32,6 +36,8 @@ function ScreenView({ page }: { page: Screen }) {
   switch (page.name) {
     case 'tile':
       return <TilePanel />
+    case 'plan':
+      return <Frontier />
     case 'march':
       return <March />
     case 'map':
@@ -257,7 +263,9 @@ function App() {
     const { world: w, id, code } = session,
       l = w.lords[id],
       p = w.players[id]
+    const expansion = p.goal ? frontier(w, p, p.goal) : undefined
     const ctx: Context = {
+      expansion,
       w,
       l,
       p,
@@ -286,6 +294,7 @@ function App() {
             key={id + ':' + w.start + ':' + w.seed + ':' + l.home}
             ref={board}
             selected={active}
+            path={expansion?.path}
             paused={!!page && page.name !== 'tile'}
             onPick={(id) => {
               sound.fx('tap')

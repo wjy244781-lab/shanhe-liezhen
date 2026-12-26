@@ -1,4 +1,6 @@
 import { duels } from './duel.ts'
+import { frontier as plan } from '../src/engine/expansion.ts'
+import { throne } from '../src/engine/map.ts'
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
@@ -56,7 +58,7 @@ async function snap(p, n) {
   const overflow = await p.evaluate(() =>
     [
       ...document.querySelectorAll(
-        '.albumBody,.volumeList,.albumIntro,.albumSelect,.albumRewards,.folio,.battleStats,.statsGrid,.archiveBody,.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
+        '.prediction,.forecast,.simRow,.forecastFoot,.formHint,.frontierMap,.frontierSheet,.planSteps,.planOptions,.goalChip,.albumBody,.volumeList,.albumIntro,.albumSelect,.albumRewards,.folio,.battleStats,.statsGrid,.archiveBody,.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
       ),
     ]
       .filter(
@@ -204,6 +206,102 @@ async function stockSite() {
   console.log(
     '单人浏览器流程通过 · 地图、城建、行军、军务、战报、招募、图鉴、衣装、编队、商行、列传、同盟、导出、导入、续玩',
   )
+}
+async function forecasts() {
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+    [820, 390],
+    [360, 708],
+  ]) {
+    const p = await open(width, height)
+    await btn(p, '单人征战').click()
+    await dock(p, 'story')
+    const initial = (await save(p)).players.lord
+    await btn(p, '阵型推演').click()
+    assert.equal(await p.locator('button.simRow').count(), 5)
+    const sample = await p.locator('button.simRow').allTextContents()
+    await snap(p, width + '-forecasts')
+    await btn(p, '推演雁行').click()
+    await btn(p, '采用雁行').click()
+    assert.equal(await p.locator('.formOptions .on').innerText(), '雁行')
+    await btn(p, '阵型推演').click()
+    assert.deepEqual(await p.locator('button.simRow').allTextContents(), sample)
+    await p.keyboard.press('Escape')
+    await p.locator('.forecast').waitFor({ state: 'hidden' })
+    const after = (await save(p)).players.lord
+    assert.equal(after.orders, initial.orders)
+    assert.deepEqual(after.teams, initial.teams)
+    assert.deepEqual(after.reports, initial.reports)
+    await snap(p, width + '-story-sim')
+    await close(p)
+    await btn(p, '前往主线').click()
+    await btn(p, '出征').click()
+    await snap(p, width + '-march-sim')
+    await btn(p, '阵型推演').click()
+    await btn(p, '推演奇袭').click()
+    await snap(p, width + '-march-sim-table')
+    await btn(p, '采用奇袭').click()
+    assert.equal((await save(p)).players.lord.teams[0].order, undefined)
+    await btn(p, '确认征战').click()
+    assert.equal((await save(p)).players.lord.teams[0].order.plan, '奇袭')
+    await p.close()
+  }
+  console.log('阵型推演通过 · 四种窗口、列传和出征、重复样本、独立预览与实际下令')
+}
+async function frontier() {
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+    [820, 390],
+    [360, 708],
+  ]) {
+    const p = await open(width, height)
+    await btn(p, '单人征战').click()
+    await btn(p, '天下地图').click()
+    await btn(p, '规划去洛阳').click()
+    const state = await save(p)
+    const route = plan(state, state.players.lord, { tile: throne, approach: '稳进' })
+    const direct = plan(state, state.players.lord, { tile: throne, approach: '直取' })
+    assert.equal(await p.locator('.waypoint').count(), route.path.length - 1)
+    await snap(p, width + '-front')
+    await p.locator('.planOptions button').last().click()
+    assert.equal(await p.locator('.waypoint').count(), direct.path.length - 1)
+    await p.locator('.planOptions button').first().click()
+    await btn(p, '标记并定位首站').click()
+    await p.locator('.tilePlan').waitFor()
+    const current = await save(p)
+    assert.equal(current.players.lord.goal.tile, throne)
+    assert.equal(current.players.lord.teams[0].order, undefined)
+    await snap(p, width + '-front-tile')
+    await p.locator('.tilePlan').click()
+    await btn(p, '取消目标').waitFor()
+    await p.locator('.frontier .panelFoot').getByRole('button', { name: '前往下一格' }).click()
+    await p.locator('.tilePlan').waitFor()
+    await close(p)
+    await snap(p, width + '-front-board')
+    await btn(p, '前往下一格').click()
+    if (width === 1440 || width === 820) {
+      await btn(p, '出征').click()
+      await btn(p, '确认征战').click()
+      assert.equal((await save(p)).players.lord.teams[0].order.to, route.next)
+      await snap(p, width + '-front-running')
+      await p.waitForFunction(
+        (n) => JSON.parse(localStorage.getItem('slz.local.1')).land[n]?.by === 'lord',
+        route.next,
+      )
+    } else await close(p)
+    await p.reload()
+    await btn(p, '继续征战').click()
+    await btn(p, '查看开拓目标').click()
+    if (width === 1440 || width === 820)
+      assert.equal(await p.locator('.waypoint').count(), route.path.length - 2)
+    await btn(p, '取消目标').click()
+    await p.locator('.frontier').waitFor({ state: 'hidden' })
+    assert.equal((await save(p)).players.lord.goal, undefined)
+    await p.close()
+  }
+  console.log('沙盘开拓通过 · 计算切换、标记、实际占领、重算下一格、读档与撤销')
 }
 async function albums() {
   for (const [w, h] of [
@@ -485,9 +583,19 @@ async function online() {
   await a.locator('.member').filter({ hasText: '白石居' }).waitFor()
   await snap(a, '13-alliance')
   await snap(b, '14-mobile-alliance')
+  await close(a)
+  await btn(a, '天下地图').click()
+  await btn(a, '帝都洛阳').click()
+  await btn(a, '同盟集结').click()
+  await a.getByLabel('集结时间').selectOption('15')
+  await btn(a, '发布军令').click()
+  await b.locator('.link').filter({ hasText: '集结' }).filter({ hasText: '洛阳' }).waitFor()
+  await btn(b, '规划').click()
+  await b.locator('.frontier').waitFor()
+  await snap(b, '390-allied-route')
   await a.close()
   await b.close()
-  console.log('联机双浏览器通过 · 分别注册、创建、分享口令、入局、聊天、同盟成员实时同步')
+  console.log('联机双浏览器通过 · 分别注册、创建、分享口令、入局、聊天、同盟成员实时同步，约时集结与接令规划')
 }
 try {
   service = await serverHarness()
@@ -495,6 +603,8 @@ try {
     solo: stockSite,
     archives,
     army,
+    frontier,
+    forecasts,
     albums,
     combat,
     portrait: () => mobile(390, 844),

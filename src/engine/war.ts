@@ -411,6 +411,7 @@ function settle(w: World, p: Player, i: number, o: Order) {
           loot[k] = amount
         }
         city.peace = w.now + 10 * 60000
+        if (p.goal?.tile === city.home) delete p.goal
         text += '攻破主城，缴获府库物资。敌方休战十分钟。'
         notice(w, l.name + ' 突破了 ' + city.name + ' 的城防。')
         record(p, 'pvp')

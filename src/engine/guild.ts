@@ -173,8 +173,9 @@ export function society(w: World, p: Player, a: Action): Reply {
       const n = integer(a.tile, tiles.length - 1)
       rule(!tiles[n].blocked, '不可在此集结')
       g.target = n
-      g.targetAt = w.now + integer(a.minutes ?? 1, 120) * 60000
-      letter(w, id, g.id, '号令全盟，集结于此。', n)
+      const minutes = integer(a.minutes ?? 1, 120)
+      g.targetAt = w.now + minutes * 60000
+      letter(w, id, g.id, '号令全盟，' + (minutes ? minutes + ' 分钟后' : '立即') + '集结于此。', n)
       return { text: '已发布集结令' }
     }
     case 'guildTech': {

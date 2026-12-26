@@ -12,6 +12,7 @@ import {
   type Battle,
 } from './types'
 import { maxLevel, maxSkill, maxOrders, buildingIds, moneyKeys, stageNames, dailies, quests } from './economy'
+import { approaches } from './expansion'
 import { shelfSize } from './albums'
 import { plans } from './battle'
 import { techniques, heroes } from './roster'
@@ -194,6 +195,7 @@ function checkPlayer(w: World, p: Player) {
       num(p.login) &&
       num(p.checkin, Number.MAX_SAFE_INTEGER, -1) &&
       indexList(p.claimed, quests.length) &&
+      (p.goal === undefined || (p.goal && passable(p.goal.tile) && approaches.includes(p.goal.approach))) &&
       (p.albums === undefined || indexList(p.albums, shelfSize)) &&
       indexList(p.dailyTaken, dailies.length) &&
       [p.lastTax, p.joinedAt, p.drillAt, p.freeAt].every((t) => at(t)) &&

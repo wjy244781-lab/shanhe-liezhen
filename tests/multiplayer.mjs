@@ -85,7 +85,13 @@ try {
   await a.act({ type: 'review', target: b.id, allow: true })
   await b.act({ type: 'mark', tile: created.world.lords[a.id].home }, 400)
   await a.act({ type: 'promote', target: b.id })
-  await b.act({ type: 'mark', tile: created.world.lords[a.id].home })
+  const rally = created.world.lords[a.id].home
+  for (const minutes of [-1, 121, 2.5]) await b.act({ type: 'mark', tile: rally, minutes }, 400)
+  const marked = (await b.act({ type: 'mark', tile: rally, minutes: 15 })).world
+  assert.equal(marked.leagues[g].targetAt - marked.now, 900000)
+  const pinned = (await a.act({ type: 'plan', tile: rally + 1, approach: '稳进' })).world
+  assert.equal(pinned.players[a.id].goal.tile, rally + 1)
+  assert.deepEqual(Object.keys((await b.poll()).players), [b.id])
   const timestamp = (await a.poll()).leagues[g].targetAt
   assert.ok(timestamp > 0)
   assert.equal((await c.poll()).leagues[g].target, undefined)

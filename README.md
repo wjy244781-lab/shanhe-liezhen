@@ -17,7 +17,7 @@
 
 ![九州地图](docs/screens/02-world.jpg)
 
-[择地起兵](docs/screens/15-origins.jpg) · [行军路线预览](docs/screens/18-path.jpg) · [火攻](docs/screens/duel-fire.jpg) · [水攻](docs/screens/22-flood.jpg) · [逐将战绩](docs/screens/duel-breakdown.jpg)
+[择地起兵](docs/screens/15-origins.jpg) · [行军路线预览](docs/screens/18-path.jpg) · [逐格开拓](docs/screens/24-advance.jpg) · [同盟集结](docs/screens/26-rally.jpg) · [火攻](docs/screens/duel-fire.jpg) · [水攻](docs/screens/22-flood.jpg) · [逐将战绩](docs/screens/duel-breakdown.jpg)
 
 | 主城营建 | 十连招募 |
 | --- | --- |
@@ -25,14 +25,19 @@
 | 战斗回放 | 典藏衣装 |
 | ![战斗](docs/screens/duel-thunder.jpg) | ![衣装](docs/screens/10-outfit.jpg) |
 
+| 开拓路线 | 阵型推演 |
+| --- | --- |
+| ![从荆州到洛阳](docs/screens/23-frontier.jpg) | ![五阵对比](docs/screens/25-forecast.jpg) |
+
 ![典藏画册与武将本相](docs/screens/19-collection.jpg)
 
 [水镜清谈](docs/screens/20-scholars.jpg) · [手机画册](docs/screens/21-handheld.jpg)
 
 ## 游戏内容
 
-- 54 × 60 的六边形地图，九州、45 座城关和五路电脑势力。一局最多 11 位真人，支持组建同盟、共享前线、协防、集结、停战及分频道聊天。
+- 54 × 60 的六边形地图，九州、45 座城关和五路电脑势力。一局最多 11 位真人，支持组建同盟、共享前线、协防、定时集结、停战及分频道聊天。
 - 504 位取材于史传、古典小说和民间传说的武将。每人一套重绘的典藏衣装，另有两种绘卷效果。38 卷画册，各有三档收集奖励。三类招募、心愿、保底、功勋兑换和招募记录。
+- 标记目标后可选择稳进或直取，逐格规划开拓路线。出征和列传提供五阵推演，每阵试战 80 次，比较战损、战果和攻城能力。
 - 四支可配置部队，前中后三将、四类兵种、五种阵型、30 类战法、八种兵书和 54 组人物羁绊。侦察、长途士气、屯田、扫荡、驻防和攻城，可在五种地形战场复盘，查看逐将战绩。
 - 十二种建筑、五项科技、征兵、交易、主线与每日军务、签到和 24 关列传。占领含洛阳在内的三座城关并守满两分钟，可提前结算。七日届满按势力决胜，跨季保留长期养成。
 - 原创国风美术与配乐，资源随包提供。电脑和手机浏览器均有布局，桌面支持快捷键，触屏支持双指缩放。

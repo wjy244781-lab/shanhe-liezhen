@@ -1,3 +1,4 @@
+import { Forecast } from './Forecast'
 import { BattleFX } from './BattleFX'
 import { BattleStats } from './BattleStats'
 import { breakdown, battleground } from '../engine/replay'
@@ -513,7 +514,15 @@ export function Campaign() {
               setPlan(p.teams[i].plan)
             }}
           />
-          <Formation value={plan} onChange={setPlan} />
+          <Formation value={plan} onChange={setPlan}>
+            <Forecast
+              left={mine}
+              right={foe}
+              {...scene}
+              onChange={setPlan}
+              source="沿用本关地形与天气，列传不扣实际兵力。"
+            />
+          </Formation>
           <div className="line">
             <Odds a={mine} b={foe} />
             <Btn tiny onClick={() => open('team', { slot })}>
