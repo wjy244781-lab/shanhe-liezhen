@@ -36,6 +36,7 @@ export type Page =
   | 'reports'
   | 'battle'
   | 'story'
+  | 'treasures'
   | 'river'
   | 'quests'
   | 'guild'

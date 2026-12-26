@@ -1,3 +1,6 @@
+import { ChapterDecisions, EpicArt, TreasureIcon } from './Treasures'
+import { treasures } from '../engine/treasures'
+import { battlePlan } from '../engine/episodes'
 import { fleets } from '../engine/river'
 import { Forecast } from './Forecast'
 import { BattleFX } from './BattleFX'
@@ -352,6 +355,12 @@ function Playback({ report }: { report: Report }) {
               <h2>{report.won ? '大捷' : '惜败'}</h2>
               <b>{f.reason === '全军溃退' ? (report.won ? '敌军已溃退' : '我军已溃退') : f.reason}</b>
               <p>{report.text}</p>
+              {report.treasure !== undefined && (
+                <button className="wonRelic" onClick={() => open('treasures', { id: report.treasure })}>
+                  <TreasureIcon id={report.treasure} size={38} />
+                  {treasures[report.treasure].name} · 去佩戴 ›
+                </button>
+              )}
               <div className="row center wrap">
                 {!!report.xp && <Tag>经验 +{report.xp}</Tag>}
                 {report.loot && <CostLine cost={report.loot} />}
@@ -467,12 +476,17 @@ export function Campaign() {
   const { w, p, send, open, page } = useGame()
   const [stage, select] = useState(page?.id ?? Math.min(p.stage, stageNames.length - 1)),
     [slot, choose] = useState(page?.slot ?? 0)
-  const scene = stageScene(stage)
+  const [stratagem, setStratagem] = useState(0)
   const [plan, setPlan] = useState<Plan>(p.teams[slot].plan)
   const [title, , text] = stageNames[stage],
     s = p.teams[slot],
-    mine = forceOf(w, p, slot, 100, plan),
-    foe = stageForce(stage)
+    { mine, foe, scene, chosen } = battlePlan(
+      stage,
+      stratagem,
+      forceOf(w, p, slot, 100, plan),
+      stageForce(stage),
+      stageScene(stage),
+    )
   const selected = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     selected.current?.scrollIntoView({ block: 'nearest', inline: 'center' })
@@ -499,7 +513,12 @@ export function Campaign() {
             key={n}
             disabled={i > p.stage}
             className={stage === i ? 'on' : ''}
-            onClick={() => select(i)}
+            onClick={() => {
+              if (i !== stage) {
+                select(i)
+                setStratagem(0)
+              }
+            }}
           >
             <em>{String(i + 1).padStart(2, '0')}</em>
             <b>{n}</b>
@@ -508,10 +527,8 @@ export function Campaign() {
         ))}
       </div>
       <div className="campaignDetail">
-        <div
-          className="chapterScene"
-          style={{ '--ground': 'url(./art/' + battleground(scene.terrain) + '.webp)' } as CSSProperties}
-        >
+        <div className="chapterScene">
+          <EpicArt stage={stage} />
           <div className="chapterName">
             <h2>{title}</h2>
             <p>
@@ -529,6 +546,7 @@ export function Campaign() {
             <span>{stage < p.stage ? '已首通' : '首通奖励'}</span>
             <CostLine cost={stageReward(stage)} />
           </div>
+          <ChapterDecisions stage={stage} value={stratagem} change={setStratagem} />
           <TroopChoice
             slot={slot}
             change={(i) => {
@@ -542,7 +560,9 @@ export function Campaign() {
               right={foe}
               {...scene}
               onChange={setPlan}
-              source="沿用本关地形与天气，列传不扣实际兵力。"
+              source={
+                (chosen ? chosen.name + ' · ' + chosen.effect : '沿用本关地形与天气') + '。列传不扣实际兵力。'
+              }
             />
           </Formation>
           <div className="line">
@@ -554,7 +574,7 @@ export function Campaign() {
               primary
               disabled={stage > p.stage || !canOrder(s) || s.guard !== undefined || s.troops < 100}
               onClick={async () => {
-                const r = await send({ type: 'challenge', stage, slot, plan }, true)
+                const r = await send({ type: 'challenge', stage, slot, plan, stratagem }, true)
                 if (r?.report) open('battle', { id: r.report, tab: 'campaign', slot }, true)
               }}
             >
@@ -569,7 +589,7 @@ export function Campaign() {
                       : '挑战 · 1 军令'}
             </Btn>
           </div>
-          <small>列传为演武，不产生实际兵损。已通关的战役可免费复盘，不再获得奖励。</small>
+          <small>列传不损兵。复盘免费，可补领星级奖励。每季的首通物资只发一次。</small>
         </div>
       </div>
     </Panel>

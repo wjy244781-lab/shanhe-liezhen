@@ -100,6 +100,8 @@ test('仅通过正常指令推进，零模拟充值通关列传、占领三城�
       g.act({ type: 'challenge', stage: n, slot: 0, plan: i % 2 ? '雁行' : '奇袭' })
     }
     assert.equal(g.p.stage, n + 1, stageNames[n][0])
+    assert.equal(g.p.treasures?.[n].id, n)
+    assert.ok(g.p.merits?.[n])
     award()
   }
   const before = { orders: g.p.orders, coin: g.p.stock.coin, troops: g.p.teams[0].troops }
@@ -180,6 +182,8 @@ test('仅通过正常指令推进，零模拟充值通关列传、占领三城�
   assert.equal(g.p.roster[0].ability, 6)
   assert.equal(g.w.history.length, 1)
   assert.equal(g.p.stage, 0)
+  assert.equal(g.p.treasures?.length, 24)
+  assert.equal(g.p.merits?.length, 24)
 })
 test('联机超时按势力结算，转季表决去重且需过半', () => {
   const g = new Play(6, ['ally', 'rival'])

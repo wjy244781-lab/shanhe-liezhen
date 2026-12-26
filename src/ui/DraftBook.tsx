@@ -31,7 +31,7 @@ function Drafts({ slot, lineup, apply, close }: Props & { close: () => void }) {
   const [del, remove] = useState<number>()
   const saved = p.drafts ?? []
   const anchor = lock ? lineup.ids[0] : undefined
-  const key = JSON.stringify([p.roster, p.teams.map((t) => t.ids), p.built.barracks])
+  const key = JSON.stringify([p.roster, p.treasures, p.teams.map((t) => t.ids), p.built.barracks])
   const recommended = useMemo(() => suggest(p, slot, anchor), [key, slot, anchor])
   const source = tab === '推荐阵容' ? recommended : saved
   async function store() {

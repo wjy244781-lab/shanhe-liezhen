@@ -24,6 +24,7 @@ import {
   FileUp,
   Expand,
   BookMarked,
+  Gem,
 } from 'lucide-react'
 import { heroes } from '../engine/roster'
 import { tiles, throne, zones, seasonNames, ally } from '../engine/map'
@@ -393,6 +394,7 @@ const more: [Page, string, typeof House][] = [
   ['map', '天下图', AtlasIcon],
   ['reports', '战报', BookMarked],
   ['stock', '府库', HandCoins],
+  ['treasures', '宝物库', Gem],
   ['guild', '同盟', Users],
   ['mail', '信笺', Letter],
   ['season', '赛季', Crown],
@@ -656,6 +658,10 @@ export const guide = [
   [
     '养成路线',
     '在武将页消耗兵书和铜钱研习、提升战法，装配兵书。信物可以进阶或转为兵书。重复获得武将也有功勋，在商行直接兑换指定武将。衣装只改变造型。人物来自史传、古典小说和民间传说，人物关系、属性、战法及州郡位置均为本作演绎。',
+  ],
+  [
+    '列传与宝物',
+    '每关都有两条军议可选，推演会随军议改变。获胜得一星，余兵至少六成和五合内获胜各加一星。首次达二星得 80 玉璧，三星再得 8 功勋。复盘免费，可补领星奖。首通获得宝物，每将可佩戴一件，精炼最高五级。召回后可重新分配。宝物与历季最高星级保留。',
   ],
   [
     '征兵与领地',

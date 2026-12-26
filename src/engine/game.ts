@@ -1,3 +1,4 @@
+import { useTreasure } from './treasures'
 import { saveDraft } from './drafts'
 import { navalAction } from './river'
 import {
@@ -32,6 +33,10 @@ function execute(w: World, p: Player, a: Action, random: RNG): Reply {
   if (military.includes(a.type)) return organize(w, p, a)
   if (training.includes(a.type)) return educate(p, a)
   switch (a.type) {
+    case 'equip':
+    case 'unequip':
+    case 'refine':
+      return useTreasure(p, a)
     case 'draftSave':
     case 'draftDelete':
       return saveDraft(w, p, a)

@@ -1,3 +1,4 @@
+import { treasures, maxRefine, inheritTreasures } from './treasures'
 /** Import is a trust boundary. Validate events before running the offline clock.
  * A save is a plain, versioned snapshot. Derived map overlays are rebuilt. */
 import {
@@ -84,6 +85,10 @@ function force(f: Force) {
     f.units.every(
       (u) =>
         hero(u.id) &&
+        (u.equipment === undefined ||
+          (record(u.equipment) &&
+            num(u.equipment.id, treasures.length - 1) &&
+            num(u.equipment.lv, maxRefine, 1))) &&
         (u.dress === undefined || ['', 'paint', 'ink', 'foil'].includes(u.dress)) &&
         num(u.hp) &&
         num(u.lv, 60, 1) &&
@@ -198,6 +203,27 @@ function checkPlayer(w: World, p: Player) {
       ),
     '部队或行军时间有误',
   )
+  const inventory = p.treasures,
+    marks = p.merits
+  if (inventory !== undefined || marks !== undefined) {
+    rule(
+      inventory !== undefined &&
+        marks !== undefined &&
+        list(inventory, treasures.length, p.stage) &&
+        list(marks, inventory.length, inventory.length) &&
+        marks.every((n) => num(n, 3, 1)) &&
+        inventory.every(
+          (t, i) =>
+            record(t) &&
+            t.id === i &&
+            num(t.lv, maxRefine, 1) &&
+            (t.holder === undefined || (hero(t.holder) && p.roster[t.holder])),
+        ),
+      '宝物或列传星级有误',
+    )
+    const holders = inventory.flatMap((t) => (t.holder === undefined ? [] : [t.holder]))
+    rule(holders.length === new Set(holders).size, '同一武将重复佩戴')
+  }
   const drafts = p.drafts
   if (drafts !== undefined)
     rule(
@@ -266,6 +292,9 @@ function checkPlayer(w: World, p: Player) {
           str(r.kind) &&
           typeof r.won === 'boolean' &&
           (r.xp === undefined || num(r.xp)) &&
+          (r.treasure === undefined || num(r.treasure, treasures.length - 1)) &&
+          (r.merit === undefined || num(r.merit, 3)) &&
+          (r.stratagem === undefined || num(r.stratagem, 2)) &&
           (r.loot === undefined || cost(r.loot)) &&
           (r.recon === undefined || force(r.recon)) &&
           (r.guardCount === undefined || num(r.guardCount, 64)) &&
@@ -386,6 +415,7 @@ function inspect(w: World) {
       (w.claimant === undefined ? w.holdAt === 0 : person(w.claimant) && w.holdAt > 0),
     '赛季记录有误',
   )
+  for (const p of Object.values(w.players)) inheritTreasures(p)
   sync(w)
   return w
 }

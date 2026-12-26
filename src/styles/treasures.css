@@ -1,0 +1,794 @@
+/* Chapter panoramas are painted as three full-width strips in one sheet. */
+.epicArt {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  overflow: hidden;
+  z-index: -2;
+  pointer-events: none;
+}
+.epicArt i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: max(102cqw, 310cqh);
+  aspect-ratio: 3;
+  background-size: 100% 300%;
+}
+.chapterScene,
+.councilView {
+  position: relative;
+  isolation: isolate;
+  background: #102623;
+}
+.chapterScene:after,
+.councilView:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, #101e1deb, #151a1880 52%, #21161152),
+    radial-gradient(ellipse at 50% 19%, #140e0c52, transparent 68%);
+  z-index: -1;
+}
+.chapterName h2 {
+  color: #fff2c8;
+  letter-spacing: 5px;
+}
+.chapterName p {
+  color: #fff3dc;
+}
+.epicMarks {
+  display: inline-flex;
+  align-items: center;
+  color: var(--sun);
+  gap: 3px;
+  vertical-align: middle;
+}
+.chapterActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+}
+.chapterActions button,
+.wonRelic,
+.heroGear {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  padding: 6px 12px;
+  background: linear-gradient(115deg, #70462555, #75401a1a);
+  border: 1px solid #dcb06f66;
+  color: var(--gold);
+  min-width: 0;
+}
+.chapterActions button > div,
+.heroGear > div {
+  flex: 1;
+  min-width: 0;
+}
+.chapterActions small,
+.heroGear small {
+  display: block;
+  color: #cabda4;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.chapterActions b,
+.heroGear b {
+  color: var(--sun);
+  letter-spacing: 1px;
+}
+.chapterActions button.chapterCouncil {
+  background: linear-gradient(110deg, #407e7259, #4ca48913);
+  border-color: #90daba59;
+  color: var(--jade);
+}
+.chapterActions .chapterCouncil b {
+  color: #b3eedb;
+}
+.chapterActions button:hover,
+.heroGear:hover,
+.wonRelic:hover {
+  border-color: var(--gold);
+  filter: brightness(1.2);
+}
+.heroGear {
+  padding: 7px 12px;
+  width: 100%;
+}
+.heroGear span {
+  font-size: 14px;
+  white-space: nowrap;
+}
+.wonRelic {
+  padding: 3px 16px 3px 4px;
+  flex: none;
+  font-size: 14px;
+}
+.drawer:has(> .council) {
+  width: min(625px, 96vw);
+}
+.council {
+  margin: 0 4px;
+  overflow: auto;
+  min-height: 0;
+}
+.councilView {
+  aspect-ratio: 3;
+  display: flex;
+  align-items: end;
+  padding: 12px 26px;
+  color: #ffeecc;
+  text-shadow: 0 2px 5px #0a0c07;
+  font-size: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.councilView:after {
+  background:
+    linear-gradient(27deg, #061511eb, transparent 59%), linear-gradient(0deg, #0a1b1b70, transparent 40%);
+}
+.councilView h2 {
+  font-size: 34px;
+  letter-spacing: 4px;
+}
+.councilStory,
+.gradeRules {
+  padding: 13px 22px;
+  font-size: 15px;
+  line-height: 1.85;
+}
+.councilOptions {
+  display: grid;
+  gap: 6px;
+  padding: 0 21px;
+}
+.councilOptions button {
+  display: grid;
+  grid-template-columns: 92px 1fr 20px;
+  align-items: center;
+  text-align: left;
+  min-height: 48px;
+  gap: 8px;
+  padding: 8px 15px;
+  background: #294a423b;
+  border: 1px solid var(--line);
+  color: var(--mute);
+}
+.councilOptions b {
+  font-size: 16px;
+  color: var(--paper);
+}
+.councilOptions span {
+  font-size: 13px;
+}
+.councilOptions button[aria-pressed='true'],
+.councilOptions button:hover {
+  border-color: var(--gold);
+  background: linear-gradient(120deg, #81532870, #5c3c2047);
+  color: var(--paper);
+}
+.councilOptions button[aria-pressed='true'] b,
+.councilOptions svg,
+.gradeRules b {
+  color: var(--sun);
+}
+.gradeRules p,
+.gradeRules {
+  font-size: 13px;
+  color: var(--mute);
+}
+.councilFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 22px 15px;
+  border-top: 1px solid var(--line);
+  gap: 8px;
+}
+.treasureIcon {
+  display: block;
+  flex: none;
+  aspect-ratio: 1;
+  background-size: 400% 300%;
+  background-repeat: no-repeat;
+  width: 100%;
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 1px #b48d5696,
+    inset 0 0 6px #090500c2;
+}
+.treasury .panelBody {
+  display: grid;
+  grid-template-columns: 1.06fr 1fr;
+  min-height: 0;
+  height: min(77dvh, 643px);
+  overflow: hidden;
+}
+.treasuryList,
+.treasureDetail {
+  min-width: 0;
+  overflow: auto;
+  min-height: 0;
+}
+.treasuryList {
+  padding: 14px 19px 22px;
+  background: linear-gradient(145deg, #0a201fd4, #162c2a99);
+  border-right: 1px solid var(--line);
+}
+.treasuryHeading,
+.treasuryHeading span,
+.onBearer,
+.refineLine,
+.treasureOrigin,
+.onBearer span,
+.bearerName,
+.treasurePair,
+.treasureAttributes p,
+.bearerQuery,
+.bearerList button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.treasuryHeading {
+  justify-content: space-between;
+  margin-bottom: 13px;
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+.meritIndex {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 18px 4px 0;
+  padding: 15px 17px;
+  background:
+    linear-gradient(93deg, #2a241aeb, #173129c9),
+    url(./art/epic8.webp) center 90% / cover;
+  border-block: 1px solid var(--line);
+}
+.meritIndex b,
+.meritIndex small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.meritIndex b {
+  font-size: 15px;
+  color: var(--sun);
+}
+.meritIndex small {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #d8caa7;
+}
+.treasureGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px 9px;
+}
+.treasureGrid button {
+  display: block;
+  position: relative;
+  border: 1px solid transparent;
+  padding: 3px;
+  min-width: 0;
+  isolation: isolate;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.treasureGrid button:not(.owned) .treasureIcon {
+  filter: grayscale(0.72) brightness(0.66);
+}
+.treasureGrid button[aria-pressed='true'] .treasureIcon,
+.treasureGrid button:hover .treasureIcon {
+  filter: none;
+}
+.treasureGrid button > span {
+  display: block;
+  font-size: 13px;
+  white-space: nowrap;
+  margin: 4px 0 2px;
+  color: #cfccba;
+}
+.treasureGrid button:hover {
+  border-color: #dfc17d77;
+}
+.treasureGrid button[aria-pressed='true'] {
+  border-color: #ecc077;
+  background: #9d632e42;
+  box-shadow: 0 0 10px #ecae4a24;
+}
+.treasureGrid button.owned > span,
+.treasureGrid button[aria-pressed='true'] > span {
+  color: var(--sun);
+}
+.treasureGrid button > svg,
+.treasureGrid button > small {
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  color: var(--sun);
+  filter: drop-shadow(0 1px 2px #060805);
+}
+.treasureGrid button > svg {
+  top: 8px;
+  left: 8px;
+  color: #ffeccc;
+}
+.treasureGrid button > small {
+  padding: 1px 5px;
+  background: #652e1eef;
+  font: 600 12px var(--sans);
+}
+.treasureGrid em {
+  position: absolute;
+  bottom: 28px;
+  right: 4px;
+  left: 4px;
+  text-align: center;
+  padding: 3px 0;
+  font-size: 12px;
+  color: #ffedc3;
+  background: linear-gradient(0deg, #081511fc, #06161188);
+}
+.treasureHero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: clamp(18px, 2.5vw, 34px) clamp(18px, 2vw, 29px);
+  background:
+    linear-gradient(115deg, #25190842, #13251ee8 48%, #121f1df2),
+    url(./art/archive.webp) center/cover;
+  border-bottom: 1px solid var(--edge);
+  animation: appear 0.3s;
+}
+.treasureHero .treasureIcon {
+  width: 43%;
+  box-shadow:
+    0 8px 20px #160a04ba,
+    0 0 0 2px #221309,
+    0 0 0 3px #dbb073,
+    inset 0 0 15px #170a0470;
+}
+.treasureHero small {
+  color: var(--gold);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.treasureHero h2 {
+  font-size: clamp(27px, 2.5vw, 37px);
+  letter-spacing: 1px;
+  margin: 7px 0 13px;
+  line-height: 1.3;
+  color: #ffe19f;
+  text-shadow: 0 2px 5px #130900;
+}
+.treasureHero p {
+  line-height: 1.8;
+  font-size: 14px;
+  color: #efe1c3;
+}
+.treasureBody {
+  padding: 18px clamp(18px, 2vw, 29px) 26px;
+  display: grid;
+  gap: 15px;
+}
+.treasurePair {
+  gap: 25px;
+  font-size: 15px;
+  color: var(--paper);
+}
+.treasurePair b {
+  margin-left: 9px;
+  color: var(--jade);
+  font-size: 18px;
+  font-family: var(--sans);
+}
+.treasureAttributes {
+  display: grid;
+  gap: 10px;
+}
+.treasureAttributes p {
+  font-size: 14px;
+}
+.treasureOrigin {
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--gold);
+}
+.onBearer > span,
+.onBearer .bearerName {
+  margin-right: auto;
+}
+.treasureOrigin .epicMarks {
+  margin-right: 0;
+  margin-left: auto;
+}
+.onBearer,
+.refineLine {
+  min-height: 47px;
+  justify-content: space-between;
+}
+.onBearer > span,
+.bearerName {
+  color: var(--paper);
+  font-size: 15px;
+}
+.refineLine {
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+}
+.refineLine small {
+  display: block;
+  margin-top: 7px;
+}
+.relicStep {
+  display: grid;
+  gap: 7px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: #34271347;
+}
+.relicStep p,
+.relicStep .treasurePair {
+  font-size: 13px;
+}
+.relicStep .treasurePair {
+  gap: 15px;
+}
+.relicStep .treasurePair b {
+  font-size: 15px;
+}
+.relicStep .line > b {
+  color: var(--gold);
+}
+.bearerQuery {
+  padding: 14px 20px;
+}
+.bearerQuery input {
+  flex: 1;
+  min-width: 0;
+}
+.bearerList {
+  overflow: auto;
+  padding: 0 20px 20px;
+  min-height: 0;
+}
+.bearerList button {
+  text-align: left;
+  width: 100%;
+  padding: 10px 6px;
+  border-top: 1px solid #c59e6340;
+}
+.bearerList button:not(:disabled):hover {
+  background: #a1833721;
+}
+.bearerList button > div:not(.avatar) {
+  flex: 1;
+}
+.bearerList button > span {
+  font-size: 14px;
+  color: var(--sun);
+}
+.bearerList button p {
+  color: #cab993;
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+@media (min-width: 991px) and (max-height: 760px) {
+  .treasury .panelBody {
+    height: 79dvh;
+  }
+  .treasureGrid {
+    gap: 5px 10px;
+  }
+  .treasureGrid button > span {
+    font-size: 12px;
+  }
+  .treasureHero .treasureIcon {
+    width: 35%;
+  }
+  .treasureHero {
+    padding: 18px 24px;
+  }
+  .treasureBody {
+    gap: 11px;
+  }
+}
+@media (min-width: 761px) and (max-width: 990px) and (min-height: 521px) {
+  .treasury .panelBody {
+    grid-template-columns: 1fr 1.04fr;
+  }
+  .treasureGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 990px) {
+  .treasureGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .treasureHero {
+    gap: 14px;
+    padding: 17px;
+  }
+  .treasureHero h2 {
+    font-size: 24px;
+    margin: 5px 0 8px;
+  }
+  .treasureHero p {
+    font-size: 13px;
+  }
+  .treasuryList {
+    padding: 13px;
+  }
+  .treasureBody {
+    gap: 13px;
+    padding: 15px;
+  }
+  .treasury .btn {
+    font-size: 14px;
+    padding: 7px 12px;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .treasury .panelBody {
+    display: flex;
+    flex-direction: column;
+    height: 83dvh;
+  }
+  .treasuryList {
+    flex: none;
+    padding: 10px 12px 9px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .treasuryHeading {
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+  .treasureGrid {
+    display: flex;
+    overflow: auto;
+    gap: 5px;
+    scroll-snap-type: x proximity;
+  }
+  .treasureGrid button {
+    flex: 0 0 78px;
+    scroll-snap-align: start;
+  }
+  .treasureGrid button > span {
+    font-size: 12px;
+  }
+  .treasureHero {
+    padding: 18px;
+    gap: 18px;
+  }
+  .treasureHero .treasureIcon {
+    width: min(40%, 173px);
+  }
+  .treasureHero h2 {
+    font-size: 27px;
+  }
+  .treasureHero p {
+    line-height: 1.6;
+  }
+  .treasureDetail {
+    flex: 1;
+  }
+}
+@media (max-width: 680px) {
+  .councilView {
+    padding: 9px 14px;
+  }
+  .councilView h2 {
+    font-size: 26px;
+  }
+  .councilStory,
+  .gradeRules {
+    padding: 12px 15px;
+    font-size: 14px;
+  }
+  .gradeRules p {
+    font-size: 12px;
+    line-height: 1.7;
+  }
+  .councilOptions {
+    padding: 0 13px;
+  }
+  .councilOptions button {
+    grid-template-columns: 65px 1fr 16px;
+    padding: 9px;
+    gap: 6px;
+  }
+  .councilOptions b {
+    font-size: 14px;
+  }
+  .councilOptions span {
+    font-size: 12px;
+  }
+  .councilFooter {
+    padding: 10px 15px 13px;
+  }
+  .chapterActions {
+    gap: 6px;
+    grid-template-columns: 1.22fr 1fr;
+  }
+  .chapterActions button {
+    padding: 5px 7px;
+    gap: 7px;
+  }
+  .chapterActions .treasureIcon {
+    width: 36px !important;
+    height: 36px !important;
+  }
+  .chapterActions .epicMarks {
+    gap: 0;
+  }
+  .chapterActions .epicMarks svg {
+    width: 11px;
+  }
+  .chapterActions b {
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+  .chapterActions small {
+    font-size: 11px;
+  }
+  .heroGear {
+    gap: 8px;
+  }
+  .heroGear small {
+    font-size: 11px;
+  }
+  .wonRelic {
+    font-size: 13px;
+  }
+  .treasureGrid button {
+    flex-basis: 75px;
+  }
+  .treasureGrid em {
+    bottom: 25px;
+  }
+}
+@media (max-width: 385px) {
+  .treasury .panelSub {
+    display: none;
+  }
+  .treasury .panelTitle {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 410px) {
+  .treasureHero h2 {
+    font-size: 24px;
+  }
+  .treasureHero small {
+    font-size: 12px;
+  }
+  .treasureHero p {
+    font-size: 12px;
+  }
+  .onBearer,
+  .onBearer .bearerName {
+    gap: 6px;
+  }
+  .treasury .onBearer .btn {
+    padding: 7px 9px;
+    font-size: 13px;
+  }
+  .chapterActions button > svg:last-of-type {
+    display: none;
+  }
+}
+@media (max-width: 355px) {
+  .treasureHero {
+    padding: 14px;
+    gap: 13px;
+  }
+  .treasureHero h2 {
+    font-size: 21px;
+  }
+  .treasureAttributes p,
+  .treasureOrigin,
+  .onBearer span,
+  .bearerName {
+    font-size: 13px;
+  }
+  .treasureBody {
+    padding: 12px;
+  }
+  .treasury .onBearer .bearerName svg {
+    display: none;
+  }
+  .treasury .panelHead > .btn {
+    font-size: 12px;
+  }
+  .treasureAttributes p {
+    gap: 6px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .treasury .panelBody {
+    height: 80dvh;
+    grid-template-columns: 41% 59%;
+  }
+  .treasuryList {
+    padding: 8px;
+  }
+  .treasureGrid {
+    gap: 6px 5px;
+    grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  }
+  .treasureGrid button > span {
+    font-size: 12px;
+  }
+  .treasureHero .treasureIcon {
+    width: 32%;
+  }
+  .treasuryHeading small {
+    display: none;
+  }
+  .treasureHero p {
+    line-height: 1.55;
+    font-size: 12px;
+  }
+  .treasureHero h2 {
+    font-size: 22px;
+    margin: 3px 0;
+  }
+  .treasureBody {
+    gap: 10px;
+  }
+  .treasury .onBearer {
+    flex-wrap: wrap;
+  }
+  .treasury .onBearer .btn {
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+  .councilView {
+    aspect-ratio: 4;
+  }
+  .councilFooter {
+    padding: 7px 16px;
+  }
+  .finalBanner .wonRelic .treasureIcon {
+    width: 24px !important;
+    height: 24px !important;
+  }
+}
+
+@media (max-width: 760px) and (orientation: portrait) {
+  .meritIndex {
+    margin: 5px 0 0;
+    padding: 4px 6px;
+    border-bottom: none;
+    align-items: center;
+  }
+  .meritIndex b {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .meritIndex small {
+    display: none;
+  }
+  .meritIndex .btn {
+    min-height: 29px;
+    padding: 3px 11px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 610px) and (orientation: landscape) {
+  .meritIndex {
+    flex-wrap: wrap;
+  }
+}

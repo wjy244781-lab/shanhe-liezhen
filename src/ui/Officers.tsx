@@ -1,3 +1,5 @@
+import { TreasureIcon } from './Treasures'
+import { equipped, potency, treasures, affix } from '../engine/treasures'
 import { DraftBook } from './DraftBook'
 import { useState, useLayoutEffect, useMemo, useRef } from 'react'
 import { Albums } from './Albums'
@@ -232,7 +234,8 @@ export function HeroInfo() {
     h = heroes[id],
     o = p.roster[id] ?? newOfficer(),
     owned = !!p.roster[id]
-  const vals = rating({ ...o, hp: 0, id }),
+  const gear = equipped(p, id),
+    vals = rating({ ...o, hp: 0, id, equipment: gear }),
     skill = arts[h.art],
     slot = assigned(p, id)
   const cost = [12, 45, 140][h.rarity - 3]
@@ -294,6 +297,20 @@ export function HeroInfo() {
                 <span>克制 {armEdge[h.arm]}兵</span>
                 <span>带兵 {owned ? fmt(officerLimit(p, id)) : '未入阵'}</span>
               </div>
+              {owned && (
+                <button
+                  className="heroGear"
+                  onClick={() => open('treasures', { id: gear?.id ?? 0, slot: id })}
+                  aria-label="宝物库"
+                >
+                  {gear && <TreasureIcon id={gear.id} size={37} />}
+                  <div>
+                    <b>{gear ? treasures[gear.id].name + ' · ' + gear.lv + ' 级' : '佩戴宝物'}</b>
+                    <small>{gear ? affix(gear) : '通关列传收集宝物'}</small>
+                  </div>
+                  <span>宝物库 ›</span>
+                </button>
+              )}
               <div className="signature">
                 <div className="row">
                   <Sprite k="book" size={36} />
@@ -377,8 +394,8 @@ export function HeroInfo() {
               <p>{skill.text}</p>
               <div className="detailList">
                 <div>
-                  <span>基础发动率</span>
-                  <b>{(35 + 2.5 * o.ability).toFixed(1)}%</b>
+                  <span>{potency(gear, '妙算') ? '发动率（含宝物）' : '基础发动率'}</span>
+                  <b>{(35 + 2.5 * o.ability + 100 * potency(gear, '妙算')).toFixed(1)}%</b>
                 </div>
                 <div>
                   <span>威力修正</span>

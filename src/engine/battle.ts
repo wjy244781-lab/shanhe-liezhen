@@ -1,3 +1,4 @@
+import { potency, statsOf } from './treasures'
 import { heroes, arts, bonds, armEdge } from './roster'
 import {
   pick,
@@ -21,12 +22,13 @@ export const formations: Record<Plan, string> = {
 export const plans = Object.keys(formations) as Plan[]
 export function rating(u: Unit) {
   const h = heroes[u.id],
+    additions = statsOf(u.equipment),
     f = 1 + (u.lv - 1) * 0.024 + u.rank * 0.065
   return {
-    atk: Math.round(h.atk * f),
-    def: Math.round(h.def * f),
-    wit: Math.round(h.wit * f),
-    spd: Math.round(h.spd * (1 + (f - 1) / 2)),
+    atk: Math.round(h.atk * f) + additions.atk,
+    def: Math.round(h.def * f) + additions.def,
+    wit: Math.round(h.wit * f) + additions.wit,
+    spd: Math.round(h.spd * (1 + (f - 1) / 2)) + additions.spd,
   }
 }
 export function forceValue(f: Force) {
@@ -101,23 +103,26 @@ export function fight(left: Force, right: Force, weather: Weather, terrain: Land
   const turns: Turn[] = []
   const both = () => living(0).length > 0 && living(1).length > 0
   let round = 0
-  const speed = (a: F) => a.swift + (round < 3 && a.t === '奇袭' ? 27 : 0)
+  const speed = (a: F) => a.swift + (round < 3 ? potency(a.equipment, '先机') + (a.t === '奇袭' ? 27 : 0) : 0)
   function event(a: F, title: string, hits: Hit[], source?: number) {
     if (hits.length)
       turns.push({ round, actor: a.index, title, hits, ...(source === undefined ? {} : { source }) })
   }
-  function heal(target: F, amount: number): Hit {
+  function restore(target: F, amount: number): Hit {
     const actual = Math.max(0, Math.min(Math.round(amount), target.max - target.hp))
     target.hp += actual
     return { to: target.index, amt: -actual, note: actual ? '恢复' : '已满' }
   }
-  function shield(target: F, amount: number): Hit {
+  function guard(target: F, amount: number): Hit {
     const inc = Math.max(0, Math.min(Math.round(amount), Math.floor(target.max * 0.55) - target.guard))
     target.guard += inc
     return { to: target.index, amt: 0, shield: inc, note: '护盾' }
   }
   function wound(target: F, raw: number, note = '', crit = false): Hit {
-    let amount = Math.max(1, Math.round(raw * (target.manual === 3 ? 0.86 : 1)))
+    let amount = Math.max(
+      1,
+      Math.round(raw * (target.manual === 3 ? 0.86 : 1) * (1 - potency(target.equipment, '坚壁'))),
+    )
     const absorbed = Math.min(target.guard, amount)
     target.guard -= absorbed
     amount -= absorbed
@@ -149,7 +154,7 @@ export function fight(left: Force, right: Force, weather: Weather, terrain: Land
         event(a, '灼烧', [wound(a, a.burn, '灼烧')], a.burningFrom)
         if (!a.hp) continue
       }
-      if (a.manual === 5 && a.hp < a.max) event(a, '济军', [heal(a, a.max * 0.04)])
+      if (a.manual === 5 && a.hp < a.max) event(a, '济军', [restore(a, a.max * 0.04)])
       if (a.stun > 0) {
         a.stun--
         event(a, '受制', [{ to: a.index, amt: 0, note: '眩晕' }])
@@ -162,7 +167,8 @@ export function fight(left: Force, right: Force, weather: Weather, terrain: Land
         back = foe.at(-1)!
       const hits: Hit[] = []
       const proc =
-        (round === 1 && a.manual === 4) || random() < 0.35 + 0.025 * a.ability + (a.pos === 1 ? 0.045 : 0)
+        (round === 1 && a.manual === 4) ||
+        random() < 0.35 + 0.025 * a.ability + (a.pos === 1 ? 0.045 : 0) + potency(a.equipment, '妙算')
       const skill = proc ? arts[a.h.art].kind : 'basic'
       const power =
         (proc ? 1 + (a.ability - 1) * 0.06 : 1) *
@@ -171,6 +177,9 @@ export function fight(left: Force, right: Force, weather: Weather, terrain: Land
         (a.weak > 0 ? 0.54 : 1)
       const base = (a.hp * 0.105 + a.max * 0.08 + 10) * power
       const support = base * (a.wit / 98) * (a.t === '雁行' ? 1.2 : 1) * (a.manual === 2 ? 1.16 : 1)
+      const benefit = 1 + potency(a.equipment, '济世')
+      const heal = (target: F, amount: number) => restore(target, amount * benefit)
+      const shield = (target: F, amount: number) => guard(target, amount * benefit)
       const hit = (victim: F | undefined, mult: number, magic = false, note = '') => {
         if (!victim || victim.hp <= 0) return 0
         const crit = random() < 0.06 + (a.t === '奇袭' && round <= 2 ? 0.12 : 0) + (a.manual === 7 ? 0.1 : 0)
@@ -191,6 +200,7 @@ export function fight(left: Force, right: Force, weather: Weather, terrain: Land
         const raw =
           base *
           mult *
+          (round <= 2 ? 1 + potency(a.equipment, '破军') : 1) *
           ((off + 26) / (def + 30)) ** 1.32 *
           (0.91 + random() * 0.18) *
           (crit ? 1.48 : 1) *

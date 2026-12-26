@@ -1,3 +1,5 @@
+import { battlePlan, grade, spoils } from './episodes'
+import { equipped, potency } from './treasures'
 import {
   rule,
   clamp,
@@ -123,7 +125,17 @@ export function forceOf(w: World, p: Player, i: number, morale = 100, plan?: Pla
     plan: plan ?? s.plan,
     units: s.ids.map((id, pos) => {
       const { lv, rank, manual, ability, dress } = p.roster[id]
-      return { id, lv, rank, manual, ability, dress, hp: divide(s.troops, s.ids.length, pos) }
+      const equipment = equipped(p, id)
+      return {
+        id,
+        lv,
+        rank,
+        manual,
+        ability,
+        dress,
+        ...(equipment ? { equipment } : {}),
+        hp: divide(s.troops, s.ids.length, pos),
+      }
     }),
     buff:
       2 * p.built.college +
@@ -175,7 +187,14 @@ export function assault(p: Player, s: Team, plan: Plan) {
     34 +
     (plan === '冲车' ? 65 : 0) +
     p.tech[2] * 12 +
-    s.ids.reduce((n, id) => n + (heroes[id].arm === '盾' ? 19 : 8) + (p.roster[id].manual === 6 ? 20 : 0), 0)
+    s.ids.reduce(
+      (n, id) =>
+        n +
+        (heroes[id].arm === '盾' ? 19 : 8) +
+        (p.roster[id].manual === 6 ? 20 : 0) +
+        potency(equipped(p, id), '摧城'),
+      0,
+    )
   )
 }
 export function moraleAt(p: Player, cost: number) {
@@ -553,22 +572,25 @@ export function challenge(w: World, p: Player, a: Action): Reply {
   rule(s.troops >= 100, '请先补充兵力')
   const plan = choice(a.plan, plans)
   const practice = n < p.stage
+  const stratagem = a.stratagem === undefined ? 0 : integer(a.stratagem, 2)
   if (!practice) {
     rule(p.orders > 0, '军令不足')
     p.orders--
   }
   s.plan = plan
-  const f = forceOf(w, p, slot, 100, plan),
-    enemy = stageForce(n)
-  const fightScene = fight(
-    f,
-    enemy,
-    stageScene(n).weather,
-    stageScene(n).terrain,
-    seeded(mix(w.serial + 173 * n + w.seed)),
+  const { mine, foe, scene, chosen } = battlePlan(
+    n,
+    stratagem,
+    forceOf(w, p, slot, 100, plan),
+    stageForce(n),
+    stageScene(n),
   )
+  const fightScene = fight(mine, foe, scene.weather, scene.terrain, seeded(mix(w.serial + 173 * n + w.seed)))
   const won = fightScene.win
-  const loot = !practice && won ? stageReward(n) : {}
+  const loot: Cost = !practice && won ? stageReward(n) : {}
+  const merit = grade(fightScene)
+  const treasure = won ? spoils(p, n, merit, loot) : undefined
+  if (won) grant(p, loot)
   const xp = practice ? 0 : won ? 90 + 20 * n : 20
   if (!practice) {
     gainXp(p, s.ids, xp)
@@ -577,16 +599,26 @@ export function challenge(w: World, p: Player, a: Action): Reply {
       p.chapters.push(n)
       record(p, 'victory')
       record(p, 'campaign')
-      grant(p, loot)
       w.lords[p.id].stage = p.stage
     }
   }
-  const text = (practice ? '复盘演练' : won ? '首战告捷' : '暂且休整') + ' · 演武无实际兵损'
+  const text = [
+    practice ? '复盘演练' : won ? '破阵告捷' : '暂且休整',
+    chosen?.name,
+    merit ? merit + ' 星' : '',
+    treasure ? '获得' + treasure.name : '',
+    '演武无实际兵损',
+  ]
+    .filter(Boolean)
+    .join(' · ')
   return {
     text,
     report: addReport(w, p, {
       tile: w.lords[p.id].home,
       kind: stageNames[n][0],
+      merit,
+      stratagem,
+      ...(treasure ? { treasure: treasure.id } : {}),
       won,
       text,
       loot,

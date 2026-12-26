@@ -46,3 +46,32 @@ test('图鉴与游戏同源，全部普通及典藏画像可解码且无空白�
   assert.equal(seen.size, 2 * heroes.length)
   t.diagnostic(backs.length * 2 + ' 张图集，' + seen.size + ' 个不同画像区域')
 })
+
+test('二十四关场景和宝物图集逐格校验，画面独立且没有空白条目', async (t) => {
+  const signatures = new Set<string>()
+  const sheets = [...Array.from({ length: 8 }, (_, i) => 'epic' + (i + 1)), 'treasureA', 'treasureB']
+  for (const sheet of sheets) {
+    const atlas = sharp('public/art/' + sheet + '.webp'),
+      { width, height } = await atlas.metadata()
+    const cols = sheet.startsWith('epic') ? 1 : 4
+    assert.equal(width / height, cols === 1 ? 1 : 4 / 3)
+    assert.ok(height >= 1000)
+    const w = width / cols,
+      h = height / 3
+    for (let i = 0; i < 3 * cols; i++) {
+      const crop = await atlas
+        .clone()
+        .extract({ left: (i % cols) * w, top: Math.floor(i / cols) * h, width: w, height: h })
+        .resize(24, 12, { fit: 'fill' })
+        .greyscale()
+        .raw()
+        .toBuffer()
+      const sig = crop.toString('base64')
+      assert.ok(Math.max(...crop) - Math.min(...crop) > 32, sheet + ' 格 ' + i)
+      assert.ok(!signatures.has(sig))
+      signatures.add(sig)
+    }
+  }
+  assert.equal(signatures.size, 48)
+  t.diagnostic('10 张图集，48 个不同的战役场景和宝物')
+})

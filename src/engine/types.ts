@@ -70,7 +70,10 @@ export type Order = {
 export type Team = { ids: number[]; troops: number; plan: Plan; order?: Order; guard?: number }
 export type Departure = { lord: string; slot: number; face: number; order: Order }
 export type Weather = '晴' | '雨' | '雾' | '风'
+export type Equipment = { id: number; lv: number }
+export type Treasure = Equipment & { holder?: number }
 export type Unit = {
+  equipment?: Equipment
   id: number
   dress?: string
   lv: number
@@ -101,6 +104,9 @@ export type Battle = {
   reason: string
 }
 export type Report = {
+  treasure?: number
+  merit?: number
+  stratagem?: number
   id: number
   time: number
   tile: number
@@ -141,6 +147,8 @@ export type CampaignPlan = { tile: number; approach: '直取' | '稳进' }
 export type Lineup = { ids: number[]; plan: Plan }
 export type Draft = Lineup & { key: number; title: string }
 export type Player = {
+  treasures?: Treasure[]
+  merits?: number[]
   drafts?: Draft[]
   goal?: CampaignPlan
   id: string

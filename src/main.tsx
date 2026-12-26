@@ -18,6 +18,8 @@ import './styles/river.css'
 import './styles/drafts.css'
 import './styles/offline.css'
 import './styles/rivals.css'
+import './styles/treasures.css'
+import { Treasures } from './ui/Treasures'
 import { RivalBoard } from './ui/RivalBoard'
 import { River } from './ui/River'
 import { Frontier } from './ui/Frontier'
@@ -76,6 +78,8 @@ function ScreenView({ page }: { page: Screen }) {
       return <Reports />
     case 'battle':
       return <Battle />
+    case 'treasures':
+      return <Treasures />
     case 'river':
       return <River />
     case 'story':

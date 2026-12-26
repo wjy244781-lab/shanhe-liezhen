@@ -112,12 +112,25 @@ try {
   assert.equal((await b.poll()).players[b.id].stock.badge, baselineB + 12)
   assert.equal((await c.poll()).players[c.id].stock.badge, baselineC)
   assert.equal((await c.act(raid)).world.players[c.id].stock.badge, baselineC + 12)
+  const quest = { type: 'challenge', stage: 0, plan: '锋矢', slot: 0, stratagem: 1 },
+    storyKey = randomUUID()
+  const first = await c.act(quest, 200, storyKey)
+  assert.deepEqual((await c.act(quest, 200, storyKey)).reply, first.reply)
+  assert.equal(first.world.players[c.id].reports[0].treasure, 0)
+  await b.act({ type: 'equip', id: 0, hero: 0, from: -1, replace: -1 }, 400)
+  await c.act({ type: 'equip', id: 0, hero: 0, from: -1, replace: -1 })
+  const refine = { type: 'refine', id: 0, lv: 1 },
+    refineKey = randomUUID()
+  const [r1, r2] = await Promise.all([c.act(refine, 200, refineKey), c.act(refine, 200, refineKey)])
+  assert.deepEqual(r1.reply, r2.reply)
+  await c.act(refine, 400)
   const home = created.world.lords[a.id].home
   const order = await a.act({ type: 'march', kind: '征战', tile: home + 1, plan: '锋矢', slot: 0 })
   assert.equal(order.world.marches.length, 1)
   assert.equal((await b.poll()).marches[0].lord, a.id)
   await app.restart()
   const gw = await a.poll()
+  assert.deepEqual((await c.poll()).players[c.id].treasures, [{ id: 0, lv: 2, holder: 0 }])
   assert.equal(gw.players[a.id].stock.jade, balance + 1980)
   assert.equal((await a.act(raid, 200, unique)).world.river.records[a.id].attempts, 1)
   assert.equal(Object.values(gw.river.records).length, 3)
@@ -143,7 +156,7 @@ try {
   assert.equal(former.leagues[g].target, undefined)
   assert.ok(former.messages.some((x) => x.text === '南门有信'))
   console.log(
-    '多人联机通过 · 注册和回登、邀请、同盟审核和离盟权限、军令、私信隔离、推送、充值与招募重试、会战并发与补发、服务重启、跨账号观察行军与占地',
+    '多人联机通过 · 注册和回登、邀请、同盟审核和离盟权限、军令、私信隔离、推送、充值与招募重试、会战并发与补发、军议与宝物精炼重试、服务重启、跨账号观察行军与占地',
   )
 } finally {
   await app.close()

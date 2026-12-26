@@ -59,7 +59,7 @@ async function snap(p, n) {
   const overflow = await p.evaluate(() =>
     [
       ...document.querySelectorAll(
-        '.rivalBoard,.rivalRows,.rivalNumbers,.rivalName,.rivalTimes,.difficulty,.draftBook,.draftList,.draftRow,.draftSave,.draftDetails,.draftTrio,.draftFilter,.draftEnd,.riverPage,.riverPrep,.riverOrders,.fleetCover,.riverRewards,.riverCurrent,.riverRanking,.shipOptions,.riverGoal,.sorties,.prediction,.forecast,.simRow,.forecastFoot,.formHint,.frontierMap,.frontierSheet,.planSteps,.planOptions,.goalChip,.albumBody,.volumeList,.albumIntro,.albumSelect,.albumRewards,.folio,.battleStats,.statsGrid,.archiveBody,.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
+        '.meritIndex,.treasuryList,.treasureDetail,.treasureHero,.treasureBody,.treasureAttributes,.refineLine,.onBearer,.relicStep,.heroGear,.council,.councilFooter,.chapterActions,.chapterCouncil,.chapterTreasure,.bearerList,.bearerQuery,.finalBanner,.rivalBoard,.rivalRows,.rivalNumbers,.rivalName,.rivalTimes,.difficulty,.draftBook,.draftList,.draftRow,.draftSave,.draftDetails,.draftTrio,.draftFilter,.draftEnd,.riverPage,.riverPrep,.riverOrders,.fleetCover,.riverRewards,.riverCurrent,.riverRanking,.shipOptions,.riverGoal,.sorties,.prediction,.forecast,.simRow,.forecastFoot,.formHint,.frontierMap,.frontierSheet,.planSteps,.planOptions,.goalChip,.albumBody,.volumeList,.albumIntro,.albumSelect,.albumRewards,.folio,.battleStats,.statsGrid,.archiveBody,.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
       ),
     ]
       .filter(
@@ -562,6 +562,101 @@ async function army() {
   await p.close()
   console.log('营建点将台、连续研习、第二军编成与指定出征通过')
 }
+async function treasures() {
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+    [820, 390],
+    [360, 708],
+    [320, 640],
+  ]) {
+    const p = await open(width, height)
+    await btn(p, '单人征战').click()
+    await dock(p, 'story')
+    await snap(p, width + '-epic')
+    await btn(p, '战前军议').click()
+    await btn(p, '林间试弓').click()
+    await snap(p, width + '-council')
+    await btn(p, '采纳军议').click()
+    assert.match(await shown(p, '.chapterName p').innerText(), /林地 · 风/)
+    await btn(p, '阵型推演').click()
+    assert.match(await shown(p, '.prediction').innerText(), /林地 · 风/)
+    await p.keyboard.press('Escape')
+    await btn(p, '战前军议').click()
+    await btn(p, '分粮壮行').click()
+    await btn(p, '采纳军议').click()
+    await shown(p, '.campaignDetail .gold').click()
+    await btn(p, '跳过').click()
+    await shown(p, '.wonRelic').waitFor()
+    await snap(p, width + '-spoils')
+    const record = (await save(p)).players.lord
+    assert.equal(record.reports[0].stratagem, 1)
+    assert.equal(record.treasures[0].id, 0)
+    await shown(p, '.wonRelic').click()
+    assert.equal(await p.locator('.treasureGrid button').count(), 24)
+    await btn(p, '精炼').click()
+    await snap(p, width + '-refine')
+    await btn(p, '确认精炼').click()
+    assert.equal((await save(p)).players.lord.treasures[0].lv, 2)
+    await btn(p, '选择武将').click()
+    await p.getByLabel('查找武将').fill('赵云')
+    await btn(p, '选择赵云').click()
+    await btn(p, '确认佩戴').click()
+    await shown(p, '.bearerName').waitFor()
+    assert.equal((await save(p)).players.lord.treasures[0].holder, 0)
+    await shown(p, '.treasureHero h2').click()
+    assert.ok(await shown(p, '.treasury .panelTitle').evaluate((e) => e.clientWidth + 1 >= e.scrollWidth))
+    await snap(p, width + '-vault')
+    await shown(p, '.bearerName').click()
+    await shown(p, '.heroGear').scrollIntoViewIfNeeded()
+    assert.match(await shown(p, '.heroGear').innerText(), /桃园双结/)
+    await snap(p, width + '-heroGear')
+    await shown(p, '.heroGear').click()
+    await btn(p, '更换武将').click()
+    await btn(p, '选择诸葛亮').click()
+    await btn(p, '确认佩戴').click()
+    assert.equal((await save(p)).players.lord.treasures[0].holder, 2)
+    await btn(p, '万里江山图').click()
+    await snap(p, width + '-endRelic')
+    await btn(p, '前往列传').click()
+    await p.locator('.chapterName h2').filter({ hasText: '黄巾再起' }).waitFor()
+    await p.reload()
+    await btn(p, '继续征战').click()
+    await dock(p, 'more')
+    await btn(p, '宝物库').click()
+    assert.match(await shown(p, '.bearerName').innerText(), /诸葛亮/)
+    await btn(p, '卸下').click()
+    await btn(p, '确认卸下').click()
+    assert.deepEqual((await save(p)).players.lord.treasures, [{ id: 0, lv: 2 }])
+    await p.close()
+  }
+  // Exercise the legacy-save migration with a previously cleared campaign.
+  const legacy = createWorld('lord', '西陵客', Date.now(), 138, 'solo')
+  legacy.players.lord.stage = 24
+  legacy.players.lord.chapters = Array.from({ length: 24 }, (_, i) => i)
+  legacy.lords.lord.stage = 24
+  const full = await open(1440, 900)
+  await full.evaluate((snapshot) => localStorage.setItem('slz.local.1', JSON.stringify(snapshot)), legacy)
+  await full.reload()
+  await btn(full, '继续征战').click()
+  await dock(full, 'more')
+  await btn(full, '宝物库').click()
+  assert.equal(await full.locator('.treasureGrid button.owned').count(), 24)
+  await btn(full, '赤羽扇').click()
+  await snap(full, '1440-vault-full')
+  await btn(full, '复盘补星').click()
+  assert.equal(await shown(full, '.chapterName h2').innerText(), '桃园结义')
+  await btn(full, '返回').click()
+  await btn(full, '万里江山图').click()
+  await shown(full, '.treasureOrigin').click()
+  await btn(full, '战前军议').click()
+  await btn(full, '传檄诸军').click()
+  await snap(full, '1440-epilogue')
+  await full.close()
+  console.log(
+    '山河秘藏通过 · 5 种窗口的列传、军议与推演一致、首通领取、精炼、佩戴、详情、调将、追溯来源、续档与卸下',
+  )
+}
 async function rivals() {
   for (const [w, h, level] of [
     [1440, 900, '鏖兵'],
@@ -876,6 +971,7 @@ try {
     solo: stockSite,
     archives,
     rivals,
+    treasures,
     army,
     frontier,
     forecasts,

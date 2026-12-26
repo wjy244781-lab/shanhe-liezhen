@@ -1,3 +1,4 @@
+import { inheritTreasures } from './treasures'
 import {
   type Difficulty,
   seeded,
@@ -227,10 +228,13 @@ export function nextSeason(w: World, id: string) {
   for (const l of Object.values(w.lords)) {
     const before = w.players[l.id],
       p = (w.players[l.id] = initPlayer(l.id, w.now))
+    inheritTreasures(before)
     for (const k of [
       'roster',
       'albums',
       'drafts',
+      'treasures',
+      'merits',
       'medals',
       'pity',
       'lucky',
@@ -259,7 +263,7 @@ export function nextSeason(w: World, id: string) {
     w.land[l.home] = { by: l.id, fort: 0, develop: 0, since: w.now, until: 0 }
     recalc(w, p)
   }
-  notice(w, '新一季开启，保留武将、外观、进阶、战法、同盟和珍贵货币。')
+  notice(w, '新一季开启，保留武将、宝物、外观、进阶、战法、同盟和珍贵货币。')
   return '第 ' + w.season + ' 季已开启'
 }
 function syncOrders(w: World) {
@@ -278,6 +282,7 @@ export function sync(w: World) {
 }
 /** 以事件时刻推进，先结算到期命令再计算下一段产量。离线跨期只追赶有限的 AI 行动。 */
 export function advance(w: World, now: number) {
+  for (const p of Object.values(w.players)) if (p.stage && (!p.treasures || !p.merits)) inheritTreasures(p)
   if (now <= w.now) return false
   const elapsed = now - w.now
   const accrueUntil = w.now + 8 * hour

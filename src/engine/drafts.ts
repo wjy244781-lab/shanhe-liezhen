@@ -1,3 +1,4 @@
+import { equipped, potency } from './treasures'
 import { forceValue, plans, rating } from './battle'
 import { assault, forceOf } from './war'
 import { officerLimit } from './economy'
@@ -74,7 +75,8 @@ export function suggest(p: Player, slot: number, anchor?: number): Lineup[] {
     const o = p.roster[id],
       h = heroes[id],
       cap = officerLimit(p, id)
-    const { atk, def, wit, spd } = rating({ id, hp: cap, ...o })
+    const equipment = equipped(p, id)
+    const { atk, def, wit, spd } = rating({ id, hp: cap, ...o, equipment })
     const base =
       (0.52 * Math.max(atk, wit) + 0.34 * def + 0.14 * spd) * (1 + o.ability * 0.022 + (o.manual ? 0.09 : 0))
     const main = h.role === '谋略' || h.role === '辅佐' ? wit : atk
@@ -82,7 +84,7 @@ export function suggest(p: Player, slot: number, anchor?: number): Lineup[] {
       锋矢: atk * 0.46 + (h.role === '骁勇' ? 12 : 0),
       方圆: def * 0.42 + (h.role === '辅佐' ? 14 : 0),
       雁行: wit * 0.4 + (h.arm === '弓' ? 18 : 0),
-      冲车: (h.arm === '盾' ? 36 : 0) + (o.manual === 6 ? 56 : 0),
+      冲车: (h.arm === '盾' ? 36 : 0) + (o.manual === 6 ? 56 : 0) + potency(equipment, '摧城') * 2,
       奇袭: spd * 0.43 + atk * 0.1 + (o.manual === 4 ? 14 : 0),
     }
     return {
