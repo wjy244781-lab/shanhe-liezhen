@@ -74,6 +74,11 @@ export function recalc(w: World, p: Player) {
     )
 }
 export function updateClaimant(w: World) {
+  if (w.finished) {
+    w.holdAt = 0
+    delete w.claimant
+    return
+  }
   const key = w.land[throne]?.by
   const owner = key && w.lords[key]
   const eligible = owner

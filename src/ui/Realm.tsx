@@ -28,7 +28,9 @@ import { tiles, throne, zones, seasonNames, ally } from '../engine/map'
 import { seasonLength, onlineLimit } from '../engine/world'
 import { guildMembers, guildPower } from '../engine/guild'
 import { quests, dailies, progress, dailyGift, availableQuests } from '../engine/economy'
-import { client, exportSave, validateSolo } from '../client'
+import { client } from '../client'
+import { downloadSave as exportSave } from '../archives'
+import { readSaveFile } from '../engine/save'
 import { goTask } from './tasks'
 import {
   Btn,
@@ -432,8 +434,7 @@ export function Settings() {
   async function importFile(file?: File) {
     if (!file) return
     try {
-      if (file.size > 8000000) throw new Error('存档过大')
-      const data = validateSolo(JSON.parse(await file.text()))
+      const data = await readSaveFile(file)
       confirm(
         '导入存档',
         '以「' + data.lords.lord.name + '」的单人战局覆盖当前存档。建议先导出备份。',
@@ -499,9 +500,9 @@ export function Settings() {
         </div>
         {!code ? (
           <>
-            <Heading title="单人存档" />
+            <Heading title={'单人存档 · 卷' + client.slot} />
             <p className="hint">
-              浏览器自动保存当前进度。清除站点数据或迁移设备前请下载备份。联机进度独立保存在服务器。
+              当前卷自动保存。返回标题打开「征战存档」可另选州郡开局，或切换其他卷。迁移前请下载备份。
             </p>
             <div className="row wrap">
               <Btn onClick={() => exportSave(w)}>

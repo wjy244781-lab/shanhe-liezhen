@@ -1,3 +1,4 @@
+import { tiles, spawnOptions, startZone } from '../src/engine/map'
 import { version } from '../package.json'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { DatabaseSync } from 'node:sqlite'
@@ -8,7 +9,16 @@ import { mkdirSync, statSync, createReadStream } from 'node:fs'
 import { extname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { rule, words, type World, type Action } from '../src/engine/types'
-import { createWorld, addPlayer, view, advance, sync, maxHumans, onlineLimit } from '../src/engine/world'
+import {
+  createWorld,
+  addPlayer,
+  view,
+  advance,
+  sync,
+  maxHumans,
+  onlineLimit,
+  availableBases,
+} from '../src/engine/world'
 import { transact } from '../src/engine/game'
 
 const root = resolve(fileURLToPath(new URL('./web', import.meta.url)))
@@ -143,6 +153,13 @@ function auth(req: IncomingMessage) {
   )
   if (row) return { id: String(row.id), name: String(row.name), h }
 }
+function pickBase(zone: unknown, w?: World) {
+  if (zone === undefined) return undefined
+  rule(typeof zone === 'number' && startZone.includes(zone), '请选择可起兵的州郡')
+  const base = (w ? availableBases(w) : spawnOptions).find((i) => tiles[i].zone === zone)
+  rule(base !== undefined, '该州没有空位，请换一州或选择自动分配')
+  return base
+}
 async function api(req: IncomingMessage, res: ServerResponse, path: string, url: URL) {
   const ip = req.socket.remoteAddress || 'local'
   const user = auth(req)
@@ -212,7 +229,7 @@ async function api(req: IncomingMessage, res: ServerResponse, path: string, url:
     const code = randomBytes(4).toString('hex').toUpperCase()
     const title = words(b.title, 16),
       name = words(b.name, 10)
-    const w = createWorld(id, name, Date.now(), randomInt(0x100000000), 'online', title)
+    const w = createWorld(id, name, Date.now(), randomInt(0x100000000), 'online', title, pickBase(b.zone))
     tx(() => {
       write('INSERT INTO room VALUES(?,?,?,?,?)', code, title, id, w.now, JSON.stringify(w))
       write('INSERT INTO member VALUES(?,?)', id, code)
@@ -233,7 +250,7 @@ async function api(req: IncomingMessage, res: ServerResponse, path: string, url:
     if (path === 'join' && !member) {
       rule(onlineLimit(w) < maxHumans, '战局已满')
       rule(list(id).length < 20, '最多参与 20 个战局')
-      addPlayer(w, id, words(b.name, 10))
+      addPlayer(w, id, words(b.name, 10), pickBase(b.zone, w))
       sync(w)
       write('INSERT INTO member VALUES(?,?)', id, code)
     }

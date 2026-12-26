@@ -334,3 +334,19 @@
 .teamRoster .filterBar select {
   padding: 6px 8px;
 }
+.heroInfo .trainingLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.trainingLine .btn {
+  padding: 8px 12px;
+}
+@media (max-width: 500px) {
+  .trainingLine .btn {
+    font-size: 14px;
+    padding: 7px 9px;
+  }
+}

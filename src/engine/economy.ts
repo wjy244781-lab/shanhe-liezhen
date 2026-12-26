@@ -1,4 +1,4 @@
-import { tiles, throne, weather } from './map'
+import { tiles, throne, weather, wetDuration } from './map'
 import { heroes } from './roster'
 import {
   rule,
@@ -94,6 +94,18 @@ export const maxSkill = 10
 export function trainCost(h: Officer): Cost {
   return { coin: 60 + h.lv * 30, book: 1 + Math.floor(h.lv / 8) }
 }
+export function trainingBundle(p: Player, h: Officer) {
+  let n = 0
+  let coin = 0,
+    book = 0
+  for (; n < 5 && h.lv + n < maxLevel; n++) {
+    const fee = trainCost({ ...h, lv: h.lv + n })
+    if (p.stock.coin < coin + fee.coin! || p.stock.book < book + fee.book!) break
+    coin += fee.coin!
+    book += fee.book!
+  }
+  return { n, cost: { coin, book } }
+}
 export const tuition = (h: Officer): Cost => ({ book: 3 * h.ability, coin: 180 * h.ability })
 export const officerLimit = (p: Player, id: number) =>
   410 + 145 * p.built.barracks + 34 * p.roster[id].lv + p.roster[id].rank * 42
@@ -150,7 +162,7 @@ export function harvest(t: Tile, dev = 0) {
       ? Math.round((14 + 8 * t.lv) * (1 + dev * 0.4))
       : Math.round((36 + 24 * t.lv) * (1 + dev * 0.4))
 }
-export function income(w: World, p: Player) {
+export function income(w: World, p: Player, rain = weather(w) === '雨') {
   const l = w.lords[p.id],
     lvl = w.leagues[l.guild]?.tech ?? 0
   const out: Record<Stock, number> = { grain: 280, wood: 230, stone: 220, iron: 160, coin: 100 }
@@ -161,7 +173,7 @@ export function income(w: World, p: Player) {
   for (const t of holdings(w, p.id)) if (t.id !== l.home) out[t.produce] += harvest(t, w.land[t.id].develop)
   for (const k of goods) {
     let f = 1 + lvl * 0.04 + (k === 'coin' ? 0 : p.tech[0] * 0.06)
-    if (weather(w) === '雨' && k === 'grain') f += 0.25
+    if (rain && k === 'grain') f += 0.25
     if (w.season % 3 === 2 && k === 'iron') f += 0.35
     out[k] = Math.round(out[k] * f)
   }
@@ -169,8 +181,10 @@ export function income(w: World, p: Player) {
 }
 export function accrue(w: World, p: Player, ms: number) {
   if (ms <= 0) return
-  const inc = income(w, p),
+  const rain = wetDuration(w, ms)
+  const inc = income(w, p, rain === ms),
     cap = storage(p)
+  if (rain > 0 && rain < ms) inc.grain += ((income(w, p, true).grain - inc.grain) * rain) / ms
   for (const k of goods) {
     const limit = k === 'coin' ? 1000000 : cap
     if (p.stock[k] < limit) p.stock[k] = Math.min(limit, p.stock[k] + (inc[k] * ms) / 60000)

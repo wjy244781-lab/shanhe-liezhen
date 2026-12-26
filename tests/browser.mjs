@@ -28,12 +28,13 @@ const close = async (page) => btn(page, '关闭').click()
 const dock = async (page, item) => shown(page, '.dockBtn.' + item).click()
 const save = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('slz.local.1')))
 async function open(w, h, url = service.url) {
-  const p = await browser.newPage({
+  const browserContext = await browser.newContext({
     viewport: { width: w, height: h },
     locale: 'zh-CN',
     isMobile: w <= 850,
     hasTouch: w <= 850,
   })
+  const p = await browserContext.newPage()
   p.setDefaultTimeout(9500)
   p.on('pageerror', (e) => failures.push('page: ' + String(e)))
   p.on('response', (r) => {
@@ -54,7 +55,7 @@ async function snap(p, n) {
   const overflow = await p.evaluate(() =>
     [
       ...document.querySelectorAll(
-        '.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
+        '.archiveBody,.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
       ),
     ]
       .filter(
@@ -90,6 +91,10 @@ async function stockSite() {
   await btn(p, '前往主线').click()
   await btn(p, '出征').click()
   await snap(p, '04-march')
+  await btn(p, '路线').click()
+  await snap(p, '18-path')
+  await p.keyboard.press('Escape')
+  await p.locator('.routeBrief').waitFor({ state: 'hidden' })
   await btn(p, '确认征战').click()
   assert.equal((await save(p)).players.lord.teams[0].order.kind, '征战')
   await snap(p, '05-route')
@@ -192,6 +197,114 @@ async function stockSite() {
     '单人浏览器流程通过 · 地图、城建、行军、军务、战报、招募、图鉴、衣装、编队、商行、列传、同盟、导出、导入、续玩',
   )
 }
+async function army() {
+  const p = await open(1440, 900)
+  await btn(p, '单人征战').click()
+  await dock(p, 'city')
+  await p.locator('.buildingGrid button').filter({ hasText: '点将台' }).click()
+  await btn(p, '开始营建').click()
+  await name(p, '工期').click()
+  await shown(p, '.research .gold').click()
+  await shown(p, '.askBox .gold').click()
+  await close(p)
+  await dock(p, 'heroes')
+  await btn(p, '赵云').click()
+  await btn(p, '连升 5 级').click()
+  await btn(p, '确认升级').click()
+  assert.equal((await save(p)).players.lord.roster[0].lv, 6)
+  await close(p)
+  await dock(p, 'team')
+  await p.locator('.troopChoice button').nth(1).click()
+  await btn(p, '编队').click()
+  for (const id of ['关平', '关兴', '张苞']) await btn(p, id).click()
+  await btn(p, '保存编队').click()
+  await btn(p, '前往出征').click()
+  await btn(p, '出征').click()
+  assert.match(await p.locator('.march .troopChoice .active').innerText(), /第二军/)
+  await btn(p, '确认征战').click()
+  const teams = (await save(p)).players.lord.teams
+  assert.equal(teams[0].order, undefined)
+  assert.equal(teams[1].order.kind, '征战')
+  await p.close()
+  console.log('营建点将台、连续研习、第二军编成与指定出征通过')
+}
+async function archives() {
+  const p = await open(1440, 900)
+  const archive = async () => btn(p, '征战存档').click()
+  const exit = async () => {
+    await btn(p, '设置').click()
+    await btn(p, '保存并返回标题').click()
+  }
+  const raw = (key) => p.evaluate((k) => localStorage.getItem(k), key)
+  await btn(p, '单人征战').click()
+  await p.locator('.board').waitFor()
+  const first = await save(p)
+  await exit()
+  await archive()
+  await btn(p, '卷二').click()
+  await btn(p, '益州').click()
+  await p.getByLabel('主公名号').fill('星落')
+  await snap(p, '15-origins')
+  await btn(p, '在此起兵').click()
+  await p.locator('.board').waitFor()
+  const second = JSON.parse(await raw('slz.local.2'))
+  assert.equal(second.lords.lord.name, '星落')
+  assert.equal(
+    Math.floor(second.lords.lord.home / 1080) * 3 + Math.floor((second.lords.lord.home % 54) / 18),
+    6,
+  )
+  assert.equal(first.seed, (await save(p)).seed)
+  await exit()
+  await archive()
+  await snap(p, '16-archives')
+  await btn(p, '另起新局').click()
+  await btn(p, '在此起兵').click()
+  await btn(p, '取消').click()
+  assert.equal(second.seed, JSON.parse(await raw('slz.local.2')).seed)
+  await btn(p, '在此起兵').click()
+  await btn(p, '确认替换').click()
+  await p.locator('.board').waitFor()
+  assert.equal(second.seed, JSON.parse(await raw('slz.local.2.backup')).seed)
+  await exit()
+  await p.evaluate(() => localStorage.setItem('slz.local.2', '{"invalid":true}'))
+  await btn(p, '继续征战').click()
+  await btn(p, '恢复备份').click()
+  await btn(p, '确认替换').click()
+  await p.locator('.board').waitFor()
+  assert.equal(second.seed, JSON.parse(await raw('slz.local.2')).seed)
+  const q = await p.context().newPage()
+  await q.goto(service.url)
+  await btn(q, '继续征战').click()
+  await q.locator('.board').waitFor()
+  await p.locator('.entrance').first().waitFor()
+  await q.close()
+  await p.setViewportSize({ width: 390, height: 844 })
+  await archive()
+  await btn(p, '卷三').click()
+  await snap(p, '17-origins-phone')
+  await p
+    .locator('.archiveBody input[type=file]')
+    .setInputFiles({ name: 'wrong.json', mimeType: 'application/json', buffer: Buffer.from('{"invalid":1}') })
+  await p.locator('.archiveBody [role=alert]').waitFor()
+  assert.equal(await raw('slz.local.3'), null)
+  await p
+    .locator('.archiveBody input[type=file]')
+    .setInputFiles({
+      name: 'first.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(first)),
+    })
+  await p.locator('.board').waitFor()
+  assert.equal(JSON.parse(await raw('slz.local.3')).seed, first.seed)
+  await exit()
+  await archive()
+  await btn(p, '卷一').click()
+  await btn(p, '进入此卷').click()
+  assert.equal(await raw('slz.recent'), '1')
+  assert.equal(JSON.parse(await raw('slz.local.2')).seed, second.seed)
+  await p.close()
+  console.log('三卷独立、选州起兵、覆盖确认、损坏恢复、跨窗口接管和手机导入通过')
+}
 async function mobile(w, h) {
   const url = pathToFileURL(resolve('dist/web/index.html')).toString()
   const p = await open(w, h, url)
@@ -206,6 +319,9 @@ async function mobile(w, h) {
   await btn(p, '前往主线').tap()
   await btn(p, '出征').tap()
   await snap(p, w + '-march')
+  await btn(p, '路线').tap()
+  await snap(p, w + '-preview')
+  await p.locator('.drawer header button').tap()
   await close(p)
   for (const page of ['heroes', 'team', 'shop', 'guild', 'story', 'draw', 'more']) {
     await dock(p, page)
@@ -271,10 +387,16 @@ async function online() {
 }
 try {
   service = await serverHarness()
-  await stockSite()
-  await mobile(390, 844)
-  await mobile(820, 390)
-  await online()
+  const cases = {
+    solo: stockSite,
+    archives,
+    army,
+    portrait: () => mobile(390, 844),
+    landscape: () => mobile(820, 390),
+    online,
+  }
+  for (const [name, run] of Object.entries(cases))
+    if (process.argv.length <= 2 || process.argv.slice(2).includes(name)) await run()
   assert.deepEqual(failures, [])
 } catch (e) {
   for (const c of browser.contexts())

@@ -1,3 +1,4 @@
+import { validateSolo } from '../src/engine/save'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Play } from './simulation'
@@ -117,6 +118,7 @@ test('仅通过正常指令推进，零模拟充值通关列传、占领三城�
   for (const target of ['npc0', 'npc3', 'npc4']) g.act({ type: 'enlist', target })
   for (const guild of Object.values(g.w.leagues))
     if (guild.owner !== 'lord') g.act({ type: 'treaty', target: guild.id })
+  validateSolo(JSON.parse(JSON.stringify(g.w)))
   let sorties = 0
   for (const name of ['长沙', '江陵', '洛阳']) {
     const goal = towns.find((c) => c.name === name)!.id
@@ -130,6 +132,7 @@ test('仅通过正常指令推进，零模拟充值通关列传、占领三城�
         fill()
         const plan: Plan = tiles[tile].town ? '冲车' : '奇袭'
         const report = g.march(tile, '征战', plan)
+        validateSolo(JSON.parse(JSON.stringify(g.w)))
         sorties++
         if (!report.won && j > 5) t.diagnostic(name + ' ' + tile + ' ' + report.text)
       }
@@ -166,7 +169,9 @@ test('仅通过正常指令推进，零模拟充值通关列传、占领三城�
   )
   assert.throws(() => g.act({ type: 'train', id: 0 }), /结算/)
   const purse = g.p.stock.jade
+  validateSolo(JSON.parse(JSON.stringify(g.w)))
   g.act({ type: 'nextSeason' })
+  validateSolo(JSON.parse(JSON.stringify(g.w)))
   assert.equal(g.w.season, 2)
   assert.equal(g.l.lands, 1)
   assert.equal(g.p.stock.jade, purse)

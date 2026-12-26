@@ -1,16 +1,10 @@
+import { hasSave, activeSlot } from '../archives'
+import { Archives } from './Archives'
+import { startZone, zones } from '../engine/map'
 import { version } from '../../package.json'
 import { useState, useEffect, type FormEvent } from 'react'
-import { Volume2, VolumeX, ChevronRight, FileUp, LogOut, BookOpen } from 'lucide-react'
-import {
-  client,
-  hasSave,
-  request,
-  errorMessage,
-  type Session,
-  type Account,
-  filePlay,
-  validateSolo,
-} from '../client'
+import { Volume2, VolumeX, ChevronRight, LibraryBig, LogOut, BookOpen } from 'lucide-react'
+import { client, request, errorMessage, type Session, type Account, filePlay } from '../client'
 import { type Prefs } from '../sound'
 import { Btn, IconBtn, Drawer, Tag } from './shared'
 
@@ -52,6 +46,8 @@ export function Lobby({
     [code, setCode] = useState('')
   const [pending, setPending] = useState(false),
     [error, err] = useState('')
+  const [archives, manage] = useState(false)
+  const [region, choose] = useState('')
   const save = hasSave()
   useEffect(() => {
     if (online && !filePlay)
@@ -76,6 +72,7 @@ export function Lobby({
       client.startSolo()
     } catch (e) {
       toast(errorMessage(e))
+      manage(true)
     }
   }
   function enter(path: 'join' | 'create', room?: string) {
@@ -84,6 +81,7 @@ export function Lobby({
         title,
         name: name || account.name?.slice(0, 10),
         code: room || code.trim(),
+        zone: region === '' ? undefined : Number(region),
       })
       client.startOnline(s)
     })
@@ -94,13 +92,6 @@ export function Lobby({
       login(await request<Account>(reg ? 'register' : 'login', { name: user, password: secret }))
       setSecret('')
     })
-  }
-  function upload(file?: File) {
-    if (file && file.size < 8000000)
-      file
-        .text()
-        .then((txt) => client.startSolo('', true, validateSolo(JSON.parse(txt))))
-        .catch(() => toast('存档有误，未予导入'))
   }
   return (
     <main className="lobby">
@@ -153,12 +144,13 @@ export function Lobby({
             <i />
           </button>
         </div>
-        {save && (
-          <div className="saveHint">
-            <i /> 本机存档 · 自动保存
-          </div>
-        )}
+        <button className="saveHint" onClick={() => manage(true)} aria-label="征战存档">
+          <LibraryBig size={16} />
+          {save ? '卷' + ['', '一', '二', '三'][activeSlot()] + ' · 征战存档' : '自选起兵州 · 征战存档'}
+          <ChevronRight size={14} />
+        </button>
       </div>
+      {archives && <Archives close={() => manage(false)} />}
       <footer className="lobbyFoot">
         <span>山河列阵　V{version}</span>
         <span>虚拟充值 · 无真实支付</span>
@@ -168,7 +160,7 @@ export function Lobby({
           <div className="textBlock">
             <h3>单人征战</h3>
             <p>
-              从荆州起兵。点击主城旁的田地，派第一军出征。占地获得持续产出，回城补兵后沿相邻领地推进。取得三座城关（含洛阳）并守住洛阳两分钟即可定鼎。
+              默认从荆州起兵，也可在「征战存档」自选州郡。点击主城旁的田地，派第一军出征。占地获得持续产出，回城补兵后沿相邻领地推进。取得三座城关（含洛阳）并守住洛阳两分钟即可定鼎。
             </p>
             <h3>联机征战</h3>
             <p>
@@ -178,13 +170,14 @@ export function Lobby({
             <p>
               拖动沙盘，双指或滚轮缩放。使用小地图查找地块。在主公设置中调整音画、导出本机存档或返回标题。
             </p>
-            {!save && (
-              <label className="btn">
-                <FileUp size={16} />
-                导入单人存档
-                <input hidden type="file" accept=".json" onChange={(e) => upload(e.target.files?.[0])} />
-              </label>
-            )}
+            <Btn
+              onClick={() => {
+                guide(false)
+                manage(true)
+              }}
+            >
+              征战存档与导入
+            </Btn>
           </div>
         </Drawer>
       )}
@@ -280,6 +273,17 @@ export function Lobby({
                   maxLength={10}
                   onChange={(e) => setName(e.target.value)}
                 />
+              </label>
+              <label>
+                起兵州郡
+                <select aria-label="联机起兵州" value={region} onChange={(e) => choose(e.target.value)}>
+                  <option value="">自动选择空位</option>
+                  {startZone.map((z) => (
+                    <option key={z} value={z}>
+                      {zones[z]}
+                    </option>
+                  ))}
+                </select>
               </label>
               <div className="row">
                 <input

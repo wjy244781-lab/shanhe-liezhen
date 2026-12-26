@@ -10,12 +10,14 @@
 
 从 Releases 下载文件名以 `shanhe-liezhen-v` 开头的游戏 ZIP 并完整解压。GitHub 自动打包的 Source code 需要另行构建。
 
-- **单人**　在新版 Chrome 或 Edge 打开 `web/index.html`。点击「单人征战」。第一军已经就绪，可以点左侧主线箭头选择第一块地。进度保存在浏览器。移动目录或升级前从「设置」导出存档。
+- **单人**　在新版 Chrome 或 Edge 打开 `web/index.html`。点击「单人征战」，或从「征战存档」选择三卷中的一卷并自选起兵州。第一军已经就绪，可以点左侧主线箭头选择第一块地。进度保存在浏览器。移动目录或升级前从「设置」导出存档。
 - **联机**　服务器需要 Node.js 22.14 或更新版本。运行包内 `start.cmd`、`./start.sh` 或 `node server.mjs`，访问 [本机游戏](http://127.0.0.1:4180/)，注册后创建或加入战局。与其他设备联机见[部署说明](docs/OPERATIONS.md)。
 
 ## 实际画面
 
 ![九州地图](docs/screens/02-world.jpg)
+
+[择地起兵](docs/screens/15-origins.jpg) · [行军路线预览](docs/screens/18-path.jpg)
 
 | 主城营建 | 十连招募 |
 | --- | --- |

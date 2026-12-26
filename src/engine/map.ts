@@ -26,7 +26,7 @@ const places = [
 export const seat = (zone: number) => tileID((zone % 3) * BW + 8, Math.floor(zone / 3) * BH + 10)
 export const throne = seat(4)
 export const startZone = [7, 0, 2, 6, 8, 1, 3, 5]
-export const starts = [7, 0, 2, 6, 8, 1, 3, 5].map((z) => seat(z) + 1)
+export const starts = startZone.map((z) => seat(z) + 1)
 const river = [
   0.233, 0.293, 0.32, 0.304, 0.251, 0.246, 0.288, 0.233, 0.205, 0.21, 0.186, 0.144, 0.151, 0.175, 0.245,
   0.275, 0.272, 0.241, 0.203, 0.195, 0.226, 0.236, 0.2, 0.163,
@@ -205,8 +205,18 @@ export function route(w: World, by: string, start: number, end: number) {
   return null
 }
 export const seasonNames = ['风起河洛', '烽火连城', '九州归心']
-export function weather(w: World): Weather {
-  return (['晴', '风', '晴', '雾', '晴', '雨'] as const)[Math.floor((w.now - w.start) / 240000) % 6]
+export const weatherSpan = 240000
+export const climates: Weather[] = ['晴', '风', '晴', '雾', '晴', '雨']
+export function weather(w: World, time = w.now): Weather {
+  return climates[Math.floor((time - w.start) / weatherSpan) % climates.length]
+}
+// Integral of rain duration over the season clock. No four-minute loops for a long absence.
+export function wetDuration(w: World, ms: number) {
+  const cycle = weatherSpan * climates.length
+  const wet = (t: number) =>
+    Math.floor(t / cycle) * weatherSpan + Math.max(0, (t % cycle) - (cycle - weatherSpan))
+  const offset = w.now - w.start
+  return wet(offset + ms) - wet(offset)
 }
 export const mapLabel = (t: Tile) =>
   zones[t.zone] + ' · ' + t.name + ' (' + (t.x + 1) + ', ' + (t.y + 1) + ')'

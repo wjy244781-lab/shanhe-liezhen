@@ -1,0 +1,344 @@
+/** Import is a trust boundary. Validate events before running the offline clock.
+ * A save is a plain, versioned snapshot. Derived map overlays are rebuilt. */
+import {
+  own,
+  rule,
+  type World,
+  type Player,
+  type Force,
+  type Cost,
+  type Order,
+  type Tally,
+  type Battle,
+} from './types'
+import { maxLevel, maxSkill, maxOrders, buildingIds, moneyKeys, stageNames, dailies, quests } from './economy'
+import { plans } from './battle'
+import { techniques, heroes } from './roster'
+import { spawnOptions, tiles } from './map'
+import { soloId, sync } from './world'
+import { tasks } from './war'
+
+export const saveBytes = 8000000
+const num = (n: number, max = Number.MAX_SAFE_INTEGER, min = 0) =>
+  Number.isSafeInteger(n) && n >= min && n <= max
+const positive = (v: number) => Number.isFinite(v) && v >= 0 && v <= Number.MAX_SAFE_INTEGER
+const str = (v: string, max = 512) => typeof v === 'string' && v.length <= max
+const list = <T>(a: T[], max: number, min = 0) => Array.isArray(a) && a.length >= min && a.length <= max
+const record = (o: unknown) => o !== null && typeof o === 'object' && !Array.isArray(o)
+const keys = (o: object, max: number) => record(o) && Object.keys(o).length <= max
+const hero = (i: number) => num(i, heroes.length - 1)
+const tile = (i: number) => num(i, tiles.length - 1)
+const passable = (i: number) => tile(i) && !tiles[i].blocked
+const tileKey = (k: string) => String(Number(k)) === k && tile(Number(k))
+const at = (t: number) => num(t, 8640000000000000)
+const cost = (o: Cost) =>
+  keys(o, moneyKeys.length) &&
+  Object.entries(o).every(([k, n]) => moneyKeys.some((v) => v === k) && positive(n))
+const indexList = (a: number[], size: number) =>
+  list(a, size) && a.every((i) => num(i, size - 1)) && new Set(a).size === a.length
+const timed = (n: { time: number; text: string }) => at(n.time) && str(n.text)
+const tally = (t: Tally) =>
+  num(t.season) && at(t.time) && str(t.victor) && str(t.alliance) && str(t.cause) && num(t.score)
+const counter = (o: object) => keys(o, 64) && Object.values(o).every((n) => num(n))
+const validIds = (v: number) => num(v, techniques.length - 1)
+function checkOrder(o: Order, now: number) {
+  return (
+    [...tasks, '归营'].includes(o.kind) &&
+    plans.includes(o.plan) &&
+    passable(o.to) &&
+    passable(o.from) &&
+    list(o.path, tiles.length, 1) &&
+    o.path.every(passable) &&
+    o.path[0] === o.from &&
+    o.path.at(-1) === o.to &&
+    at(o.begin) &&
+    at(o.end) &&
+    o.begin <= now &&
+    o.end > now &&
+    o.end - o.begin < 86400000 &&
+    positive(o.cost)
+  )
+}
+function force(f: Force) {
+  return (
+    str(f.name) &&
+    plans.includes(f.plan) &&
+    list(f.units, 3, 1) &&
+    positive(f.morale) &&
+    positive(f.buff) &&
+    f.units.every(
+      (u) =>
+        hero(u.id) &&
+        num(u.hp) &&
+        num(u.lv, 60, 1) &&
+        num(u.rank, 5) &&
+        num(u.ability, 12, 1) &&
+        validIds(u.manual),
+    )
+  )
+}
+function battle(b: Battle) {
+  if (!force(b.left) || !force(b.right)) return false
+  const valid = (i: number) => num(i, 5) && !!(i < 3 ? b.left : b.right).units[i % 3]
+  return (
+    typeof b.win === 'boolean' &&
+    num(b.leftHp) &&
+    num(b.rightHp) &&
+    str(b.reason) &&
+    str(b.terrain) &&
+    ['晴', '雾', '雨', '风'].includes(b.weather) &&
+    list(b.rounds, 256) &&
+    b.rounds.every(
+      (r) =>
+        num(r.round, 10) &&
+        valid(r.actor) &&
+        str(r.title) &&
+        list(r.hits, 24) &&
+        r.hits.every(
+          (h) =>
+            valid(h.to) &&
+            Number.isSafeInteger(h.amt) &&
+            (h.shield === undefined || Number.isSafeInteger(h.shield)) &&
+            (h.note === undefined || str(h.note)),
+        ),
+    )
+  )
+}
+function checkPlayer(w: World, p: Player) {
+  const l = w.lords[p.id]
+  rule(
+    l &&
+      l.id === p.id &&
+      l.bot === (p.id !== soloId) &&
+      str(l.name, 10) &&
+      str(l.bio, 50) &&
+      hero(l.avatar) &&
+      num(l.honor) &&
+      at(l.peace) &&
+      spawnOptions.includes(l.home) &&
+      w.land[l.home]?.by === p.id,
+    '主公资料有误',
+  )
+  rule(l.guild === '' || (str(l.guild) && own(w.leagues, l.guild)), '同盟关系有误')
+  rule(
+    cost(p.stock) &&
+      moneyKeys.every((k) => positive(p.stock[k])) &&
+      buildingIds.every((k) => num(p.built[k], 10, 1)) &&
+      list(p.tech, 5, 5) &&
+      p.tech.every((n) => num(n, 5)) &&
+      positive(p.reserve) &&
+      num(p.orders, maxOrders) &&
+      at(p.ordersAt) &&
+      p.ordersAt <= w.now,
+    '府库资料有误',
+  )
+  rule(
+    list(p.works, 3) &&
+      new Set(p.works.map((b) => b.kind)).size === p.works.length &&
+      p.works.every(
+        (b) =>
+          buildingIds.includes(b.kind) &&
+          p.built[b.kind] < 10 &&
+          at(b.start) &&
+          at(b.ends) &&
+          b.start <= w.now &&
+          b.ends > w.now &&
+          b.ends - b.start <= 86400000 &&
+          cost(b.cost),
+      ),
+    '营建队列有误',
+  )
+  rule(
+    keys(p.roster, heroes.length) &&
+      p.roster[l.avatar] &&
+      Object.entries(p.roster).every(
+        ([id, h]) =>
+          String(Number(id)) === id &&
+          hero(Number(id)) &&
+          num(h.lv, maxLevel, 1) &&
+          num(h.rank, 5) &&
+          num(h.xp) &&
+          num(h.copies) &&
+          num(h.ability, maxSkill, 1) &&
+          validIds(h.manual) &&
+          list(h.styles, 3) &&
+          h.styles.every((s) => ['paint', 'ink', 'foil'].includes(s)) &&
+          (h.dress === '' || h.styles.includes(h.dress)),
+      ),
+    '将册资料有误',
+  )
+  rule(
+    list(p.teams, 4, 4) &&
+      p.teams.every(
+        (t) =>
+          list(t.ids, 3) &&
+          t.ids.every((i) => hero(i) && p.roster[i]) &&
+          plans.includes(t.plan) &&
+          num(t.troops, 100000) &&
+          (t.guard === undefined || (!t.order && passable(t.guard) && t.ids.length > 0)) &&
+          (t.order === undefined || (t.ids.length > 0 && checkOrder(t.order, w.now))),
+      ),
+    '部队或行军时间有误',
+  )
+  const assigned = p.teams.flatMap((t) => t.ids)
+  rule(new Set(assigned).size === assigned.length, '武将重复上阵')
+  rule(
+    num(p.stage, stageNames.length) &&
+      indexList(p.chapters, stageNames.length) &&
+      num(p.seen) &&
+      num(p.day) &&
+      num(p.login) &&
+      num(p.checkin, Number.MAX_SAFE_INTEGER, -1) &&
+      indexList(p.claimed, quests.length) &&
+      indexList(p.dailyTaken, dailies.length) &&
+      [p.lastTax, p.joinedAt, p.drillAt, p.freeAt].every((t) => at(t)) &&
+      counter(p.total) &&
+      counter(p.daily) &&
+      indexList(p.relics, tiles.length) &&
+      keys(p.intel, tiles.length) &&
+      Object.entries(p.intel).every(([k, t]) => tileKey(k) && at(t)),
+    '军务记录有误',
+  )
+  rule(
+    num(p.pity, 29) &&
+      num(p.lucky, 9) &&
+      hero(p.selected) &&
+      heroes[p.selected].rarity === 5 &&
+      list(p.draws, 200) &&
+      p.draws.every((d) => hero(d.id) && at(d.time) && str(d.banner) && typeof d.fresh === 'boolean'),
+    '招募记录有误',
+  )
+  rule(
+    list(p.notes, 60) &&
+      p.notes.every(timed) &&
+      list(p.medals, 20) &&
+      p.medals.every((n) => str(n)) &&
+      list(p.transactions, 60) &&
+      p.transactions.every((t) => at(t.time) && str(t.label) && num(t.amount)),
+    '账簿或军情有误',
+  )
+  rule(
+    list(p.reports, 40) &&
+      p.reports.every(
+        (r) =>
+          timed(r) &&
+          num(r.id) &&
+          tile(r.tile) &&
+          str(r.kind) &&
+          typeof r.won === 'boolean' &&
+          (r.xp === undefined || num(r.xp)) &&
+          (r.loot === undefined || cost(r.loot)) &&
+          (r.fight === undefined || battle(r.fight)),
+      ),
+    '战报资料有误',
+  )
+}
+function inspect(w: World) {
+  rule(
+    w?.version === 1 &&
+      w.mode === 'solo' &&
+      w.creator === soloId &&
+      str(w.name) &&
+      num(w.seed, 4294967295) &&
+      num(w.season, 1000000, 1) &&
+      num(w.serial, Number.MAX_SAFE_INTEGER - 10000, 1) &&
+      at(w.now) &&
+      at(w.start) &&
+      w.start > 0 &&
+      w.start <= w.now &&
+      at(w.aiAt) &&
+      at(w.holdAt),
+    '请选择本游戏的单人存档',
+  )
+  rule(
+    keys(w.players, 6) &&
+      keys(w.lords, 6) &&
+      keys(w.leagues, 6) &&
+      keys(w.land, tiles.length) &&
+      keys(w.damage, tiles.length),
+    '战局资料缺失',
+  )
+  const ids = Object.keys(w.players)
+  const person = (s: string) => str(s) && own(w.players, s)
+  const league = (s: string) => str(s) && own(w.leagues, s)
+  rule(
+    ids.length === 6 &&
+      person(soloId) &&
+      ids.every((k) => /^(lord|npc[0-4])$/.test(k) && w.players[k].id === k && own(w.lords, k)),
+    '战局主公缺失',
+  )
+  rule(
+    Object.entries(w.land).every(
+      ([n, c]) =>
+        tileKey(n) &&
+        passable(Number(n)) &&
+        person(c.by) &&
+        num(c.fort, 3) &&
+        num(c.develop, 3) &&
+        at(c.since) &&
+        at(c.until),
+    ) &&
+      Object.entries(w.damage).every(
+        ([n, d]) =>
+          tileKey(n) && tiles[Number(n)].town && num(d.hp, tiles[Number(n)].wall, 1) && at(d.recover),
+      ),
+    '地块状态有误',
+  )
+  for (const p of Object.values(w.players)) checkPlayer(w, p)
+  for (const [id, g] of Object.entries(w.leagues)) {
+    rule(
+      /^g\d+$/.test(id) &&
+        g.id === id &&
+        person(g.owner) &&
+        w.lords[g.owner].guild === id &&
+        str(g.name) &&
+        str(g.notice) &&
+        num(g.funds) &&
+        num(g.tech, 10) &&
+        counter(g.record) &&
+        typeof g.open === 'boolean' &&
+        (g.target === undefined || tile(g.target)) &&
+        at(g.targetAt) &&
+        [g.friends, g.offers].every((a) => list(a, 16) && a.every(league)) &&
+        [g.pending, g.deputies].every((a) => list(a, 16) && a.every(person)),
+      '同盟资料有误',
+    )
+  }
+  rule(
+    list(w.messages, 350) &&
+      w.messages.every(
+        (m) => timed(m) && num(m.id) && person(m.from) && str(m.to) && (m.tile === undefined || tile(m.tile)),
+      ) &&
+      list(w.notices, 48) &&
+      w.notices.every(timed),
+    '消息记录有误',
+  )
+  rule(
+    list(w.history, 20) &&
+      w.history.every(tally) &&
+      (w.finished === undefined || tally(w.finished)) &&
+      list(w.votes, 16) &&
+      w.votes.every(person) &&
+      (w.claimant === undefined ? w.holdAt === 0 : person(w.claimant) && w.holdAt > 0),
+    '赛季记录有误',
+  )
+  sync(w)
+  return w
+}
+export function validateSolo(data: unknown): World {
+  try {
+    return inspect(data as World)
+  } catch (e) {
+    if (e instanceof TypeError || e instanceof RangeError) throw new Error('存档内容不完整')
+    throw e
+  }
+}
+export async function readSaveFile(file: File) {
+  rule(file.size > 0 && file.size <= saveBytes, '请选择 8 MB 以内的 JSON 存档')
+  try {
+    return validateSolo(JSON.parse(await file.text()))
+  } catch (e) {
+    if (e instanceof SyntaxError) throw new Error('存档不是有效的 JSON 文件')
+    throw e
+  }
+}

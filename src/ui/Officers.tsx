@@ -14,6 +14,7 @@ import {
   maxSkill,
   rankNeed,
   trainCost,
+  trainingBundle,
   tuition,
 } from '../engine/economy'
 import { forceValue, rating, formations } from '../engine/battle'
@@ -208,6 +209,7 @@ export function HeroInfo() {
     slot = assigned(p, id)
   const cost = [12, 45, 140][h.rarity - 3]
   const max = o.lv === maxLevel
+  const bundle = trainingBundle(p, o)
   const learnable = manualGate(manual) <= p.built.hall
   return (
     <Panel
@@ -275,11 +277,32 @@ export function HeroInfo() {
               </div>
               {owned ? (
                 max ? null : (
-                  <div className="line">
+                  <div className="trainingLine">
                     <CostLine cost={trainCost(o)} check />
-                    <Btn primary onClick={() => send({ type: 'train', id })}>
-                      研习升级
-                    </Btn>
+                    <div className="row">
+                      {bundle.n > 1 && (
+                        <Btn
+                          onClick={() =>
+                            confirm(
+                              '连续研习',
+                              <div className="stack">
+                                <p>
+                                  {h.name} 将从 {o.lv} 级升至 {o.lv + bundle.n} 级。
+                                </p>
+                                <CostLine cost={bundle.cost} check />
+                              </div>,
+                              () => send({ type: 'train', id, n: bundle.n }),
+                              '确认升级',
+                            )
+                          }
+                        >
+                          连升 {bundle.n} 级
+                        </Btn>
+                      )}
+                      <Btn primary onClick={() => send({ type: 'train', id })}>
+                        研习升级
+                      </Btn>
+                    </div>
                   </div>
                 )
               ) : (
@@ -582,7 +605,7 @@ export function Team() {
                     <Btn disabled={s.troops >= cap} onClick={() => send({ type: 'fill', slot })}>
                       补兵
                     </Btn>
-                    <Btn primary disabled={!s.ids.length} onClick={() => focus(smartTarget(g))}>
+                    <Btn primary disabled={!s.ids.length} onClick={() => focus(smartTarget(g), true, slot)}>
                       前往出征
                     </Btn>
                   </>
@@ -646,7 +669,7 @@ export function Team() {
   )
 }
 export function EditTeam() {
-  const { p, page, send, back } = useGame(),
+  const { p, page, send, back, confirm } = useGame(),
     slot = page!.slot!,
     s = p.teams[slot]
   const [ids, pick] = useState([...s.ids]),
@@ -674,6 +697,10 @@ export function EditTeam() {
   }
   const cap = ids.reduce((n, id) => n + officerLimit(p, id), 0)
   const keys = bonds(ids)
+  const overflow = Math.max(0, Math.floor(p.reserve) + s.troops - cap - reserveLimit(p))
+  async function apply(disband = false) {
+    if (await send({ type: 'lineup', slot, ids, plan, disband })) back()
+  }
   return (
     <Panel
       title={'编队 · 第' + nums[slot] + '军'}
@@ -682,8 +709,17 @@ export function EditTeam() {
       head={
         <Btn
           primary
-          onClick={async () => {
-            if (await send({ type: 'lineup', slot, ids, plan })) back()
+          onClick={() => {
+            if (overflow)
+              confirm(
+                '遣散多余兵员',
+                '预备兵营已满。本次整编将遣散约 ' +
+                  overflow +
+                  ' 名多余兵员，不能撤回。也可先扩建仓廪或将兵员调入其他部队。',
+                () => apply(true),
+                '遣散并保存',
+              )
+            else void apply()
           }}
         >
           保存编队

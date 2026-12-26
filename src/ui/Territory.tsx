@@ -1,3 +1,4 @@
+import { RouteMap } from '../world/RouteMap'
 import { useState, useMemo } from 'react'
 import { ArrowRight, Flag, X, Eye, ChevronRight, Send } from 'lucide-react'
 import {
@@ -60,7 +61,7 @@ export function TilePanel() {
     league = w.leagues[l.guild]
   const attacks = w.marches.filter((m) => m.order.to === n && m.order.kind !== '归营')
   function march(kind: Task) {
-    open('march', { id: n, tab: kind })
+    open('march', { id: n, tab: kind, slot: page?.slot })
   }
   const fort = c?.fort ?? 0
   const power = troopCount(defender)
@@ -385,17 +386,19 @@ export function March() {
     id = page!.id!,
     kind = page!.tab as Task,
     t = tiles[id]
+  const [preview, showRoute] = useState(false)
   const [slot, choose] = useState(
-    Math.max(
-      0,
-      p.teams.slice(0, teamLimit(p)).findIndex((s) => s.ids.length && !s.order && s.troops > 100),
-    ),
+    page?.slot ??
+      Math.max(
+        0,
+        p.teams.slice(0, teamLimit(p)).findIndex((s) => s.ids.length && !s.order && s.troops >= 100),
+      ),
   )
   const s = p.teams[slot]
   const [plan, setPlan] = useState<Plan>(t.town && kind === '征战' ? '冲车' : s.plan)
   const tr = useMemo(
     () => travel(w, p, slot, id, kind),
-    [w.serial, slot, id, w.marches.length, l.lands, kind],
+    [w.serial, slot, id, w.marches.length, l.lands, kind, s.guard, s.troops, p.built.inn],
   )
   const issue = marchIssue(w, p, slot, id, kind, tr)
   const f = forceOf(w, p, slot, tr?.morale, plan),
@@ -408,97 +411,101 @@ export function March() {
     }
   }
   return (
-    <Panel
-      title={kind + ' · ' + t.name}
-      sub={zones[t.zone] + '　' + coords(t)}
-      className="march"
-      foot={
-        <>
-          <Btn onClick={() => open('team', { slot })}>整编</Btn>
-          <div className="stretch" />
-          {!s.order && s.guard === undefined && s.troops < maxTroops(p, slot) && (
-            <Btn onClick={() => send({ type: 'fill', slot })}>补兵</Btn>
-          )}
-          <Btn primary disabled={!!issue} onClick={dispatch}>
-            确认{kind}
-            <ArrowRight size={16} />
-          </Btn>
-        </>
-      }
-    >
-      <div className="inset stack">
-        <TroopChoice
-          slot={slot}
-          change={(v) => {
-            choose(v)
-            setPlan(p.teams[v].plan)
-          }}
-        />
-        <div className="versus">
-          <ForceStrip f={f} />
-          {fight ? (
-            <>
-              <span className="vs">战</span>
-              <ForceStrip f={opp} left={false} />
-            </>
-          ) : (
-            <div className="placeSummary">
-              <Sprite k={kind === '屯田' ? t.produce : 'map'} size={60} />
-              <h3>
-                {t.name} · {kind}
-              </h3>
-              <p>
-                {kind === '屯田'
-                  ? '可收获 ' + harvest(t, w.land[t.id]?.develop) * 16 + ' ' + items[t.produce]
-                  : kind === '驻防'
-                    ? '到达后留守此地，主动迎战来犯部队。'
-                    : '返回守军情报，三分钟内可供参考。'}
-              </p>
-            </div>
-          )}
-        </div>
-        {fight && (
+    <>
+      <Panel
+        title={kind + ' · ' + t.name}
+        sub={zones[t.zone] + '　' + coords(t)}
+        className="march"
+        foot={
           <>
-            <div className="line">
-              <b>选择阵型</b>
-              <Odds a={f} b={opp} />
-            </div>
-            <Formation value={plan} onChange={setPlan} />
+            <Btn onClick={() => open('team', { slot })}>整编</Btn>
+            {tr && <Btn onClick={() => showRoute(true)}>路线</Btn>}
+            <div className="stretch" />
+            {!s.order && s.guard === undefined && s.troops < maxTroops(p, slot) && (
+              <Btn onClick={() => send({ type: 'fill', slot })}>补兵</Btn>
+            )}
+            <Btn primary disabled={!!issue} onClick={dispatch}>
+              确认{kind}
+              <ArrowRight size={16} />
+            </Btn>
           </>
-        )}
-        <div className="orderInfo">
-          <span>
-            耗时 <b>{leftTime(tr?.duration ?? 0)}</b>
-          </span>
-          <span>
-            粮草 <b>{tr?.rations ?? 0}</b>
-          </span>
-          <span>
-            军令{' '}
-            <b>
-              {tr?.orders} / {p.orders}
-            </b>
-          </span>
-          {t.town ? (
-            <span>
-              攻城 <b>{assault(p, s, plan)}</b>
-            </span>
-          ) : (
-            <span>
-              行程 <b>{Math.max(0, (tr?.path.length ?? 1) - 1)} 格</b>
-            </span>
+        }
+      >
+        <div className="inset stack">
+          <TroopChoice
+            slot={slot}
+            change={(v) => {
+              choose(v)
+              setPlan(t.town && kind === '征战' ? '冲车' : p.teams[v].plan)
+            }}
+          />
+          <div className="versus">
+            <ForceStrip f={f} />
+            {fight ? (
+              <>
+                <span className="vs">战</span>
+                <ForceStrip f={opp} left={false} />
+              </>
+            ) : (
+              <div className="placeSummary">
+                <Sprite k={kind === '屯田' ? t.produce : 'map'} size={60} />
+                <h3>
+                  {t.name} · {kind}
+                </h3>
+                <p>
+                  {kind === '屯田'
+                    ? '可收获 ' + harvest(t, w.land[t.id]?.develop) * 16 + ' ' + items[t.produce]
+                    : kind === '驻防'
+                      ? '到达后留守此地，主动迎战来犯部队。'
+                      : '返回守军情报，三分钟内可供参考。'}
+                </p>
+              </div>
+            )}
+          </div>
+          {fight && (
+            <>
+              <div className="line">
+                <b>选择阵型</b>
+                <Odds a={f} b={opp} />
+              </div>
+              <Formation value={plan} onChange={setPlan} />
+            </>
           )}
+          <div className="orderInfo">
+            <span>
+              耗时 <b>{leftTime(tr?.duration ?? 0)}</b>
+            </span>
+            <span>
+              粮草 <b>{tr?.rations ?? 0}</b>
+            </span>
+            <span>
+              军令{' '}
+              <b>
+                {tr?.orders} / {p.orders}
+              </b>
+            </span>
+            {t.town ? (
+              <span>
+                攻城 <b>{assault(p, s, plan)}</b>
+              </span>
+            ) : (
+              <span>
+                行程 <b>{Math.max(0, (tr?.path.length ?? 1) - 1)} 格</b>
+              </span>
+            )}
+          </div>
+          <p className={'center ' + (issue ? 'bad' : 'hint')}>
+            {issue ||
+              (fight
+                ? w.land[id] && kind === '征战'
+                  ? '仅估算城防。实际交战将优先迎击驻军。'
+                  : '胜算依据当前阵容估计，战法触发、兵种和天气会改变战局。'
+                : '军令一经发出即扣除消耗，撤回不退。')}
+          </p>
         </div>
-        <p className={'center ' + (issue ? 'bad' : 'hint')}>
-          {issue ||
-            (fight
-              ? w.land[id] && kind === '征战'
-                ? '仅估算城防。实际交战将优先迎击驻军。'
-                : '胜算依据当前阵容估计，战法触发、兵种和天气会改变战局。'
-              : '军令一经发出即扣除消耗，撤回不退。')}
-        </p>
-      </div>
-    </Panel>
+      </Panel>
+      {preview && tr && <RouteMap travel={tr} kind={kind} close={() => showRoute(false)} />}
+    </>
   )
 }
 export function Atlas() {

@@ -49,6 +49,13 @@ try {
   a.id = acc.id
   b.id = (await b.api('register', { name: '竹影', password })).id
   c.id = (await c.api('register', { name: '镜湖', password })).id
+  const byZone = (id) => Math.floor((id % 54) / 18) + 3 * Math.floor(id / 1080)
+  await a.api('create', { title: '不可入驻司隶', name: '司隶客', zone: 4 }, 400)
+  const inland = await a.api('create', { title: '择地开局', name: '蜀中客', zone: 6 })
+  assert.equal(byZone(inland.world.lords[a.id].home), 6)
+  const province = await b.api('join', { code: inland.code, name: '西川客', zone: 6 })
+  assert.equal(byZone(province.world.lords[b.id].home), 6)
+  await c.api('join', { code: inland.code, name: '季汉客', zone: 6 }, 400)
   const created = await a.api('create', { title: '三江试剑', name: '陆将军' })
   const code = (a.code = created.code)
   assert.match(code, /^[A-F0-9]{8}$/)

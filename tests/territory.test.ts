@@ -6,6 +6,8 @@ import { tiles, route, throne, dist, neighbors, towns, spawnOptions } from '../s
 import { travel } from '../src/engine/war'
 import {
   income,
+  trainingBundle,
+  reserveLimit,
   storage,
   teamLimit,
   bldTime,
@@ -166,4 +168,27 @@ test('原子提交失败不扣币，越权、非法参数或缺少武将时不�
   g.wait(86400000)
   g.act({ type: 'login' })
   assert.equal(g.p.login, 2)
+})
+test('整编遣散必须明确确认，连续升级按逐级价格计算且不会部分扣费', () => {
+  const g = new Play()
+  g.wait(850000)
+  const start = g.p.stock.coin
+  const books = g.p.stock.book
+  const saved = structuredClone(g.p.teams[0])
+  assert.throws(() => g.act({ type: 'lineup', ids: [], slot: 0, plan: '锋矢' }), /预备兵营/)
+  assert.deepEqual(g.p.teams[0], saved)
+  g.act({ type: 'lineup', ids: [], slot: 0, plan: '锋矢', disband: true })
+  assert.equal(g.p.teams[0].troops, 0)
+  assert.equal(g.p.reserve, reserveLimit(g.p))
+  const { n, cost } = trainingBundle(g.p, g.p.roster[0])
+  assert.equal(n, 5)
+  g.act({ type: 'train', n, id: 0 })
+  assert.equal(g.p.stock.coin, start - cost.coin)
+  assert.equal(g.p.stock.book, books - cost.book)
+  assert.equal(g.p.roster[0].lv, 6)
+  g.p.stock.book = 2
+  const stock = structuredClone(g.p.stock)
+  assert.throws(() => g.act({ type: 'train', n: 3, id: 0 }), /不足/)
+  assert.deepEqual(g.p.stock, stock)
+  assert.equal(g.p.roster[0].lv, 6)
 })

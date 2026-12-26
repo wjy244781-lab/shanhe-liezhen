@@ -76,7 +76,7 @@ export type Context = {
   back: () => void
   close: () => void
   quit: () => void
-  focus: (n: number, select?: boolean) => void
+  focus: (n: number, select?: boolean, slot?: number) => void
   send: (a: Action, silent?: boolean) => Promise<Reply | undefined>
   toast: (s: string) => void
   confirm: Confirm
@@ -432,7 +432,12 @@ export function Drawer({
         if (e.target === e.currentTarget) close()
       }}
     >
-      <section className="drawer" role="dialog">
+      <section
+        className="drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-label={typeof title === 'string' ? title : undefined}
+      >
         <header>
           <h2>{title}</h2>
           <IconBtn title="返回" onClick={close}>

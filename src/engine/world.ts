@@ -88,11 +88,14 @@ function initPlayer(id: string, now: number): Player {
     intel: {},
   }
 }
+export function availableBases(w: World) {
+  return spawnOptions.filter((a) => !w.land[a] && !neighbors[a].some((i) => w.land[i]))
+}
 export function addPlayer(w: World, id: string, name: string, slot?: number, bot = -1) {
   rule(!w.finished, '该战局已结束')
   rule(!w.lords[id], '本战局已有该主公')
   rule(!Object.values(w.lords).some((l) => l.name === name), '此名号已被使用')
-  const usable = spawnOptions.filter((a) => !w.land[a] && !neighbors[a].some((i) => w.land[i]))
+  const usable = availableBases(w)
   if (slot !== undefined) rule(usable.includes(slot), '此地已有人入驻')
   const home = slot ?? usable[0]
   rule(home !== undefined, '该战局没有空闲的出生点')
@@ -235,6 +238,8 @@ export function finish(w: World, id: string, cause: string) {
     cause,
   }
   w.finished = tally
+  w.holdAt = 0
+  delete w.claimant
   w.history.unshift(tally)
   w.history = w.history.slice(0, 20)
   for (const p of Object.values(w.players)) {
@@ -333,8 +338,9 @@ export function sync(w: World) {
 }
 /** 以事件时刻推进，先结算到期命令再计算下一段产量。离线跨期只追赶有限的 AI 行动。 */
 export function advance(w: World, now: number) {
-  if (now <= w.now) return
+  if (now <= w.now) return false
   const elapsed = now - w.now
+  const accrueUntil = w.now + 8 * hour
   if (w.aiAt < now - 180000) w.aiAt = now + 15000
   let changed = false
   while (w.now < now) {
@@ -346,11 +352,11 @@ export function advance(w: World, now: number) {
     }
     if (!w.finished) {
       at = Math.min(at, w.aiAt, w.start + seasonLength)
-      if (w.holdAt) at = Math.min(at, w.holdAt)
+      if (w.holdAt && w.claimant) at = Math.min(at, w.holdAt)
     }
     at = Math.max(w.now, at)
     for (const p of people) {
-      if (!w.finished) accrue(w, p, Math.min(at - w.now, 8 * hour))
+      if (!w.finished) accrue(w, p, Math.min(at, accrueUntil) - w.now)
       const orders = Math.floor((at - p.ordersAt) / orderSpan)
       if (orders > 0) {
         p.orders = Math.min(maxOrders, p.orders + orders)
@@ -383,13 +389,19 @@ export function advance(w: World, now: number) {
       ai(w)
       changed = true
     }
-    if (!w.finished && w.holdAt && w.holdAt <= at && w.claimant) finish(w, w.claimant, '扼守帝都')
+    if (!w.finished && w.holdAt && w.holdAt <= at && w.claimant) {
+      finish(w, w.claimant, '扼守帝都')
+      changed = true
+    }
     if (!w.finished && at >= w.start + seasonLength) {
+      sync(w)
       const leader = Object.values(w.lords).sort((a, b) => b.power - a.power)[0]
       finish(w, leader.id, '以势力领先')
+      changed = true
     }
   }
   if (changed || elapsed > 60000) sync(w)
+  return changed
 }
 export function view(w: World, id: string): World {
   const player = w.players[id]

@@ -516,3 +516,34 @@
     border-color: var(--gold);
   }
 }
+.routeBrief canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid #b29a626e;
+  box-shadow: 0 4px 13px #0004;
+}
+.routeBrief .detailList > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.routeBrief .detailList > div b {
+  text-align: right;
+}
+.routeBrief .line {
+  font-size: 14px;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+@media (max-width: 480px) {
+  .drawer > .textBlock.routeBrief {
+    padding: 15px 16px;
+  }
+  .routeBrief .detailList {
+    font-size: 13px;
+  }
+  .routeBrief .line {
+    font-size: 13px;
+  }
+}

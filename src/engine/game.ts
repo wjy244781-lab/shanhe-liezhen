@@ -243,10 +243,13 @@ function organize(w: World, p: Player, a: Action): Reply {
   s.plan = plan
   const all = p.reserve + s.troops
   const next = Math.min(Math.floor(all), maxTroops(p, i))
-  rule(all - next < reserveLimit(p) + 1, '预备兵营已满，请先派兵或扩建仓廪')
+  const overflow = Math.max(0, Math.floor(all - next) - reserveLimit(p))
+  rule(!overflow || a.disband === true, '预备兵营已满，请确认遣散多出的兵员或扩建仓廪')
   s.troops = next
   p.reserve = Math.min(reserveLimit(p), all - next)
-  return { text: ids.length ? '阵容已保存' : '已撤下武将' }
+  return {
+    text: (ids.length ? '阵容已保存' : '已撤下武将') + (overflow ? ' · 遣散 ' + overflow + ' 兵' : ''),
+  }
 }
 function educate(p: Player, a: Action): Reply {
   const id = integer(a.id, heroes.length - 1),

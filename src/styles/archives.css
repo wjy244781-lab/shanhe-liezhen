@@ -1,0 +1,165 @@
+button.saveHint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  border-radius: 18px;
+  background: linear-gradient(90deg, transparent, #101e20b8 20%, #101e20ad 80%, transparent);
+  padding: 5px 19px;
+  white-space: nowrap;
+  color: #fae3b5;
+}
+button.saveHint:hover {
+  color: #ffefb9;
+  background-color: #14252578;
+}
+.archiveBody {
+  display: grid;
+  align-content: start;
+  gap: 17px;
+  padding: 21px 24px;
+  margin: 3px;
+  overflow: auto;
+}
+.archiveBody p {
+  line-height: 1.65;
+}
+.archiveBody input {
+  min-width: 0;
+  flex: 1;
+}
+.archiveBody .btn {
+  flex: 0 0 auto;
+}
+.archiveBody .row.wrap {
+  gap: 8px;
+}
+.scrollTabs,
+.zonePick {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.scrollTabs button,
+.zonePick button {
+  border: 1px solid #b8955b4d;
+  background: #050f143b;
+  color: var(--mute);
+  padding: 8px 5px;
+  display: grid;
+  gap: 2px;
+}
+.scrollTabs b {
+  font-size: 19px;
+  font-family: var(--brush);
+  letter-spacing: 3px;
+}
+.scrollTabs small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.zonePick {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.zonePick button {
+  padding: 9px;
+}
+.scrollTabs button[aria-pressed='true'],
+.zonePick button[aria-pressed='true'] {
+  border-color: #c6a96f;
+  color: #ffe1a1;
+  background: linear-gradient(180deg, #b5844536, #cca7630b);
+  box-shadow: inset 0 0 0 3px #13201c91;
+}
+.provinceArt,
+.savedInfo {
+  isolation: isolate;
+  position: relative;
+  padding: 16px 17px;
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  gap: 9px;
+  background-size: cover;
+  background-position: 50% 50%;
+  border: 1px solid #b5966273;
+}
+.provinceArt:before,
+.savedInfo:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(0deg, #031414f5, #05191887 50%, #04171210);
+}
+.provinceArt h3,
+.savedInfo h3 {
+  font-size: 27px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #fff2bb;
+  text-shadow: 1px 2px 4px #000;
+}
+.archiveBody small {
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+.provinceArt small {
+  margin-left: auto;
+}
+.provinceArt p,
+.savedInfo p {
+  font-size: 14px;
+  color: #f3edda;
+}
+.savedInfo {
+  flex-direction: row;
+  align-items: center;
+  justify-content: start;
+  gap: 14px;
+}
+.savedInfo:before {
+  background: linear-gradient(90deg, #071919e6 12%, #091c1ad9 62%, #21372d60);
+}
+.savedInfo h3 {
+  font-size: 21px;
+  overflow-wrap: anywhere;
+}
+.savedInfo small {
+  color: #c5d7c9;
+}
+.archiveFoot {
+  padding-top: 16px;
+  border-top: 1px solid #cbb18636;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+@media (max-width: 520px) {
+  .archiveBody {
+    gap: 12px;
+    padding: 14px;
+  }
+  .archiveBody .btn {
+    font-size: 14px;
+    padding: 8px 10px;
+  }
+  .provinceArt,
+  .savedInfo {
+    padding: 12px;
+    min-height: 108px;
+  }
+  .provinceArt p,
+  .savedInfo p {
+    font-size: 13px;
+  }
+}
+@media (orientation: landscape) and (max-height: 510px) {
+  button.saveHint {
+    min-height: 26px;
+    top: calc(100% + 1px);
+  }
+}

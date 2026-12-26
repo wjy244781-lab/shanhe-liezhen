@@ -10,6 +10,7 @@ import './styles/draw.css'
 import './styles/battles.css'
 import './styles/realm.css'
 import './responsive.css'
+import './styles/archives.css'
 import { client, errorMessage, type Session } from './client'
 import { sound, preferences, type Prefs } from './sound'
 import { Lobby } from './ui/Lobby'
@@ -121,10 +122,10 @@ function App() {
     const screen = { name, ...details, key: ++seq.current }
     nav((prev) => [...(replace ? prev.slice(0, -1) : prev).slice(-6), screen])
   }
-  const focus = (id: number, select = true) => {
+  const focus = (id: number, select = true, slot?: number) => {
     if (!tiles[id]) return
     ask(undefined)
-    nav(select ? [{ name: 'tile', id }] : [])
+    nav(select ? [{ name: 'tile', id, slot }] : [])
     board.current?.center(id, select)
   }
   async function send(a: Action, silent = false): Promise<Reply | undefined> {
@@ -181,11 +182,16 @@ function App() {
           gameEnd: !!s.world.finished,
         }
       }
+      if (!s) {
+        close()
+        last.current = { id: 0, season: 0, works: '', arrived: 0, gameEnd: false }
+      }
       change(s)
       tick(Date.now())
     }
     client.onError = toast
     function unlock(e: Event) {
+      if (!(e.target as Element).closest?.('.toast')) say(undefined)
       if (!sound.started) sound.resume()
       if ((e.target as Element).closest?.('button, .btn')) sound.fx('tap')
     }
@@ -200,7 +206,36 @@ function App() {
   }, [])
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return
+      if (e.key === 'Tab') {
+        const scope = Array.from(document.querySelectorAll<HTMLElement>('[role=dialog],[role=alertdialog]'))
+          .filter((v) => v.getClientRects().length)
+          .at(-1)
+        if (scope) {
+          const els = Array.from(
+            scope.querySelectorAll<HTMLElement>(
+              'button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),a[href],[tabindex="0"]',
+            ),
+          ).filter((v) => v.getClientRects().length)
+          if (
+            els.length &&
+            (!scope.contains(document.activeElement) ||
+              document.activeElement === els[e.shiftKey ? 0 : els.length - 1])
+          ) {
+            e.preventDefault()
+            els[e.shiftKey ? els.length - 1 : 0].focus()
+          }
+        }
+      }
       if (e.key === 'Escape') {
+        const overlay = Array.from(document.querySelectorAll<HTMLButtonElement>('.drawer > header button'))
+          .filter((v) => v.getClientRects().length)
+          .at(-1)
+        if (overlay && !prompt) {
+          e.preventDefault()
+          overlay.click()
+          return
+        }
         back()
         return
       }
@@ -246,6 +281,7 @@ function App() {
       <AppContext.Provider value={ctx}>
         <main className={'game ' + (page?.name === 'tile' ? 'selecting' : '')}>
           <Board
+            key={id + ':' + w.start + ':' + w.seed + ':' + l.home}
             ref={board}
             selected={active}
             paused={!!page && page.name !== 'tile'}
