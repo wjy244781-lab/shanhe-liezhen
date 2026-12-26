@@ -97,6 +97,7 @@ export function fight(left: Force, right: Force, weather: Weather, terrain: Land
   const living = (side: number) => fighters.filter((u) => u.side === side && u.hp > 0)
   const low = (arr: F[]) => arr.reduce((a, b) => (a.hp / a.max <= b.hp / b.max ? a : b))
   const strong = (arr: F[]) => arr.reduce((a, b) => (a.hp >= b.hp ? a : b))
+  const fastest = (arr: F[]) => arr.reduce((a, b) => (a.swift >= b.swift ? a : b))
   const turns: Turn[] = []
   const both = () => living(0).length > 0 && living(1).length > 0
   let round = 0
@@ -370,6 +371,50 @@ export function fight(left: Force, right: Force, weather: Weather, terrain: Land
           hit(back, (burning ? 2.36 : 1.3) * rain, true, burning ? '引爆' : '灼烧')
           if (burning) back.fire = 0
           else ignite(back, support * 0.28 * rain)
+          break
+        }
+        case 'snare': {
+          const e = fastest(foe)
+          e.weak = Math.max(e.weak, 1)
+          const deep = weather === '雨' || terrain === '渡口'
+          if (deep) e.stun = 1
+          hit(e, 1.35, true, deep ? '眩晕·虚弱' : '虚弱')
+          break
+        }
+        case 'shatter': {
+          const e = foe.reduce((u, v) => (u.guard >= v.guard ? u : v))
+          const shielded = e.guard > 0
+          hit(e, shielded ? 2.6 : 1.6, false, shielded ? '碎壁·破甲' : '破甲')
+          e.exposed = Math.max(e.exposed, round + 1)
+          break
+        }
+        case 'falcon': {
+          hit(fastest(foe), 0.95)
+          if (enemies().length) hit(low(enemies()), 1.02, false, '追射')
+          if (weather === '风' && enemies().length) hit(low(enemies()), 0.62, false, '乘风')
+          break
+        }
+        case 'relief': {
+          const e = allies.reduce((u, v) => (u.max - u.hp >= v.max - v.hp ? u : v))
+          const critical = e.hp < e.max / 2
+          e.weak = 0
+          hits.push(heal(e, support * 1.59))
+          if (critical) hits.push(shield(e, support * 0.77))
+          break
+        }
+        case 'rampart': {
+          const fortified = ['丘陵', '要关', '郡城', '州府', '帝都'].includes(terrain)
+          for (const e of allies) hits.push(shield(e, base * (fortified ? 0.53 : 0.35)))
+          hit(front, 0.96)
+          break
+        }
+        case 'borrow': {
+          const e = foe.find((u) => u.boost >= round)
+          const recipient = strong(allies)
+          if (e) e.boost = 0
+          hit(e ?? front, e ? 2.12 : 1.25, true, e ? '夺势' : '')
+          recipient.boost = round + 1
+          hits.push({ to: recipient.index, amt: 0, note: '振奋' })
           break
         }
         case 'basic':

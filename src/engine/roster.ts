@@ -84,6 +84,28 @@ export const arts = [
   { name: '观星', text: '预判兵力最多敌军的行动，消除其振奋并使其虚弱，救治最危急的友军。', kind: 'divine' },
   { name: '巡营', text: '保护先锋和后军，以盾击退敌军先锋。独守时只对自己施盾一次。', kind: 'patrol' },
   { name: '火矢', text: '火箭袭击后军并引燃。若目标已经着火，改为引爆残焰。雨中威力下降。', kind: 'brand' },
+  { name: '横索', text: '用计困住行动最快的敌人，使其虚弱。雨中或渡口追加眩晕。', kind: 'snare' },
+  {
+    name: '碎壁',
+    text: '重击护盾最多的敌人，目标有盾时伤害提高。命中后破甲，敌方无盾则砍向前军。',
+    kind: 'shatter',
+  },
+  {
+    name: '飞羽',
+    text: '先射向行动最快的一人，再追射剩余兵力比例最低的一人。风中追加一次追射。',
+    kind: 'falcon',
+  },
+  {
+    name: '同袍',
+    text: '为受损兵力最多的队友恢复兵力并解除虚弱。若其兵力原本不足一半，追加护盾。',
+    kind: 'relief',
+  },
+  { name: '据险', text: '保护全军，随后撞击最前方的敌人。丘陵、要关和城池的护盾更强。', kind: 'rampart' },
+  {
+    name: '借势',
+    text: '优先袭扰振奋中的敌人，解除其振奋，鼓舞己方兵力最多者。夺走振奋时威力大增。',
+    kind: 'borrow',
+  },
 ] as const
 export type SkillKind = (typeof arts)[number]['kind']
 const signatures = [
@@ -191,8 +213,8 @@ books.forEach((r, i) =>
     const v = mix(id + 123),
       a = schools[arm],
       art = variant?.[3] ?? primary[id] ?? a[v % a.length]
-    const physical = [0, 1, 3, 6, 11, 12, 13, 15, 17, 18, 20, 24, 26, 28].includes(art),
-      support = [8, 16, 9, 4, 19, 22, 25, 27].includes(art)
+    const physical = [0, 1, 3, 6, 11, 12, 13, 15, 17, 18, 20, 24, 26, 28, 31, 32, 34].includes(art),
+      support = [8, 16, 9, 4, 19, 22, 25, 27, 33, 35].includes(art)
     const base = 22 + rarity * 8,
       spread = (n: number) => (v >>> n) % 15
     const atk = base + spread(0) + (physical ? 23 : 0) + (arm === '骑' ? 6 : 0)
@@ -277,6 +299,18 @@ export const links = [
   ['竹林清韵', '嵇康 阮籍 山涛 向秀 刘伶 阮咸 王戎'],
   ['楼船渡江', '王濬 王浑 司马伷 杜预'],
   ['洛阳文采', '陆机 潘岳 左棻'],
+  ['襄阳水师', '蔡瑁 张允 刘琮'],
+  ['江夏旧交', '黄祖 黄射 苏飞 甘宁'],
+  ['荆南四郡', '韩玄 赵范 金旋 刘度'],
+  ['零陵上将', '刘度 刘贤 邢道荣'],
+  ['淮南争衡', '袁术 张勋 桥蕤 纪灵'],
+  ['潜山聚众', '雷薄 陈兰 梅成'],
+  ['易京白马', '公孙瓒 公孙越 公孙范 严纲'],
+  ['辽东公孙', '公孙度 公孙康 公孙渊 公孙恭'],
+  ['西川四将', '张任 冷苞 邓贤 刘璝'],
+  ['上庸疑云', '孟达 申耽 申仪 刘封'],
+  ['衣带密谋', '王子服 董承 吉平'],
+  ['江左兰蕙', '陆郁生 谢夫人 袁夫人 何姬'],
 ].map(([name, names]) => ({ name, members: names.split(' ').map((n) => byName[n]) }))
 export function bonds(ids: number[]) {
   const team = ids.map((i) => heroes[i])

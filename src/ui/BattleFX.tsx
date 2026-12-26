@@ -150,10 +150,11 @@ function action(c: C, f: Battle, turn: Turn, hit: Hit, i: number, t: number, poi
   const aid = hit.amt < 0 || hit.note === '恢复' || hit.note === '已满' || hit.note === '振奋'
   const shield = hit.shield !== undefined,
     fire = kind === 'fire' || kind === 'brand' || turn.title === '灼烧'
-  const magic = ['stun', 'storm', 'weaken', 'divine', 'feint'].includes(kind)
+  const magic = ['stun', 'storm', 'weaken', 'divine', 'feint', 'snare', 'borrow'].includes(kind)
   const arrows =
     kind === 'volley' ||
     kind === 'ballista' ||
+    kind === 'falcon' ||
     kind === 'brand' ||
     (!special && hero.arm === '弓' && turn.title === '普攻')
   const water = kind === 'flood'

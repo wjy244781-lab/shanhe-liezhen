@@ -9,16 +9,18 @@ import { garrison } from '../src/engine/war'
 import { tiles } from '../src/engine/map'
 import { Play } from './simulation'
 
-test('三十八卷覆盖全图鉴，旧版编号和画册位置保持，守军按星级抽取', () => {
-  assert.equal(volumes.length, 38)
-  assert.equal(shelfSize, 114)
-  assert.equal(arts.length, 30)
-  assert.equal(links.length, 54)
+test('四十六卷覆盖全图鉴，旧版编号和画册位置保持，守军按星级抽取', () => {
+  assert.equal(volumes.length, 46)
+  assert.equal(shelfSize, 138)
+  assert.equal(arts.length, 36)
+  assert.equal(links.length, 66)
   assert.equal(new Set(links.map((l) => l.name)).size, links.length)
   assert.equal(byName.董承, 359)
   assert.equal(byName.赵云, 0)
   assert.equal(byName.司马徽, 360)
   assert.equal(byName.潘岳, 503)
+  assert.equal(byName.蔡瑁, 504)
+  assert.equal(byName.荀灌, 599)
   const all = volumes.flatMap((v) => v.members)
   assert.deepEqual(all, heroes)
   for (const v of volumes) {
@@ -49,7 +51,7 @@ test('画册只按持有的不同人物计数，三档领取不可跳级、重�
     [1, 0],
     [3, 0],
     [0, -1],
-    [0, 38],
+    [0, volumes.length],
     [0, 30],
     [0.5, 0],
   ])
@@ -70,7 +72,7 @@ test('画册只按持有的不同人物计数，三档领取不可跳级、重�
   assert.equal(volumeStatus(g.p, 0).next, undefined)
   const saved = JSON.parse(JSON.stringify(g.w))
   assert.deepEqual(validateSolo(saved).players.lord.albums, [0, 1, 2])
-  for (const invalid of [[0, 0], [-1], [114], true]) {
+  for (const invalid of [[0, 0], [-1], [shelfSize], true]) {
     const copy = structuredClone(saved)
     copy.players.lord.albums = invalid
     assert.throws(() => validateSolo(copy))

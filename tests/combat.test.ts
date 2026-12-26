@@ -15,7 +15,7 @@ function army(ids: number[], troops = 1800, lv = 1, formation = 0, manual = 0): 
     morale: 100,
   }
 }
-test('所有 504 名武将、战法、兵书和阵型的回放能复原最终兵力', (t) => {
+test('所有 600 名武将、战法、兵书和阵型的回放能复原最终兵力', (t) => {
   const rng = seeded(562),
     random = (n: number) => Math.floor(rng() * n)
   const pool = () => {
@@ -136,4 +136,68 @@ test('护盾精确吸收，持续灼烧计入施计者；旧记录按未归属�
     absorbed += actual.stats.reduce((s, t) => s + t.absorbed, 0)
   }
   assert.ok(absorbed > 0 && burn > 0)
+})
+
+test('横索在渡口或雨天能制敌，飞羽在风天追加一箭，据险随地形增强', () => {
+  const run = (name: string, weather: Weather, terrain: LandKind) => {
+    const a = army([byName[name]], 1000, 15, 4, 4),
+      b = army([byName.潘凤, byName.赵云, byName.傅巽], 15000, 1, 1)
+    const f = fight(a, b, weather, terrain, () => 0.91)
+    const first = f.rounds[0]
+    assert.equal(first.actor, 0)
+    assert.equal(first.title, heroes[byName[name]].skill)
+    return f.rounds
+  }
+  for (const [weather, terrain, stun] of [
+    ['晴', '渡口', true],
+    ['雨', '沃野', true],
+    ['晴', '丘陵', false],
+    ['雾', '林地', false],
+  ] as const) {
+    const turns = run('蔡瑁', weather, terrain)
+    const h = turns[0].hits[0]
+    const reply = turns.find((t) => t.actor === h.to)!
+    assert.equal(h.note, stun ? '眩晕·虚弱' : '虚弱')
+    assert.equal(reply.title === '受制', stun)
+    assert.equal(h.to, 5)
+  }
+  const calm = run('荀灌', '晴', '丘陵')[0],
+    gust = run('荀灌', '风', '丘陵')[0]
+  assert.equal(calm.hits.length, 2)
+  assert.equal(gust.hits.length, 3)
+  assert.equal(gust.hits[2].note, '乘风')
+  const field = run('黄祖', '晴', '沃野')[0].hits[0].shield!
+  for (const terrain of ['丘陵', '要关', '郡城', '州府', '帝都'] as const)
+    assert.ok(run('黄祖', '晴', terrain)[0].hits[0].shield! > field)
+})
+
+test('碎壁针对盾阵，借势夺取敌方振奋，同袍对不足半兵者额外施盾', () => {
+  const respond = (name: string, foe: string, m = 2300) => {
+    const a = army([byName[name]], 2000, 1, 1, 4),
+      b = army([byName[foe]], m, 40, 4, 4)
+    const turns = fight(a, b, '晴', '矿脉', () => 0.91).rounds
+    assert.equal(turns[1].title, heroes[byName[name]].skill)
+    return turns[1].hits
+  }
+  const breakHit = respond('潘凤', '黄祖')[0]
+  assert.ok(breakHit.absorbed! > 0)
+  assert.equal(breakHit.note, '碎壁·破甲')
+  assert.deepEqual(
+    respond('傅巽', '张羡').map((h) => h.note),
+    ['夺势', '振奋'],
+  )
+  assert.deepEqual(
+    respond('王荣', '张羡').map((h) => h.note),
+    ['恢复'],
+  )
+  const relief = respond('王荣', '张羡', 4400)
+  assert.ok(relief[0].amt < 0 && relief[1].shield! > 0)
+  const first = (name: string) =>
+    fight(army([byName[name]], 1000, 15, 4, 4), army([byName.张羡], 4000, 1, 1), '晴', '矿脉', () => 0.91)
+      .rounds[0].hits
+  assert.equal(first('潘凤')[0].note, '破甲')
+  assert.deepEqual(
+    first('傅巽').map((h) => h.note),
+    ['', '振奋'],
+  )
 })

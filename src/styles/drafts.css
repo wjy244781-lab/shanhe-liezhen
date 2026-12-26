@@ -1,0 +1,330 @@
+.drawer:has(> .draftBook) {
+  width: min(610px, 96vw);
+  height: min(800px, 92dvh);
+}
+.draftBook {
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin-inline: 4px;
+  overflow: hidden;
+}
+.draftOpen {
+  color: var(--sun);
+}
+.draftSave {
+  display: grid;
+  gap: 10px;
+  padding: 16px 24px;
+  background:
+    linear-gradient(100deg, #10332ffd, #153431b5 70%, #0b2b2655),
+    url(./art/archive.webp) 82% 52% / cover;
+}
+.draftSave > div,
+.draftSave form,
+.draftFilter,
+.draftDetails header,
+.draftTrio,
+.draftTrio > span,
+.draftRow,
+.draftControls {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.draftSave > div {
+  min-width: 0;
+  color: var(--sun);
+}
+.draftSave > div span {
+  color: #f2e7ce;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.draftSave form input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  background: #07181dd4;
+  font-size: 14px;
+  padding: 6px 12px;
+}
+.draftSave form .btn {
+  height: 36px;
+  background: linear-gradient(120deg, #775427ad, #5c432d);
+  color: var(--sun);
+}
+.draftFilter {
+  justify-content: space-between;
+  min-height: 46px;
+  padding: 6px 24px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--mute);
+}
+.draftFilter .btn[aria-pressed='true'] {
+  color: var(--sun);
+  border-color: var(--gold);
+}
+.draftList {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 24px;
+}
+.draftRow {
+  padding: 13px 0;
+  border-bottom: 1px solid #947b4c6b;
+}
+.draftRow:last-child {
+  border: 0;
+}
+.draftDetails {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+}
+.draftDetails header {
+  gap: 10px;
+}
+.draftDetails header b {
+  font-size: 18px;
+  letter-spacing: 1px;
+  color: var(--gold);
+  max-width: 11em;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.draftDetails em {
+  font-style: normal;
+  white-space: nowrap;
+  background: #663125;
+  border: 1px solid #925639;
+  color: #ffd89b;
+  font-size: 12px;
+  padding: 1px 6px;
+}
+.draftDetails header small {
+  margin-left: auto;
+  color: var(--paper);
+  white-space: nowrap;
+  font-size: 13px;
+}
+.draftTrio > span {
+  flex: 1;
+  min-width: 0;
+  gap: 8px;
+}
+.draftTrio b {
+  display: block;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.draftTrio small {
+  font-size: 11px;
+  display: block;
+  margin-top: 2px;
+}
+.draftDetails p {
+  color: var(--jade);
+  font-size: 12px;
+}
+.draftControls {
+  flex-direction: column;
+  gap: 6px;
+}
+.draftControls .iconBtn {
+  height: 26px;
+  width: 32px;
+  color: #efada0;
+}
+.draftEnd {
+  margin: 0 4px 4px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--mute);
+  background: #112927;
+  text-align: center;
+}
+@media (max-width: 1000px) {
+  .draftOpen svg {
+    display: none;
+  }
+  .arrange .line:has(.draftOpen) {
+    gap: 6px;
+  }
+}
+@media (max-width: 580px) {
+  .draftSave {
+    padding: 11px 13px;
+    gap: 7px;
+  }
+  .draftSave > div,
+  .draftSave form,
+  .draftFilter {
+    gap: 7px;
+  }
+  .draftSave > div b {
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .draftSave > div span {
+    font-size: 12px;
+  }
+  .draftSave form input {
+    font-size: 13px;
+    padding: 5px 9px;
+  }
+  .draftFilter {
+    padding: 6px 13px;
+    font-size: 12px;
+  }
+  .draftList {
+    padding: 0 13px;
+  }
+  .draftRow {
+    position: relative;
+    display: block;
+    padding: 13px 0 10px;
+  }
+  .draftDetails {
+    gap: 10px;
+  }
+  .draftDetails header {
+    padding-right: 67px;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .draftDetails header b {
+    font-size: 16px;
+  }
+  .draftDetails header small {
+    font-size: 11px;
+    margin-left: 0;
+  }
+  .draftDetails em {
+    font-size: 11px;
+    padding: 1px 3px;
+  }
+  .draftControls {
+    position: absolute;
+    top: 7px;
+    right: 0;
+    align-items: end;
+    gap: 0;
+  }
+  .draftControls .btn {
+    font-size: 13px;
+    padding: 4px 10px;
+    min-height: 31px;
+  }
+  .draftTrio {
+    gap: 5px;
+  }
+  .draftTrio > span {
+    gap: 4px;
+  }
+  .draftTrio b {
+    font-size: 12px;
+  }
+  .draftTrio small {
+    font-size: 10px;
+  }
+  .draftTrio .avatar {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  .draftDetails p {
+    padding-right: 76px;
+    min-height: 24px;
+    font-size: 11px;
+  }
+  .draftControls:has(> :nth-child(2)) {
+    top: 7px;
+    bottom: 7px;
+    justify-content: space-between;
+  }
+  .draftEnd {
+    font-size: 12px;
+    padding: 9px 15px;
+  }
+}
+@media (max-width: 388px) {
+  .draftDetails header {
+    display: grid;
+    grid-template-columns: auto 1fr;
+  }
+  .draftDetails header em {
+    width: max-content;
+  }
+  .draftDetails header small {
+    grid-column: span 2;
+  }
+  .draftTrio > span {
+    flex-direction: column;
+    text-align: center;
+  }
+  .draftSave form .btn {
+    font-size: 12px;
+  }
+  .draftFilter {
+    font-size: 11px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .drawer:has(> .draftBook) {
+    height: 97dvh;
+    max-height: 97dvh;
+  }
+  .drawer:has(> .draftBook) > header {
+    min-height: 36px;
+    padding: 1px 10px 1px 16px;
+  }
+  .drawer:has(> .draftBook) > header h2 {
+    font-size: 21px;
+  }
+  .draftSave {
+    padding: 5px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .draftSave > div b {
+    display: none;
+  }
+  .draftSave form input {
+    max-width: 150px;
+    font-size: 12px;
+    height: 29px;
+  }
+  .draftSave form .btn {
+    height: 29px;
+    min-height: 29px;
+  }
+  .draftFilter {
+    min-height: 32px;
+    padding: 3px 16px;
+  }
+  .draftFilter .btn {
+    min-height: 28px;
+  }
+  .draftList {
+    padding: 0 16px;
+  }
+  .draftRow {
+    padding: 6px 0;
+  }
+  .draftDetails {
+    gap: 4px;
+  }
+  .draftEnd {
+    padding: 5px 12px;
+    font-size: 11px;
+  }
+}

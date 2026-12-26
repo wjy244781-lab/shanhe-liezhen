@@ -138,7 +138,10 @@ export type QuestKey =
   | 'scout'
   | 'pvp'
 export type CampaignPlan = { tile: number; approach: '直取' | '稳进' }
+export type Lineup = { ids: number[]; plan: Plan }
+export type Draft = Lineup & { key: number; title: string }
 export type Player = {
+  drafts?: Draft[]
   goal?: CampaignPlan
   id: string
   stock: Bag

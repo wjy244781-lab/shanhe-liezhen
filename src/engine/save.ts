@@ -23,6 +23,7 @@ import {
   dailies,
   quests,
 } from './economy'
+import { maxDrafts } from './drafts'
 import { approaches } from './expansion'
 import { shelfSize } from './albums'
 import { plans } from './battle'
@@ -196,6 +197,25 @@ function checkPlayer(w: World, p: Player) {
       ),
     '部队或行军时间有误',
   )
+  const drafts = p.drafts
+  if (drafts !== undefined)
+    rule(
+      list(drafts, maxDrafts) &&
+        drafts.every(
+          (d) =>
+            record(d) &&
+            num(d.key, w.serial, 1) &&
+            str(d.title, 10) &&
+            d.title.trim().length &&
+            plans.includes(d.plan) &&
+            list(d.ids, 3, 1) &&
+            d.ids.every((i) => hero(i) && p.roster[i]) &&
+            d.ids.length === new Set(d.ids).size,
+        ) &&
+        new Set(drafts.map((d) => d.key)).size === drafts.length &&
+        new Set(drafts.map((d) => d.title)).size === drafts.length,
+      '阵容簿资料有误',
+    )
   const assigned = p.teams.flatMap((t) => t.ids)
   rule(new Set(assigned).size === assigned.length, '武将重复上阵')
   rule(

@@ -58,7 +58,7 @@ async function snap(p, n) {
   const overflow = await p.evaluate(() =>
     [
       ...document.querySelectorAll(
-        '.riverPage,.riverPrep,.riverOrders,.fleetCover,.riverRewards,.riverCurrent,.riverRanking,.shipOptions,.riverGoal,.sorties,.prediction,.forecast,.simRow,.forecastFoot,.formHint,.frontierMap,.frontierSheet,.planSteps,.planOptions,.goalChip,.albumBody,.volumeList,.albumIntro,.albumSelect,.albumRewards,.folio,.battleStats,.statsGrid,.archiveBody,.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
+        '.draftBook,.draftList,.draftRow,.draftSave,.draftDetails,.draftTrio,.draftFilter,.draftEnd,.riverPage,.riverPrep,.riverOrders,.fleetCover,.riverRewards,.riverCurrent,.riverRanking,.shipOptions,.riverGoal,.sorties,.prediction,.forecast,.simRow,.forecastFoot,.formHint,.frontierMap,.frontierSheet,.planSteps,.planOptions,.goalChip,.albumBody,.volumeList,.albumIntro,.albumSelect,.albumRewards,.folio,.battleStats,.statsGrid,.archiveBody,.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
       ),
     ]
       .filter(
@@ -131,7 +131,7 @@ async function stockSite() {
   await close(p)
   await dock(p, 'heroes')
   await name(p, '图鉴').click()
-  assert.equal(await p.locator('.galleryList .heroCard').count(), 504)
+  assert.equal(await p.locator('.galleryList .heroCard').count(), 600)
   await snap(p, '09-catalog')
   await p.getByLabel('搜索武将').fill('董承')
   assert.equal(await p.locator('.galleryList .heroCard').count(), 1)
@@ -206,6 +206,63 @@ async function stockSite() {
   console.log(
     '单人浏览器流程通过 · 地图、城建、行军、军务、战报、招募、图鉴、衣装、编队、商行、列传、同盟、导出、导入、续玩',
   )
+}
+async function drafts() {
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+    [820, 390],
+    [360, 708],
+  ]) {
+    const p = await open(width, height)
+    await btn(p, '单人征战').click()
+    await dock(p, 'team')
+    await btn(p, '编队').click()
+    await snap(p, width + '-edit-with-book')
+    const start = (await save(p)).players.lord.teams
+    await btn(p, '阵容簿').click()
+    assert.equal(await p.locator('.draftRow').count(), 5)
+    await btn(p, '锁定先锋').click()
+    assert.ok(
+      (await p.locator('.draftTrio > span:first-child b').allTextContents()).every((s) => s === '赵云'),
+    )
+    await snap(p, width + '-recommend')
+    await p.getByLabel('阵容名称').fill('龙胆救援')
+    await btn(p, '存入阵容簿').click()
+    await btn(p, '套用龙胆救援').waitFor()
+    assert.deepEqual((await save(p)).players.lord.teams, start)
+    await btn(p, '推荐阵容').click()
+    await btn(p, '套用攻城破壁').click()
+    assert.equal(await shown(p, '.formOptions .on').innerText(), '冲车')
+    await btn(p, '阵容簿').click()
+    await p.getByLabel('阵容名称').fill('攻城突围先锋队')
+    await btn(p, '存入阵容簿').click()
+    await btn(p, '套用攻城突围先锋队').waitFor()
+    await snap(p, width + '-drafts')
+    const target = (await save(p)).players.lord.drafts[0]
+    await btn(p, '套用攻城突围先锋队').click()
+    await btn(p, '保存编队').click()
+    await p.locator('.editTeam').waitFor({ state: 'hidden' })
+    const field = (await save(p)).players.lord.teams[0]
+    assert.equal(field.plan, '冲车')
+    assert.deepEqual(field.ids, target.ids)
+    await p.reload()
+    await btn(p, '继续征战').click()
+    await dock(p, 'team')
+    await btn(p, '编队').click()
+    await btn(p, '阵容簿').click()
+    await btn(p, '我的预设').click()
+    await btn(p, '移除攻城突围先锋队').click()
+    await btn(p, '确认移除').click()
+    await p.locator('.draftRow').nth(1).waitFor({ state: 'hidden' })
+    assert.equal((await save(p)).players.lord.drafts.length, 1)
+    await btn(p, '套用龙胆救援').click()
+    await btn(p, '保存编队').click()
+    await p.locator('.editTeam').waitFor({ state: 'hidden' })
+    assert.deepEqual((await save(p)).players.lord.teams[0].ids, start[0].ids)
+    await p.close()
+  }
+  console.log('阵容簿通过 · 桌面和三种触屏窗口、推荐、锁定先锋、两份预设、套用、调兵、重载及移除')
 }
 async function river() {
   for (const [width, height] of [
@@ -385,8 +442,8 @@ async function albums() {
     await btn(p, '领取奖励').click()
     await p.locator('.albumRewards .done').waitFor()
     assert.equal((await save(p)).players.lord.stock.jade, jade + 80)
-    if (w === 1440) await p.locator('.volumeList button').nth(26).click()
-    else await p.getByLabel('选择画卷').selectOption('26')
+    if (w === 1440) await p.locator('.volumeList:visible button').nth(26).click()
+    else await p.getByLabel('选择画卷').filter({ visible: true }).selectOption('26')
     await btn(p, '司马徽 · 兰亭墨雨').waitFor()
     await p.locator('.toast').waitFor({ state: 'hidden' })
     await snap(p, w + '-album')
@@ -394,7 +451,7 @@ async function albums() {
     assert.match(await p.locator('.folio .portrait i').first().getAttribute('style'), /moon11/)
     await btn(p, '看典藏').click()
     await btn(p, '司马徽 · 兰亭墨雨').click()
-    assert.match(await p.locator('.wardrobe .bigPortrait .paint i').getAttribute('style'), /skin26/)
+    assert.match(await p.locator('.wardrobe:visible .bigPortrait .paint i').getAttribute('style'), /skin26/)
     await snap(p, w + '-albumPaint')
     await btn(p, '同卷画册 ›').click()
     await btn(p, '司马徽 · 兰亭墨雨').waitFor()
@@ -403,6 +460,17 @@ async function albums() {
       await btn(p, '轲比能 · 鹤羽骄阳').waitFor()
       await btn(p, '上一卷').click()
     }
+    if (w === 1440) await p.locator('.volumeList:visible button').nth(38).click()
+    else await p.getByLabel('选择画卷').filter({ visible: true }).selectOption('38')
+    await btn(p, '蔡瑁 · 翠羽流光').waitFor()
+    await snap(p, w + '-river-army')
+    if (w === 1440) await p.locator('.volumeList:visible button').nth(45).click()
+    else await p.getByLabel('选择画卷').filter({ visible: true }).selectOption('45')
+    await btn(p, '荀灌 · 璇宫花宴').waitFor()
+    await snap(p, w + '-orchid')
+    await btn(p, '荀灌 · 璇宫花宴').click()
+    assert.match(await p.locator('.wardrobe:visible .bigPortrait .paint i').getAttribute('style'), /skin45/)
+    await snap(p, w + '-orchid-costume')
     await close(p)
     await dock(p, 'heroes')
     await btn(p, '图鉴').click()
@@ -460,7 +528,7 @@ async function combat() {
     await close(p)
   }
   await p.close()
-  console.log('战斗视觉回归通过 · 八组真实战报、技能画面、暂停定位、倍速、战绩')
+  console.log('战斗视觉回归通过 · 十组真实战报、技能画面、暂停定位、倍速、战绩')
 }
 async function army() {
   const p = await open(1440, 900)
@@ -761,6 +829,7 @@ try {
     army,
     frontier,
     forecasts,
+    drafts,
     river,
     albums,
     combat,

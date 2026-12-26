@@ -14,12 +14,12 @@ const fixed =
     values.shift() ?? 0.55
 
 test('将册、战法、羁绊及各章出场人物均可索引', () => {
-  assert.equal(heroes.length, 504)
+  assert.equal(heroes.length, 600)
   assert.equal(new Set(heroes.map((h) => h.name)).size, heroes.length)
   assert.equal(new Set(heroes.map((h) => h.skill)).size, heroes.length)
   assert.deepEqual(
     pools.map((s) => s.length),
-    [240, 180, 84],
+    [280, 220, 100],
   )
   assert.equal(books.length, backs.length)
   assert.equal(costumeNames.length, heroes.length)

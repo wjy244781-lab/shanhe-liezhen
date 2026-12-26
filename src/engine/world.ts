@@ -292,6 +292,7 @@ export function nextSeason(w: World, id: string) {
     for (const k of [
       'roster',
       'albums',
+      'drafts',
       'medals',
       'pity',
       'lucky',

@@ -1,3 +1,4 @@
+import { saveDraft } from './drafts'
 import { navalAction } from './river'
 import {
   words,
@@ -313,6 +314,9 @@ function execute(w: World, p: Player, a: Action, random: RNG): Reply {
   if (military.includes(a.type)) return organize(w, p, a)
   if (training.includes(a.type)) return educate(p, a)
   switch (a.type) {
+    case 'draftSave':
+    case 'draftDelete':
+      return saveDraft(w, p, a)
     case 'plan':
       return planOrder(w, p, a)
     case 'album':

@@ -26,7 +26,7 @@ function cast(kind: SkillKind, weather: Weather = '晴', terrain: LandKind = '�
   assert.equal(first.title, officer.skill)
   return first.hits
 }
-test('三十种战法均能由先登首合发动，并执行各自的目标规则', () => {
+test('所有战法均能由先登首合发动，并执行各自的目标规则', () => {
   for (const skill of arts) assert.ok(cast(skill.kind).length)
   const targets = (kind: SkillKind, n = 3) => cast(kind, '晴', '林地', n).map((h) => h.to)
   assert.deepEqual(targets('flank'), [3, 5])

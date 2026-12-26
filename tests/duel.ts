@@ -11,6 +11,8 @@ export function duels() {
   const cases: [LandKind, Weather, number, string][] = [
     ['渡口', '雨', byName.王浑, 'flood'],
     ['林地', '晴', byName.马钧, 'ballista'],
+    ['渡口', '雨', byName.蔡瑁, 'snare'],
+    ['丘陵', '风', byName.荀灌, 'falcon'],
     ['沃野', '晴', 0, 'spear'],
     ['要关', '雾', 9, 'ward'],
     ['林地', '风', 3, 'arrow'],

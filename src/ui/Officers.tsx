@@ -1,3 +1,4 @@
+import { DraftBook } from './DraftBook'
 import { useState, useLayoutEffect, useMemo, useRef } from 'react'
 import { Albums } from './Albums'
 import { backs, costumeNames } from '../engine/roster'
@@ -770,6 +771,16 @@ export function EditTeam() {
       <div className="arrange inset stack">
         <div className="line">
           <span>带兵上限 {cap}</span>
+          <div className="stretch" />
+          <DraftBook
+            slot={slot}
+            lineup={{ ids, plan }}
+            apply={(d) => {
+              pick(d.ids)
+              setPlan(d.plan)
+              setPos(d.ids.length % 3)
+            }}
+          />
           <Btn
             tiny
             onClick={() => {
