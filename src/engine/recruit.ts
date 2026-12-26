@@ -1,5 +1,5 @@
 import { raiment, silkWallet } from './solar'
-import { heroes, costumeNames, pools, clans, type Clan, type Rarity } from './roster'
+import { heroes, costumeNames, costumeSeries, pools, clans, type Clan, type Rarity } from './roster'
 import { addOfficer, pay, record, grant } from './economy'
 import {
   rule,
@@ -76,7 +76,7 @@ export function stylesFor(id: number) {
   return [
     { id: '', label: '本相', desc: '初见时的装束。' },
     ...(id < costumeNames.length
-      ? [{ id: 'paint', label: costumeNames[id], desc: '典藏衣装 · 独立绘制的主题画卷。' }]
+      ? [{ id: 'paint', label: costumeNames[id], desc: '典藏衣装 · 「' + costumeSeries[id] + '」系列' }]
       : []),
     { id: 'ink', label: '水墨丹心', desc: '水墨绘卷 · 宣纸、飞墨与朱印。' },
     { id: 'foil', label: '金箔流光', desc: '流光绘卷 · 金箔纹饰与浮动光尘。' },

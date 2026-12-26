@@ -59,7 +59,7 @@ async function snap(p, n) {
   const overflow = await p.evaluate(() =>
     [
       ...document.querySelectorAll(
-        '.jadeRoutes,.seatModal,.seatsGrid,.seatPick,.pavilion,.pavilionHead,.musterCard,.musterList,.musterPerson,.accordChat,.moveBase,.musterEnd,.invitation,.onlineType,.solarChoice,.solarCount,.artZoom,.solarActions,.solarWallet,.lookGrid,.silkConfirm,.mentor,.adviserDesk,.reviewPaper,.directive,.coachOdds,.coachFacts,.studyRow,.highlights,.meritIndex,.treasuryList,.treasureDetail,.treasureHero,.treasureBody,.treasureAttributes,.refineLine,.onBearer,.relicStep,.heroGear,.council,.councilFooter,.chapterActions,.chapterCouncil,.chapterTreasure,.bearerList,.bearerQuery,.finalBanner,.rivalBoard,.rivalRows,.rivalNumbers,.rivalName,.rivalTimes,.difficulty,.draftBook,.draftList,.draftRow,.draftSave,.draftDetails,.draftTrio,.draftFilter,.draftEnd,.riverPage,.riverPrep,.riverOrders,.fleetCover,.riverRewards,.riverCurrent,.riverRanking,.shipOptions,.riverGoal,.sorties,.prediction,.forecast,.simRow,.forecastFoot,.formHint,.frontierMap,.frontierSheet,.planSteps,.planOptions,.goalChip,.albumBody,.volumeList,.albumIntro,.albumSelect,.albumRewards,.folio,.battleStats,.statsGrid,.archiveBody,.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
+        '.diptych,.silkView,.silkNav,.silkTypes,.silkLabel,.jadeRoutes,.seatModal,.seatsGrid,.seatPick,.pavilion,.pavilionHead,.musterCard,.musterList,.musterPerson,.accordChat,.moveBase,.musterEnd,.invitation,.onlineType,.solarChoice,.solarCount,.artZoom,.solarActions,.solarWallet,.lookGrid,.silkConfirm,.mentor,.adviserDesk,.reviewPaper,.directive,.coachOdds,.coachFacts,.studyRow,.highlights,.meritIndex,.treasuryList,.treasureDetail,.treasureHero,.treasureBody,.treasureAttributes,.refineLine,.onBearer,.relicStep,.heroGear,.council,.councilFooter,.chapterActions,.chapterCouncil,.chapterTreasure,.bearerList,.bearerQuery,.finalBanner,.rivalBoard,.rivalRows,.rivalNumbers,.rivalName,.rivalTimes,.difficulty,.draftBook,.draftList,.draftRow,.draftSave,.draftDetails,.draftTrio,.draftFilter,.draftEnd,.riverPage,.riverPrep,.riverOrders,.fleetCover,.riverRewards,.riverCurrent,.riverRanking,.shipOptions,.riverGoal,.sorties,.prediction,.forecast,.simRow,.forecastFoot,.formHint,.frontierMap,.frontierSheet,.planSteps,.planOptions,.goalChip,.albumBody,.volumeList,.albumIntro,.albumSelect,.albumRewards,.folio,.battleStats,.statsGrid,.archiveBody,.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
       ),
     ]
       .filter(
@@ -427,6 +427,120 @@ async function frontier() {
   }
   console.log('沙盘开拓通过 · 计算切换、标记、实际占领、重算下一格、读档与撤销')
 }
+async function diptych() {
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+    [820, 390],
+    [768, 1024],
+    [320, 640],
+    [360, 710],
+    [568, 320],
+  ]) {
+    const p = await open(width, height)
+    await btn(p, '单人征战').click()
+    await dock(p, 'heroes')
+    const before = (await save(p)).players.lord
+    await btn(p, '赵云').click()
+    assert.match(await shown(p, '.heroInfo .bigPortrait i').getAttribute('style'), /hero0\.webp/)
+    await btn(p, '衣装').click()
+    assert.match(await shown(p, '.wardrobe .bigPortrait i').getAttribute('style'), /finery0\.webp/)
+    await btn(p, '并排鉴赏').click()
+    const box = shown(p, '.diptych')
+    const ensure = async (label, want, aspect) => {
+      await p.locator('.drawer:has(.diptych) > header h2').filter({ hasText: label }).waitFor()
+      const sizes = await box.locator('.silkPiece').evaluateAll(async (els) => {
+        return await Promise.all(
+          els.map(async (el) => {
+            const rect = el.getBoundingClientRect()
+            const src = getComputedStyle(el.querySelector('.portrait i')).backgroundImage.slice(5, -2)
+            const img = new Image()
+            img.src = src
+            await img.decode()
+            const f = el.closest('.silkView').getBoundingClientRect()
+            return [
+              rect.width,
+              rect.height,
+              src,
+              rect.left >= f.left - 1 &&
+                rect.right <= f.right + 1 &&
+                rect.top >= f.top - 1 &&
+                rect.bottom <= f.bottom + 1,
+            ]
+          }),
+        )
+      })
+      assert.equal(sizes.length, want.length)
+      for (const [index, [w, h, src, inside]] of sizes.entries()) {
+        assert.ok(src.endsWith('/' + want[index] + '.webp'), src)
+        assert.ok(
+          w > 85 && h > 104 && Math.abs(w / h - aspect) < 0.01 && inside,
+          JSON.stringify({ width, height, sizes }),
+        )
+      }
+    }
+    await ensure('赵云 · 龙吟雪夜', ['hero0', 'finery0'], 2 / 3)
+    await snap(p, width + '-compare')
+    await btn(p, '单幅查看本相').click()
+    await ensure('赵云 · 本相', ['hero0'], 2 / 3)
+    await btn(p, '水墨').click()
+    await box.locator('.portrait.ink').waitFor()
+    await btn(p, '流光').click()
+    await box.locator('.portrait.foil').waitFor()
+    await btn(p, '节气').click()
+    await ensure('赵云 · 青雷破晓', ['solar0'], 2 / 3)
+    await btn(p, '恢复并排').click()
+    await ensure('赵云 · 青雷破晓', ['hero0', 'solar0'], 2 / 3)
+    await btn(p, '上一位武将').click()
+    await ensure('荀灌 · 银戟冲霄', ['moon30', 'skin45'], 3 / 4)
+    await snap(p, width + '-compareLast')
+    if (width === 390) {
+      const area = await box.locator('.silkView').boundingBox()
+      const cdp = await p.context().newCDPSession(p)
+      const point = (x) => [{ x, y: area.y + area.height * 0.5, id: 1 }]
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(295) })
+      for (let x = 265; x >= 85; x -= 30)
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point(x) })
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await cdp.detach()
+    } else await p.keyboard.press('ArrowRight')
+    await ensure('赵云 · 青雷破晓', ['hero0', 'solar0'], 2 / 3)
+    await btn(p, '典藏').click()
+    await btn(p, '下一位武将').click()
+    await btn(p, '单幅查看金阙擎苍').click()
+    await ensure('关羽 · 金阙擎苍', ['finery1'], 2 / 3)
+    await snap(p, width + '-finery')
+    await btn(p, '试穿').click()
+    await shown(p, '.lookPane h2').filter({ hasText: '金阙擎苍' }).waitFor()
+    const after = (await save(p)).players.lord
+    assert.equal(before.stock.jade, after.stock.jade)
+    assert.equal(before.stock.badge, after.stock.badge)
+    assert.deepEqual(after.roster, before.roster)
+    await btn(p, '并排鉴赏').click()
+    await box.waitFor()
+    await p.keyboard.press('Escape')
+    await box.waitFor({ state: 'hidden' })
+    assert.equal(await shown(p, '.lookPane h2').innerText(), '金阙擎苍')
+    await close(p)
+    await dock(p, 'heroes')
+    await btn(p, '图鉴').click()
+    const search = shown(p, 'input[aria-label="搜索武将"]')
+    await search.fill('飞雪凤鸣')
+    assert.equal(await p.locator('.galleryList .heroCard').count(), 20)
+    await search.fill('银枪照庭')
+    assert.equal(await p.locator('.galleryList .heroCard').count(), 1)
+    await btn(p, '董承').click()
+    await btn(p, '衣装').click()
+    await btn(p, '并排鉴赏').click()
+    await ensure('董承 · 银枪照庭', ['river9', 'skin25'], 4 / 5)
+    await btn(p, '下一位武将').click()
+    await ensure('司马徽 · 白羽飞泉', ['moon11', 'skin26'], 3 / 4)
+    await p.close()
+  }
+  console.log(
+    '衣装鉴赏通过 · 七种窗口、本相与典藏单幅、触屏翻页、首尾切换、四种外观、图集比例、系列与专名检索、预览不扣费',
+  )
+}
 async function albums() {
   for (const [w, h] of [
     [1440, 900],
@@ -445,31 +559,31 @@ async function albums() {
     assert.equal((await save(p)).players.lord.stock.jade, jade + 80)
     if (w === 1440) await p.locator('.volumeList:visible button').nth(26).click()
     else await p.getByLabel('选择画卷').filter({ visible: true }).selectOption('26')
-    await btn(p, '司马徽 · 兰亭墨雨').waitFor()
+    await btn(p, '司马徽 · 白羽飞泉').waitFor()
     await p.locator('.toast').waitFor({ state: 'hidden' })
     await snap(p, w + '-album')
     await btn(p, '看本相').click()
     assert.match(await p.locator('.folio .portrait i').first().getAttribute('style'), /moon11/)
     await btn(p, '看典藏').click()
-    await btn(p, '司马徽 · 兰亭墨雨').click()
+    await btn(p, '司马徽 · 白羽飞泉').click()
     assert.match(await p.locator('.wardrobe:visible .bigPortrait .paint i').getAttribute('style'), /skin26/)
     await snap(p, w + '-albumPaint')
     await btn(p, '同卷画册 ›').click()
-    await btn(p, '司马徽 · 兰亭墨雨').waitFor()
+    await btn(p, '司马徽 · 白羽飞泉').waitFor()
     if (w !== 1440) {
       await btn(p, '下一卷').click()
-      await btn(p, '轲比能 · 鹤羽骄阳').waitFor()
+      await btn(p, '轲比能 · 金鹰奉日').waitFor()
       await btn(p, '上一卷').click()
     }
     if (w === 1440) await p.locator('.volumeList:visible button').nth(38).click()
     else await p.getByLabel('选择画卷').filter({ visible: true }).selectOption('38')
-    await btn(p, '蔡瑁 · 翠羽流光').waitFor()
+    await btn(p, '蔡瑁 · 碧翎邀月').waitFor()
     await snap(p, w + '-river-army')
     if (w === 1440) await p.locator('.volumeList:visible button').nth(45).click()
     else await p.getByLabel('选择画卷').filter({ visible: true }).selectOption('45')
-    await btn(p, '荀灌 · 璇宫花宴').waitFor()
+    await btn(p, '荀灌 · 银戟冲霄').waitFor()
     await snap(p, w + '-orchid')
-    await btn(p, '荀灌 · 璇宫花宴').click()
+    await btn(p, '荀灌 · 银戟冲霄').click()
     assert.match(await p.locator('.wardrobe:visible .bigPortrait .paint i').getAttribute('style'), /skin45/)
     await snap(p, w + '-orchid-costume')
     await close(p)
@@ -1270,6 +1384,7 @@ try {
     drafts,
     river,
     albums,
+    diptych,
     combat,
     portrait: () => mobile(390, 844),
     landscape: () => mobile(820, 390),

@@ -2,7 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
 import { readFile } from 'node:fs/promises'
-import { heroes, backs, panelColumns } from '../src/engine/roster'
+import { couture } from '../src/engine/wardrobe'
+import { heroes, backs, panelColumns, costumeNames, costumeSeries, byName } from '../src/engine/roster'
 import { calendar } from '../src/engine/solar'
 import { roster } from '../scripts/roster'
 
@@ -46,6 +47,48 @@ test('图鉴与游戏同源，全部普通及典藏画像可解码且无空白�
   }
   assert.equal(seen.size, 2 * heroes.length)
   t.diagnostic(backs.length * 2 + ' 张图集，' + seen.size + ' 个不同画像区域')
+})
+
+test('每卷衣装名与图集一一对应，旧系列可检索，沿用档案编号', () => {
+  assert.equal(couture.length, backs.length)
+  assert.equal(new Set(costumeNames).size, 600)
+  assert.equal(byName.张皇后, 75)
+  assert.equal(byName.吕氏, 133)
+  assert.equal(costumeNames[0], '龙吟雪夜')
+  assert.equal(costumeNames[599], '银戟冲霄')
+  assert.equal(costumeSeries[byName.司马徽], '兰亭墨雨')
+  for (const [k, panel] of backs.entries()) {
+    const group = heroes.filter((h) => h.panel === panel)
+    assert.equal(couture[k].length, group.length)
+    assert.equal(new Set(group.map((h) => costumeSeries[h.id])).size, 1)
+    for (const h of group) {
+      assert.match(costumeNames[h.id], /^\p{Script=Han}{4}$/u)
+      assert.equal(costumeNames[h.id], couture[k][h.cell])
+      assert.ok(costumeSeries[h.id])
+      assert.ok(!costumeSeries.includes(costumeNames[h.id]))
+    }
+  }
+})
+
+test('四卷本相与典藏单幅立绘共 48 张，与节气绘卷各自独立', async (t) => {
+  const art = await readFile('docs/ART.md', 'utf8')
+  const seen = new Set<string>()
+  for (const h of heroes.slice(0, 24)) {
+    for (const key of ['hero', 'finery', 'solar']) {
+      const name = key + h.id + '.webp'
+      assert.ok(art.includes('## ' + name), name)
+      const image = sharp('public/art/' + name)
+      const { width, height } = await image.metadata()
+      assert.deepEqual([width, height], [1024, 1536], name)
+      const crop = await image.resize(36, 54).greyscale().raw().toBuffer()
+      assert.ok(Math.max(...crop) - Math.min(...crop) > 64, name)
+      const signature = crop.toString('base64')
+      assert.ok(!seen.has(signature), name)
+      seen.add(signature)
+    }
+  }
+  assert.equal(seen.size, 72)
+  t.diagnostic('24 位武将，每人三张独立全幅画像')
 })
 
 test('二十四张节气全幅立绘原尺寸可解码、非空且各不相同', async (t) => {

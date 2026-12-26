@@ -77,6 +77,27 @@ try {
     return image.naturalWidth
   })
   assert.equal(width, 1024)
+  await p.keyboard.press('Escape')
+  await p.getByRole('button', { name: '关闭', exact: true }).first().click()
+  await p.locator('.dockBtn.heroes:visible').first().click()
+  await p.getByRole('button', { name: '赵云', exact: true }).first().click()
+  await p.getByRole('button', { name: '衣装', exact: true }).first().click()
+  await p.getByRole('button', { name: '并排鉴赏', exact: true }).first().click()
+  await p.locator('.silkPiece .paint i').waitFor()
+  const paintings = await p.locator('.silkPiece i').evaluateAll((items) =>
+    Promise.all(
+      items.map(async (item) => {
+        const picture = new Image()
+        picture.src = getComputedStyle(item).backgroundImage.slice(5, -2)
+        await picture.decode()
+        return [picture.src.split('/').pop(), picture.naturalWidth, picture.naturalHeight]
+      }),
+    ),
+  )
+  assert.deepEqual(paintings, [
+    ['hero0.webp', 1024, 1536],
+    ['finery0.webp', 1024, 1536],
+  ])
   assert.deepEqual(errors, [])
   await p.close()
   service = await serverHarness(join(dir, 'server.mjs'))

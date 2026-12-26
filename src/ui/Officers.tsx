@@ -5,8 +5,9 @@ import { equipped, potency, treasures, affix } from '../engine/treasures'
 import { DraftBook } from './DraftBook'
 import { useState, useLayoutEffect, useMemo, useRef } from 'react'
 import { Albums } from './Albums'
-import { backs, costumeNames } from '../engine/roster'
-import { ArrowDown, ArrowUp, Check, Plus, Search, Shirt, X } from 'lucide-react'
+import { Diptych } from './Diptych'
+import { backs, costumeNames, costumeSeries } from '../engine/roster'
+import { ArrowDown, ArrowUp, Check, GalleryHorizontal, Plus, Search, Shirt, X } from 'lucide-react'
 import { heroes, arts, armEdge, arms, clans, bonds, links, techniques, type Hero } from '../engine/roster'
 import {
   newOfficer,
@@ -82,6 +83,7 @@ export function Gallery({
           h.clan,
           arts[h.art].name,
           costumeNames[h.id],
+          costumeSeries[h.id],
           raiment(h.id)?.title ?? '',
           raiment(h.id)?.term ?? '',
         ].some((v) => v.includes(text))) &&
@@ -271,7 +273,7 @@ export function HeroInfo() {
       }
     >
       <div className="bigPortrait">
-        <Portrait id={h.id} dress={o.dress} />
+        <Portrait detail id={h.id} dress={o.dress} />
         {o.dress === 'solar' && <Sky air={raiment(id)?.air} />}
         <div className="artName">
           <h2>{h.name}</h2>
@@ -511,6 +513,7 @@ export function Outfit() {
     id = page!.id!,
     h = heroes[id],
     o = p.roster[id]
+  const [compare, show] = useState(false)
   const styles = stylesFor(id)
   const [look, setLook] = useState(page?.tab ?? (o?.dress || 'paint'))
   const chosen = styles.find((s) => s.id === look) ?? styles[0]
@@ -543,8 +546,24 @@ export function Outfit() {
       }
     >
       <div className="bigPortrait">
-        <Portrait key={look} id={id} dress={chosen.id} />
+        <Portrait detail key={look} id={id} dress={chosen.id} />
         {chosen.id === 'solar' && <Sky air={raiment(id)?.air} />}
+        <button className="compareLink" onClick={() => show(true)}>
+          <GalleryHorizontal size={17} />
+          并排鉴赏
+        </button>
+        {compare && (
+          <Diptych
+            start={id}
+            dress={chosen.id}
+            close={() => show(false)}
+            preview={(next, tab) => {
+              show(false)
+              if (next === id) setLook(tab)
+              else open('outfit', { id: next, tab }, true)
+            }}
+          />
+        )}
       </div>
       <div className="lookPane">
         <h2>{chosen.label}</h2>

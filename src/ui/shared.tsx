@@ -338,10 +338,12 @@ export function Panel({
     </div>
   )
 }
-export const portraits = (id: number, dress = '') => {
-  if (dress === 'solar' && raiment(id))
+export const portraits = (id: number, dress = '', detail = false) => {
+  const solar = dress === 'solar' && raiment(id)
+  if (solar || (detail && id >= 0 && id < 24))
     return {
-      backgroundImage: 'url("./art/solar' + id + '.webp")',
+      backgroundImage:
+        'url("./art/' + (solar ? 'solar' : dress === 'paint' ? 'finery' : 'hero') + id + '.webp")',
       backgroundPosition: 'center 20%',
       backgroundSize: 'cover',
     } as CSSProperties
@@ -361,16 +363,18 @@ export function Portrait({
   id,
   dress = '',
   className = '',
+  detail = false,
 }: {
   id: number
   dress?: string
   className?: string
+  detail?: boolean
 }) {
   const h = heroes[id]
   if (!h) return null
   return (
     <div className={'portrait ' + className + ' ' + dress} aria-label={h.name + '画像'} role="img">
-      <i style={portraits(id, dress)} />
+      <i style={portraits(id, dress, detail)} />
       {dress === 'ink' && <span>印</span>}
     </div>
   )

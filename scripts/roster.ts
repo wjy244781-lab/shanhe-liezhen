@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { calendar } from '../src/engine/solar.ts'
 import { volumes } from '../src/engine/albums.ts'
-import { heroes, arts, clans, links, costumeNames, pools } from '../src/engine/roster.ts'
+import { heroes, arts, clans, links, costumeNames, costumeSeries, pools } from '../src/engine/roster.ts'
 import { strict as assert } from 'node:assert'
 
 export const roster = [
@@ -35,6 +35,8 @@ export const roster = [
     '## 卷 ' + (i + 1) + '　' + v.title,
     '',
     v.story,
+    '',
+    '典藏系列　' + costumeSeries[v.members[0].id],
     '',
     '| 武将 | 阵营 | 兵种 | 星级 | 战法 | 类型 | 典藏衣装 |',
     '| --- | --- | --- | --- | --- | --- | --- |',

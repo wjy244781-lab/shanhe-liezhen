@@ -80,7 +80,7 @@ export const rivals: Rival[] = [
   {
     label: '并州狼骑',
     army: [6, 144, 145],
-    guard: [byName.张辽, byName.臧霸, byName.吕玲绮],
+    guard: [byName.张辽, byName.臧霸, byName.吕氏],
     bio: '突骑劫营，兵贵先发。偏爱袭营与直取。',
     favored: '奇袭',
     priority: '营寨',
