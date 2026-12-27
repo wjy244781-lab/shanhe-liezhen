@@ -1,5 +1,6 @@
 import { supplements } from './chronicles'
 import { couture } from './wardrobe'
+import { fieldArts } from './signatures'
 /** 阵营表示本作剧本中的归属。人物取材含史传、古典文学与民间传说。 */
 export const clans = ['蜀', '魏', '吴', '群', '汉', '晋'] as const
 export const arms = ['枪', '骑', '弓', '盾'] as const
@@ -128,6 +129,7 @@ const schools: Record<Arm, number[]> = {
   盾: [9, 17, 11, 4, 15, 16],
   弓: [3, 2, 5, 7, 8, 10, 14, 16],
 }
+// Search and playback of reports written through v2.5 need the previous titles.
 const colors = [
   '霜',
   '烈',
@@ -194,6 +196,7 @@ export interface Hero {
   role: string
 }
 export const heroes: Hero[] = []
+export const pastSkillNames: (string | undefined)[] = []
 export const mix = (n: number) => {
   n = Math.imul(n ^ (n >>> 16), 0x7feb352d)
   n = Math.imul(n ^ (n >>> 15), 0x846ca68b)
@@ -220,8 +223,9 @@ books.forEach((r, i) =>
     const def = base + spread(4) + (arm === '盾' ? 24 : arm === '枪' ? 15 : 5)
     const wit = base + spread(8) + (physical ? 0 : 26)
     const spd = base + spread(12) + (arm === '骑' ? 20 : arm === '弓' ? 14 : arm === '枪' ? 9 : 1)
-    const skill =
-      variant?.[2] ?? signatures[id] ?? colors[id % 20] + nouns[Math.floor(id / 20)] + arts[art].name
+    const skill = variant?.[2] ?? signatures[id] ?? fieldArts[name]
+    if (id >= 60 && id < 360)
+      pastSkillNames[id] = colors[id % 20] + nouns[Math.floor(id / 20)] + arts[art].name
     heroes.push({
       id,
       name,

@@ -273,18 +273,18 @@
   color: #e2d8bf;
   font-size: 13px;
 }
-.recruit .drawer {
-  width: min(760px, 96%);
-  max-height: 98%;
+.wishDrawer .drawer {
+  width: min(760px, 96vw);
+  max-height: min(93dvh, 950px);
 }
-.recruit .drawer p {
+.wishDrawer .drawer p {
   padding: 14px 24px 0;
 }
-.recruit .drawer .filterBar {
+.wishDrawer .drawer .filterBar {
   position: static;
   background: transparent;
 }
-.recruit .drawerShade {
+.wishDrawer .drawerShade {
   position: absolute;
   inset: 0;
 }

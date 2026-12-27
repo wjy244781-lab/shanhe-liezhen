@@ -1036,7 +1036,7 @@
     width: 17px;
   }
   .bannerHero {
-    height: min(90cqh, 54cqw);
+    height: min(90cqh, 49cqw);
   }
   .bannerName b {
     font-size: clamp(18px, 5cqw, 26px);
@@ -1070,10 +1070,10 @@
   .bannerDesc {
     font-size: 12px;
   }
-  .recruit .drawer p {
+  .wishDrawer .drawer p {
     padding: 10px 14px 0;
   }
-  .recruit .drawer .filterBar {
+  .wishDrawer .drawer .filterBar {
     grid-template-columns: 1fr 1fr;
   }
   .pullList {

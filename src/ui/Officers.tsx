@@ -6,7 +6,7 @@ import { DraftBook } from './DraftBook'
 import { useState, useLayoutEffect, useMemo, useRef } from 'react'
 import { Albums } from './Albums'
 import { Diptych } from './Diptych'
-import { backs, costumeNames, costumeSeries } from '../engine/roster'
+import { backs, costumeNames, costumeSeries, pastSkillNames } from '../engine/roster'
 import { ArrowDown, ArrowUp, Check, GalleryHorizontal, Plus, Search, Shirt, X } from 'lucide-react'
 import { heroes, arts, armEdge, arms, clans, bonds, links, techniques, type Hero } from '../engine/roster'
 import {
@@ -64,7 +64,7 @@ export function Gallery({
   list: Hero[]
   onClick: (id: number) => void
   chosen?: number[]
-  mode?: 'normal' | 'team' | 'wish' | 'redeem'
+  mode?: 'normal' | 'team' | 'wish' | 'redeem' | 'drill'
 }) {
   const { p } = useGame()
   const [text, search] = useState(''),
@@ -78,6 +78,7 @@ export function Gallery({
         [
           h.name,
           h.skill,
+          pastSkillNames[h.id] ?? '',
           h.role,
           h.arm,
           h.clan,
@@ -121,11 +122,11 @@ export function Gallery({
           <Card
             key={h.id}
             id={h.id}
-            officer={o}
+            officer={mode === 'drill' ? undefined : o}
             missing={!o && mode === 'normal'}
             active={chosen?.includes(h.id)}
             extra={
-              mode === 'redeem' ? (
+              mode === 'drill' ? null : mode === 'redeem' ? (
                 <span className="cardFlag">勋 {[12, 45, 140][h.rarity - 3]}</span>
               ) : slot >= 0 && mode === 'normal' ? (
                 <span className="cardFlag">第{nums[slot]}军</span>
@@ -168,7 +169,7 @@ export function Gallery({
             ))}
           </select>
         )}
-        {mode !== 'wish' && (
+        {mode !== 'wish' && mode !== 'drill' && (
           <select value={order} aria-label="排序" onChange={(e) => sort(e.target.value)}>
             {['默认', '等级', '进阶', '信物', '已得', '未得', '星级', '最新'].map((s) => (
               <option key={s}>{s}</option>
@@ -290,6 +291,9 @@ export function HeroInfo() {
           <h2>{h.name}</h2>
           <Tag accent>{h.arm}兵</Tag>
           <Tag>{h.role}</Tag>
+          <Btn tiny onClick={() => open('drill', { id })}>
+            试用
+          </Btn>
         </div>
         <Tabs value={tab} options={['武将', '战法', '兵书', '进阶']} onChange={change} />
         <div className="hDetail stack">
@@ -410,6 +414,7 @@ export function HeroInfo() {
                 }
               />
               <p>{skill.text}</p>
+              <Btn onClick={() => open('drill', { id })}>演武场试用战法</Btn>
               <div className="detailList">
                 <div>
                   <span>{potency(gear, '妙算') ? '发动率（含宝物）' : '基础发动率'}</span>

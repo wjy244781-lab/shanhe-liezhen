@@ -1,11 +1,12 @@
 import type { Battle, Unit, LandKind, Turn } from './types'
-import { heroes } from './roster'
+import { heroes, pastSkillNames } from './roster'
 
 /** Position numbers are local to each side, even with fewer than three officers. */
 export function deployment(f: Battle): (Unit | undefined)[] {
   return Array.from({ length: 6 }, (_, i) => (i < 3 ? f.left : f.right).units[i % 3])
 }
-export const isSkill = (t: Turn, u: Unit) => t.title === heroes[u.id].skill
+export const isSkill = (t: Turn, u: Unit) =>
+  t.title === heroes[u.id].skill || t.title === pastSkillNames[u.id]
 export function breakdown(f: Battle, end = f.rounds.length) {
   const units = deployment(f)
   const stats = units.map((u) => ({

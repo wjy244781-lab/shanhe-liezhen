@@ -102,16 +102,19 @@ export function CommandDesk({
   choose,
   target,
   aim,
+  rehearse,
 }: {
   battle: Battle
   choice: number
   choose: (i: number) => void
   target: number
   aim: (i: number) => void
+  rehearse?: (move?: Dispatch) => void
 }) {
   const { p, send, open, confirm, w } = useGame()
-  const post = p.command!,
-    status = battle.pending!
+  const post = p.command,
+    status = battle.pending!,
+    ended = !rehearse && !!w.finished
   const [busy, setBusy] = useState(false)
   const lock = useRef(false)
   const list = targetsFor(status, choice)
@@ -121,6 +124,12 @@ export function CommandDesk({
   const details = detailText(battle, tactic.key, target)
   async function order(auto = false) {
     if (lock.current) return
+    if (rehearse) {
+      lock.current = true
+      rehearse(auto ? undefined : { kind: tactic.key, target })
+      return
+    }
+    if (!post || ended) return
     lock.current = true
     setBusy(true)
     try {
@@ -161,11 +170,13 @@ export function CommandDesk({
         <span className="commandTip">每合发令一次 · 下合恢复 1 点</span>
         <button
           className="commandAuto"
-          disabled={busy || !!w.finished}
+          disabled={busy || ended}
           onClick={() =>
             confirm(
               '交由武将指挥',
-              '之后各合按当前阵型自动战斗，不再发出手令，也不会再次扣除军令。',
+              rehearse
+                ? '余下回合由青旗军自行作战，本次演武不会影响实际部队。'
+                : '之后各合按当前阵型自动战斗，不再发出手令，也不会再次扣除军令。',
               () => order(true),
               '确认托管',
             )
@@ -228,13 +239,8 @@ export function CommandDesk({
             })
           )}
         </div>
-        <Btn
-          primary
-          className="commandConfirm"
-          disabled={busy || !enough || !!w.finished}
-          onClick={() => order()}
-        >
-          {w.finished ? '已结算' : busy ? '传令中' : enough ? '下令 · ' + tactic.name : '军势不足'}
+        <Btn primary className="commandConfirm" disabled={busy || !enough || ended} onClick={() => order()}>
+          {ended ? '已结算' : busy ? '传令中' : enough ? '下令 · ' + tactic.name : '军势不足'}
         </Btn>
       </div>
     </div>

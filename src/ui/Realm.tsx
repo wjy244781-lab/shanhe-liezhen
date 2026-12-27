@@ -26,6 +26,7 @@ import {
   Expand,
   BookMarked,
   Gem,
+  Swords,
 } from 'lucide-react'
 import { heroes } from '../engine/roster'
 import { tiles, throne, zones, seasonNames, ally } from '../engine/map'
@@ -404,6 +405,7 @@ const more: [Page, string, typeof House][] = [
   ['reports', '战报', BookMarked],
   ['stock', '府库', HandCoins],
   ['treasures', '宝物库', Gem],
+  ['drill', '演武场', Swords],
   ['guild', '同盟', Users],
   ['mail', '信笺', Letter],
   ['season', '赛季', Crown],
@@ -680,6 +682,10 @@ export const guide = [
   [
     '四时衣冠',
     '在武将页打开四时衣冠，按春夏秋冬翻看二十四件节气衣装。全幅鉴赏可左右滑动，电脑也可按方向键翻页。每关历季最高星级合计每满两星得一张绣笺，共可获得二十四张。每张任选一件已招募武将的节气衣装，无战斗加成。已领、已花与剩余张数跨赛季保留。',
+  ],
+  [
+    '演武场',
+    '从「更多」进入演武场，或在武将详情点「试用」。选择双方各一至三名武将，搭配兵书、阵型、地势和天气。青旗军由你掌控。可分享演武谱，在同版本下以相同开局重复切磋。演武不花费军令或资源，不获得武将、经验或奖励，也不影响列传续战。',
   ],
   [
     '临阵指挥',

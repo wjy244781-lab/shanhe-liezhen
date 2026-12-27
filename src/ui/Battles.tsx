@@ -32,6 +32,7 @@ import {
   type Plan,
   type Hit,
   type CommandPost,
+  type Dispatch,
   type Battle as Log,
 } from '../engine/types'
 import { sound } from '../sound'
@@ -172,7 +173,15 @@ function healthBar(f: Log, hp: number[], side: number) {
     </div>
   )
 }
-function Playback({ report, from }: { report: Report; from?: number }) {
+export function Playback({
+  report,
+  from,
+  rehearse,
+}: {
+  report: Report
+  from?: number
+  rehearse?: (move?: Dispatch) => void
+}) {
   const { p, settings, back, open, page } = useGame()
   const f = report.fight!,
     list = f.rounds
@@ -225,6 +234,7 @@ function Playback({ report, from }: { report: Report; from?: number }) {
     if (all && logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight
   }, [all, cursor])
   const chapter = stageNames.findIndex((r) => r[0] === report.kind)
+  const sparring = report.kind === '演武切磋'
   const isCampaign = chapter !== -1
   const returnRiver = incident !== -1 && page?.tab === 'river'
   const canAdvance =
@@ -252,7 +262,12 @@ function Playback({ report, from }: { report: Report; from?: number }) {
   return (
     <Panel
       wide
-      className={'battlePage' + (f.pending ? ' fieldOrders' : '') + (issuing ? ' waiting' : '')}
+      className={
+        'battlePage' +
+        (sparring ? ' drillBattle' : '') +
+        (f.pending ? ' fieldOrders' : '') +
+        (issuing ? ' waiting' : '')
+      }
       title={
         <>
           {report.kind}
@@ -349,7 +364,8 @@ function Playback({ report, from }: { report: Report; from?: number }) {
                     <div
                       className={'soldiers ' + (took ? 'contact' : '')}
                       style={{
-                        backgroundPosition: (arms.indexOf(h.arm) * 100) / 3 + '% ' + (east ? 100 : 0) + '%',
+                        backgroundPosition:
+                          (arms.indexOf(h.arm) * 100) / 3 + '% ' + (east !== sparring ? 100 : 0) + '%',
                       }}
                     />
                   </div>
@@ -437,7 +453,13 @@ function Playback({ report, from }: { report: Report; from?: number }) {
                           : back()
                     }
                   >
-                    {returnRiver ? '回到会战' : isCampaign ? '返回' : '收兵'}
+                    {page?.name === 'spar'
+                      ? '回演武场'
+                      : returnRiver
+                        ? '回到会战'
+                        : isCampaign
+                          ? '返回'
+                          : '收兵'}
                   </Btn>
                 )}
               </div>
@@ -482,7 +504,14 @@ function Playback({ report, from }: { report: Report; from?: number }) {
             </Btn>
           </div>
         ) : (
-          <CommandDesk battle={f} choice={choice} choose={choose} target={target} aim={aim} />
+          <CommandDesk
+            battle={f}
+            choice={choice}
+            choose={choose}
+            target={target}
+            aim={aim}
+            rehearse={rehearse}
+          />
         )
       ) : (
         <div className="controls">

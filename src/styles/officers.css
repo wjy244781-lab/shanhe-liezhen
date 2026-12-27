@@ -2,6 +2,8 @@
 .galleryList {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+  /* Scrollable pickers must keep each portrait row at its aspect-ratio height. */
+  grid-auto-rows: max-content;
   gap: 16px 13px;
   padding: 19px 22px 26px;
   align-content: start;
@@ -85,8 +87,12 @@
 .heroPane .tabs {
   padding-inline: 24px;
 }
+.hTitle > .btn {
+  margin-left: auto;
+}
 .hTitle {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
   padding: 21px 25px;

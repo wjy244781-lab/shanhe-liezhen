@@ -98,101 +98,107 @@ export function Recruit() {
             .map((h) => h.id)
         : poolsLead[2]
   return (
-    <Panel title="招贤馆" sub="访求天下名士" className="recruit" wide head={<CurrencyHead />}>
-      <div className="recruitScene" />
-      <div className="bannerMenu">
-        {bannerInfo.map((pack, i) => (
-          <button key={pack.name} className={i === pool ? 'on' : ''} onClick={() => select(i)}>
-            <span>{pack.tag}</span>
-            <b>{pack.name}</b>
-            {i === pool && <ChevronRight size={18} />}
-          </button>
-        ))}
-      </div>
-      <div className="drawBody">
-        <div className="bannerTitle">
-          <h2>{info.title}</h2>
-          <div className="row">
-            <IconBtn title="招募记录" onClick={() => open('drawlog')}>
-              <History />
-            </IconBtn>
-            <IconBtn title="招募规则" onClick={() => open('drawinfo')}>
-              <HelpCircle />
-            </IconBtn>
-          </div>
+    <>
+      <Panel title="招贤馆" sub="访求天下名士" className="recruit" wide head={<CurrencyHead />}>
+        <div className="recruitScene" />
+        <div className="bannerMenu">
+          {bannerInfo.map((pack, i) => (
+            <button key={pack.name} className={i === pool ? 'on' : ''} onClick={() => select(i)}>
+              <span>{pack.tag}</span>
+              <b>{pack.name}</b>
+              {i === pool && <ChevronRight size={18} />}
+            </button>
+          ))}
         </div>
-        <div key={pool + clan + p.selected} className="bannerArts">
-          {[1, 0, 2].map((slot) => {
-            const id = group[slot],
-              h = heroes[id]
-            return (
-              <button key={id} className={'bannerHero grade' + h.rarity} onClick={() => open('hero', { id })}>
-                <Portrait id={id} dress={p.roster[id]?.dress} />
-                <div className="bannerName">
-                  <b>{h.name}</b>
-                  <Stars n={h.rarity} />
-                </div>
-              </button>
-            )
-          })}
+        <div className="drawBody">
+          <div className="bannerTitle">
+            <h2>{info.title}</h2>
+            <div className="row">
+              <IconBtn title="招募记录" onClick={() => open('drawlog')}>
+                <History />
+              </IconBtn>
+              <IconBtn title="招募规则" onClick={() => open('drawinfo')}>
+                <HelpCircle />
+              </IconBtn>
+            </div>
+          </div>
+          <div key={pool + clan + p.selected} className="bannerArts">
+            {[1, 0, 2].map((slot) => {
+              const id = group[slot],
+                h = heroes[id]
+              return (
+                <button
+                  key={id}
+                  className={'bannerHero grade' + h.rarity}
+                  onClick={() => open('hero', { id })}
+                >
+                  <Portrait id={id} dress={p.roster[id]?.dress} />
+                  <div className="bannerName">
+                    <b>{h.name}</b>
+                    <Stars n={h.rarity} />
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+          {pool === 0 ? (
+            <button className="wish" onClick={() => setWish(true)}>
+              <Heart size={15} fill="currentColor" />
+              心愿 · {heroes[p.selected].name}
+              <ChevronRight size={14} />
+            </button>
+          ) : pool === 1 ? (
+            <div className="pickClan">
+              {clans.map((c) => (
+                <button key={c} className={c === clan ? 'on' : ''} onClick={() => change(c)}>
+                  {c}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="wish">
+              <Amount k="coin" n={p.stock.coin} show />
+            </div>
+          )}
+          {pool < 2 ? (
+            <div className="pity">
+              至多 <b>{pityMax - p.pity}</b> 次必得五星　·　<b>{10 - p.lucky}</b> 次内必得四星或以上
+            </div>
+          ) : (
+            <div className="pity">消耗铜钱 · 获得三星或四星武将</div>
+          )}
+          <div className="drawBtns">
+            <Btn onClick={() => draw(1)}>
+              <span>招募一次</span>
+              {!Object.keys(one).length ? <small className="goldText">免费</small> : <CostLine cost={one} />}
+            </Btn>
+            <Btn primary onClick={() => draw(10)}>
+              <span>招募十次</span>
+              <CostLine cost={ten} />
+            </Btn>
+          </div>
+          <small className="bannerDesc">
+            {pool === 0 && p.freeAt > now ? '下次免费 ' + leftTime(p.freeAt - now) + '　·　' : ''}
+            {pool === 0 ? '五星中 35% 定向心愿，其余全池随机' : info.info}
+          </small>
         </div>
-        {pool === 0 ? (
-          <button className="wish" onClick={() => setWish(true)}>
-            <Heart size={15} fill="currentColor" />
-            心愿 · {heroes[p.selected].name}
-            <ChevronRight size={14} />
-          </button>
-        ) : pool === 1 ? (
-          <div className="pickClan">
-            {clans.map((c) => (
-              <button key={c} className={c === clan ? 'on' : ''} onClick={() => change(c)}>
-                {c}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <div className="wish">
-            <Amount k="coin" n={p.stock.coin} show />
-          </div>
-        )}
-        {pool < 2 ? (
-          <div className="pity">
-            至多 <b>{pityMax - p.pity}</b> 次必得五星　·　<b>{10 - p.lucky}</b> 次内必得四星或以上
-          </div>
-        ) : (
-          <div className="pity">消耗铜钱 · 获得三星或四星武将</div>
-        )}
-        <div className="drawBtns">
-          <Btn onClick={() => draw(1)}>
-            <span>招募一次</span>
-            {!Object.keys(one).length ? <small className="goldText">免费</small> : <CostLine cost={one} />}
-          </Btn>
-          <Btn primary onClick={() => draw(10)}>
-            <span>招募十次</span>
-            <CostLine cost={ten} />
-          </Btn>
-        </div>
-        <small className="bannerDesc">
-          {pool === 0 && p.freeAt > now ? '下次免费 ' + leftTime(p.freeAt - now) + '　·　' : ''}
-          {pool === 0 ? '五星中 35% 定向心愿，其余全池随机' : info.info}
-        </small>
-      </div>
+      </Panel>
       {wishlist && (
-        <Drawer title="选择心愿武将" close={() => setWish(false)}>
-          <p className="hint">
-            常驻招募抽中五星时，35% 的机会直接获得这位武将，剩余 65% 在全部五星中等概率抽取。
-          </p>
-          <Gallery
-            mode="wish"
-            chosen={[p.selected]}
-            list={heroes.filter((h) => h.rarity === 5)}
-            onClick={async (id) => {
-              if (await send({ type: 'wish', id })) setWish(false)
-            }}
-          />
-        </Drawer>
+        <div className="wishDrawer">
+          <Drawer title="选择心愿武将" close={() => setWish(false)}>
+            <p className="hint">常驻招募抽中五星时，35% 直接获得心愿武将，65% 从全部五星中等概率抽取。</p>
+            <Gallery
+              mode="wish"
+              chosen={[p.selected]}
+              list={heroes.filter((h) => h.rarity === 5)}
+              onClick={async (id) => {
+                if (await send({ type: 'wish', id })) setWish(false)
+              }}
+            />
+          </Drawer>
+        </div>
       )}
-    </Panel>
+    </>
   )
 }
 export function Results() {

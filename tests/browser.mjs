@@ -52,14 +52,39 @@ async function open(w, h, url = service.url) {
   await shown(p, '.entrance').waitFor()
   return p
 }
+async function cardPlacement(p) {
+  const result = await p.locator('.galleryList:visible').evaluateAll((lists) => {
+    const errors = []
+    for (const el of lists) {
+      const cards = [...el.children],
+        lastInColumn = new Map()
+      const first = cards[0]?.getBoundingClientRect()
+      if (first && el.closest('.wishDrawer,.drillPick') && el.clientHeight < first.height + 3) {
+        errors.push(['卡片首行可见高度', el.clientHeight, first.height])
+      }
+      for (const item of cards) {
+        const r = item.getBoundingClientRect()
+        const col = Math.round(r.x)
+        if (r.height < 90 || r.top < (lastInColumn.get(col) ?? -Infinity) - 1) {
+          errors.push([item.getAttribute('aria-label'), r.height, r.top, lastInColumn.get(col)])
+          break
+        }
+        lastInColumn.set(col, r.bottom)
+      }
+    }
+    return errors
+  })
+  assert.deepEqual(result, [], '武将卡片不可叠放或压扁 ' + JSON.stringify(result))
+}
 async function snap(p, n) {
   await p.evaluate(() => document.fonts.ready)
   await p.waitForTimeout(250)
   await p.screenshot({ path: resolve(qa, n + '.jpg'), quality: 92 })
+  await cardPlacement(p)
   const overflow = await p.evaluate(() =>
     [
       ...document.querySelectorAll(
-        '.dispatchList,.commandDesk,.commandText,.commandTargets,.commandFooter,.commandTop,.commandKinds,.leadLaunch,.diptych,.silkView,.silkNav,.silkTypes,.silkLabel,.jadeRoutes,.seatModal,.seatsGrid,.seatPick,.pavilion,.pavilionHead,.musterCard,.musterList,.musterPerson,.accordChat,.moveBase,.musterEnd,.invitation,.onlineType,.solarChoice,.solarCount,.artZoom,.solarActions,.solarWallet,.lookGrid,.silkConfirm,.mentor,.adviserDesk,.reviewPaper,.directive,.coachOdds,.coachFacts,.studyRow,.highlights,.meritIndex,.treasuryList,.treasureDetail,.treasureHero,.treasureBody,.treasureAttributes,.refineLine,.onBearer,.relicStep,.heroGear,.council,.councilFooter,.chapterActions,.chapterCouncil,.chapterTreasure,.bearerList,.bearerQuery,.finalBanner,.rivalBoard,.rivalRows,.rivalNumbers,.rivalName,.rivalTimes,.difficulty,.draftBook,.draftList,.draftRow,.draftSave,.draftDetails,.draftTrio,.draftFilter,.draftEnd,.riverPage,.riverPrep,.riverOrders,.fleetCover,.riverRewards,.riverCurrent,.riverRanking,.shipOptions,.riverGoal,.sorties,.prediction,.forecast,.simRow,.forecastFoot,.formHint,.frontierMap,.frontierSheet,.planSteps,.planOptions,.goalChip,.albumBody,.volumeList,.albumIntro,.albumSelect,.albumRewards,.folio,.battleStats,.statsGrid,.archiveBody,.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
+        '.drillChoices,.drillBonds,.drillCode,.drillBooks,.drillWing,.drillPlan,.drillGround,.drillEqual,.drillFoot,.drillPick,.drillRows,.drillPortrait,.drillScape,.dispatchList,.commandDesk,.commandText,.commandTargets,.commandFooter,.commandTop,.commandKinds,.leadLaunch,.diptych,.silkView,.silkNav,.silkTypes,.silkLabel,.jadeRoutes,.seatModal,.seatsGrid,.seatPick,.pavilion,.pavilionHead,.musterCard,.musterList,.musterPerson,.accordChat,.moveBase,.musterEnd,.invitation,.onlineType,.solarChoice,.solarCount,.artZoom,.solarActions,.solarWallet,.lookGrid,.silkConfirm,.mentor,.adviserDesk,.reviewPaper,.directive,.coachOdds,.coachFacts,.studyRow,.highlights,.meritIndex,.treasuryList,.treasureDetail,.treasureHero,.treasureBody,.treasureAttributes,.refineLine,.onBearer,.relicStep,.heroGear,.council,.councilFooter,.chapterActions,.chapterCouncil,.chapterTreasure,.bearerList,.bearerQuery,.finalBanner,.rivalBoard,.rivalRows,.rivalNumbers,.rivalName,.rivalTimes,.difficulty,.draftBook,.draftList,.draftRow,.draftSave,.draftDetails,.draftTrio,.draftFilter,.draftEnd,.riverPage,.riverPrep,.riverOrders,.fleetCover,.riverRewards,.riverCurrent,.riverRanking,.shipOptions,.riverGoal,.sorties,.prediction,.forecast,.simRow,.forecastFoot,.formHint,.frontierMap,.frontierSheet,.planSteps,.planOptions,.goalChip,.albumBody,.volumeList,.albumIntro,.albumSelect,.albumRewards,.folio,.battleStats,.statsGrid,.archiveBody,.resLine,.upperHud,.panelHead,.panelBody,.panelFoot,.tilePanel,.drawer,.drawBody,.reveal,.armyStats,.arrange,.hDetail,.bannerArts,.chapterScene,.cardInfo,.buildingGrid,.storeGrid,.heroPane,.lookPane,.cityInner,.forceStrip,.squadCards,.regiment,.warOfficer',
       ),
     ]
       .filter(
@@ -426,6 +451,196 @@ async function frontier() {
     await p.close()
   }
   console.log('沙盘开拓通过 · 计算切换、标记、实际占领、重算下一格、读档与撤销')
+}
+async function grids() {
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+    [820, 390],
+    [320, 640],
+    [568, 320],
+    [768, 1024],
+    [360, 710],
+  ]) {
+    const p = await open(width, height)
+    await btn(p, '单人征战').click()
+    const check = async (name, total) => {
+      const gallery = shown(p, '.galleryList')
+      await gallery.waitFor()
+      assert.equal(await gallery.locator('.heroCard').count(), total)
+      await snap(p, width + '-grid-' + name)
+      const last = gallery.locator('.heroCard').last()
+      await last.scrollIntoViewIfNeeded()
+      await last.click({ trial: true })
+      await cardPlacement(p)
+    }
+    await dock(p, 'heroes')
+    await btn(p, '图鉴').click()
+    await check('roster', 600)
+    await close(p)
+    await dock(p, 'team')
+    await btn(p, '编队').click()
+    await check('army', 12)
+    await close(p)
+    await dock(p, 'shop')
+    await btn(p, '功勋换将').click()
+    await check('shop', 600)
+    await close(p)
+    await dock(p, 'draw')
+    await snap(p, width + '-grid-draw')
+    await shown(p, '.wish').click()
+    await check('wish', 100)
+    const last = shown(p, '.galleryList').locator('.heroCard').last()
+    const label = await last.getAttribute('aria-label')
+    await last.click()
+    await shown(p, '.wish').filter({ hasText: label }).waitFor()
+    await p.close()
+  }
+  console.log('选将布局通过 · 七种视口检查全部图鉴、编队、功勋换将与心愿卡片的行距，滚至末张并设置心愿')
+}
+async function drill() {
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+    [820, 390],
+    [320, 640],
+    [568, 320],
+    [768, 1024],
+    [360, 710],
+  ]) {
+    const p = await open(width, height)
+    await btn(p, '单人征战').click()
+    await dock(p, 'heroes')
+    await btn(p, '图鉴').click()
+    await shown(p, 'input[aria-label="搜索武将"]').fill('朔山反戈')
+    await btn(p, '董承').click()
+    const before = (await save(p)).players.lord
+    assert.equal(before.roster[359], undefined)
+    await shown(p, '.signature').filter({ hasText: '血诏还戈' }).waitFor()
+    await snap(p, width + '-tryHero')
+    await btn(p, '试用').click()
+    await btn(p, '青旗中军 · 董承').waitFor()
+    await snap(p, width + '-trySeat')
+    assert.equal(await btn(p, '青旗中军兵书').innerText(), '先登')
+    await btn(p, '青旗中军兵书').click()
+    await snap(p, width + '-tryBooks')
+    await btn(p, '试配铁衣').click()
+    assert.equal(await btn(p, '青旗中军兵书').innerText(), '铁衣')
+    await p.getByLabel('青旗阵容', { exact: true }).selectOption('0')
+    await p.getByLabel('赤旗阵容', { exact: true }).selectOption('6')
+    await btn(p, '交换两军').click()
+    await btn(p, '青旗中军 · 周瑜').waitFor()
+    await p.getByLabel('演武地势', { exact: true }).selectOption('渡口')
+    await p.getByLabel('演武天气', { exact: true }).selectOption('风')
+    await p.getByLabel('演武规格', { exact: true }).selectOption('2')
+    await p.getByLabel('赤旗阵型', { exact: true }).selectOption('锋矢')
+    await btn(p, '换一局').click()
+    await snap(p, width + '-drill')
+    await btn(p, '青旗先锋 · 黄盖').click()
+    await snap(p, width + '-drillPick')
+    const box = shown(p, '.drillPick')
+    await box.locator('input').fill('荀灌')
+    await box.getByRole('button', { name: '荀灌', exact: true }).click()
+    await btn(p, '青旗先锋 · 荀灌').click()
+    await btn(p, '撤下').click()
+    await btn(p, '添加青旗后军').click()
+    await box.locator('input').fill('关平')
+    await box.getByRole('button', { name: '关平', exact: true }).click()
+    await btn(p, '青旗后军 · 关平').waitFor()
+    await btn(p, '青旗后军 · 关平').click()
+    await box.locator('input').fill('周瑜')
+    await box.getByRole('button', { name: '周瑜', exact: true }).click()
+    await btn(p, '青旗先锋 · 关平').waitFor()
+    await btn(p, '演武谱').click()
+    const code = await shown(p, '.drillCode input[readonly]').inputValue()
+    assert.match(code, /^SH1-002222-/)
+    await snap(p, width + '-drillCode')
+    await p.keyboard.press('Escape')
+    await p.getByLabel('青旗阵容', { exact: true }).selectOption('own0')
+    await btn(p, '青旗先锋 · 赵云').waitFor()
+    await btn(p, '演武谱').click()
+    const txt = shown(p, '#drillImport')
+    await txt.fill('SH1-000-1234')
+    await btn(p, '载入对阵').click()
+    assert.match(await shown(p, '.drillCode [role=status]').innerText(), /格式/)
+    await txt.fill(code)
+    await btn(p, '载入对阵').click()
+    await btn(p, '青旗后军 · 周瑜').waitFor()
+    await btn(p, '自动交战').click()
+    await btn(p, '跳过').click()
+    await shown(p, '.drillBattle .finalBanner').waitFor()
+    const result = await shown(p, '.finalBanner p').innerText()
+    await snap(p, width + '-drillResult')
+    await btn(p, '回演武场').click()
+    const after = (await save(p)).players.lord
+    for (const k of ['orders', 'teams', 'roster', 'reports', 'pity', 'command', 'stage', 'draws', 'reserve'])
+      assert.deepEqual(after[k], before[k], k)
+    assert.match(result, /第 2 局/)
+    await close(p)
+    await p.close()
+  }
+  console.log(
+    '演武场通过 · 7 种窗口、旧战法名、未招募武将试用、两军调位与换将、兵书、导入我军、演武谱校验和自动交战',
+  )
+}
+async function spar() {
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+    [820, 390],
+  ]) {
+    const p = await open(width, height)
+    const world = createWorld('lord', '东山客', Date.now(), 718, 'solo')
+    await p.evaluate((s) => localStorage.setItem('slz.local.1', JSON.stringify(s)), world)
+    await p.reload()
+    await btn(p, '继续征战').click()
+    await dock(p, 'story')
+    await btn(p, '亲自指挥').click()
+    await btn(p, '领军出战').click()
+    await shown(p, '.commandDesk').waitFor()
+    const before = (await save(p)).players.lord
+    await close(p)
+    await dock(p, 'more')
+    await btn(p, '演武场').click()
+    await btn(p, '规则').click()
+    await shown(p, '.drillGuide').waitFor()
+    await p.keyboard.press('Escape')
+    await snap(p, width + '-drillBase')
+    await btn(p, '阵型推演').click()
+    await shown(p, '.simRow.labels').waitFor()
+    await p.keyboard.press('Escape')
+    await btn(p, '自动交战').click()
+    await btn(p, '跳过').click()
+    const result = await shown(p, '.finalBanner p').innerText()
+    await btn(p, '回演武场').click()
+    await btn(p, '亲自指挥').click()
+    await btn(p, '蓄势').click()
+    await btn(p, '下令 · 蓄势').click()
+    await btn(p, '跳过').click()
+    await shown(p, '.commandDesk').waitFor()
+    await btn(p, '火矢').click()
+    await snap(p, width + '-drillOrder')
+    await btn(p, '托管余下回合').click()
+    await btn(p, '确认托管').click()
+    await btn(p, '跳过').click()
+    assert.equal(await shown(p, '.finalBanner p').innerText(), result)
+    await btn(p, '查看战绩').click()
+    await shown(p, '.statsGrid').waitFor()
+    await btn(p, '战后推演').click()
+    await shown(p, '.reviewPaper').waitFor()
+    await snap(p, width + '-drillReview')
+    const after = (await save(p)).players.lord
+    for (const k of ['orders', 'teams', 'roster', 'reports', 'pity', 'command', 'stage', 'draws', 'reserve'])
+      assert.deepEqual(after[k], before[k], k)
+    await close(p)
+    await dock(p, 'story')
+    await shown(p, '.commandDesk').waitFor()
+    assert.equal(await shown(p, '.warHead>span').innerText(), '第 1 合')
+    await p.close()
+  }
+  console.log(
+    '演武与列传独立 · 3 种窗口、有真实对局进行时试阵、五阵预览、手令、托管、复盘、返回列传核验原回合',
+  )
 }
 async function command() {
   for (const [width, height] of [
@@ -1251,21 +1466,39 @@ async function receipt() {
     await route.fulfill({ status: 200, contentType: 'application/json', body: '{' })
   })
   await p.route('**/api/resolve', async (route) => {
+    // The real poll timer keeps running during screenshots. Interrupt that
+    // response too until the player actually presses the reconnect button.
+    if (await p.evaluate(() => !!document.documentElement.dataset.interrupted)) {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '{' })
+    }
     const res = await route.fetch()
     settled.push(await res.json())
     await route.fulfill({ response: res })
   })
   await dock(p, 'shop')
   await name(p, '模拟充值').click()
-  async function charge() {
+  async function charge(interruptSync = true) {
+    if (interruptSync)
+      await p.evaluate(() => {
+        document.documentElement.dataset.interrupted = '1'
+      })
     await shown(p, '.storeItem .gold').click()
     await btn(p, '确认模拟').click()
-    await btn(p, '重新同步').waitFor()
+    if (interruptSync) await btn(p, '重新同步').waitFor()
   }
   await charge()
   await snap(p, '1280-check-receipt')
   assert.equal(actionCount, 2)
   assert.equal(requests[0].nonce, requests[1].nonce)
+  await btn(p, '重新同步').evaluate((el) =>
+    el.addEventListener(
+      'click',
+      () => {
+        delete document.documentElement.dataset.interrupted
+      },
+      { once: true, capture: true },
+    ),
+  )
   await btn(p, '重新同步').click()
   await btn(p, '重新同步').waitFor({ state: 'hidden' })
   const own = settled[0].world.players[settled[0].id]
@@ -1286,6 +1519,23 @@ async function receipt() {
   assert.equal(result.reply.aborted, true)
   assert.equal(result.world.players[result.id].transactions.length, 1)
   assert.equal(result.world.players[result.id].stock.jade, 4040)
+  // A third order succeeds without a click through ordinary polling.
+  forwarded = true
+  await dock(p, 'shop')
+  await name(p, '模拟充值').click()
+  await charge(false)
+  await name(p, '账簿').click()
+  await p.locator('.shopPage .plainList .jade').nth(1).waitFor()
+  assert.equal(actionCount, 6)
+  assert.equal(requests[4].nonce, requests[5].nonce)
+  assert.equal(new Set(requests.map((r) => r.nonce)).size, 3)
+  const recovered = settled.at(-1)
+  assert.equal(recovered.world.players[recovered.id].transactions.length, 2)
+  assert.equal(recovered.world.players[recovered.id].stock.jade, 4400)
+  assert.equal(
+    await p.evaluate(() => Object.keys(sessionStorage).some((k) => k.startsWith('slz.order.'))),
+    false,
+  )
   // A stale tab must never render the response for a different account.
   await p.route('**/api/poll', async (route) => {
     const r = await route.fetch()
@@ -1294,7 +1544,7 @@ async function receipt() {
   })
   await shown(p, '.entrance').waitFor()
   await p.close()
-  console.log('回执核对通过 · 提交后两次丢回包只执行一次，送达前双中断在刷新后核销，身份发生变化退回标题')
+  console.log('回执核对通过 · 手动与自动同步均只执行一次，送达前双中断在刷新后核销，身份发生变化退回标题')
 }
 async function pavilion() {
   const sign = async (p, n) => {
@@ -1493,6 +1743,7 @@ try {
   const cases = {
     solo: stockSite,
     archives,
+    grids,
     rivals,
     treasures,
     solar,
@@ -1504,6 +1755,8 @@ try {
     river,
     albums,
     diptych,
+    drill,
+    spar,
     command,
     combat,
     portrait: () => mobile(390, 844),

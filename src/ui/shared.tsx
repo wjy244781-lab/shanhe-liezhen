@@ -38,6 +38,8 @@ export type Page =
   | 'plan'
   | 'reports'
   | 'battle'
+  | 'drill'
+  | 'spar'
   | 'story'
   | 'treasures'
   | 'advice'

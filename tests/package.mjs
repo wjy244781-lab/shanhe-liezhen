@@ -127,6 +127,28 @@ try {
     { timeout: 8000 },
   )
   console.log('✓ 断网核对三套画像、六道手令、指挥开局和落盘')
+  const current = () => p.evaluate(() => JSON.parse(localStorage.getItem('slz.local.1')).players.lord)
+  const real = await current()
+  await press('关闭')
+  await p.locator('.dockBtn.more:visible').first().click()
+  await press('演武场')
+  const trialBg = await p.locator('.drillYard .panelBody').evaluate(async (node) => {
+    const url = getComputedStyle(node).backgroundImage.match(/url\("([^"]+)"\)/)?.[1]
+    const img = new Image()
+    img.src = url
+    await img.decode()
+    return [url.split('/').pop(), img.naturalWidth, img.naturalHeight]
+  })
+  assert.deepEqual(trialBg, ['war-college.webp', 1536, 1024])
+  await press('演武谱')
+  assert.match(await p.locator('.drillCode input[readonly]').inputValue(), /^SH1-/)
+  await p.keyboard.press('Escape')
+  await press('自动交战')
+  await press('跳过')
+  await p.locator('.drillBattle .finalBanner').waitFor({ timeout: 8000 })
+  assert.deepEqual((await current()).command, real.command)
+  assert.deepEqual((await current()).reports, real.reports)
+  console.log('✓ 断网演武与列传进度相互独立')
   assert.deepEqual(errors, [])
   await p.close()
   service = await serverHarness(join(dir, 'server.mjs'))

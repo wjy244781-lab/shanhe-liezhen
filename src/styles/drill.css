@@ -1,0 +1,827 @@
+/* 演武场。青旗驻西，赤旗驻东。 */
+.drillYard .panelBody {
+  background:
+    linear-gradient(180deg, #17282d24, transparent 24%, #51361829 55%, #071919de),
+    url(./art/war-college.webp) center 44% / cover;
+}
+.drillScape {
+  display: grid;
+  gap: clamp(12px, 4.8dvh, 66px);
+  padding: clamp(15px, 3dvh, 38px) clamp(12px, 2.7vw, 36px) 14px;
+}
+.drillChoices,
+.drillChoices label,
+.drillChoices button,
+.drillFoot,
+.drillFoot > div,
+.drillWing header,
+.drillWing header b,
+.drillPageBook,
+.drillPlan,
+.drillSwitch,
+.drillBonds,
+.drillGuide > div,
+.drillPick > header,
+.drillBooks > div {
+  display: flex;
+  align-items: center;
+}
+.drillChoices {
+  justify-self: center;
+  background: linear-gradient(100deg, #0e2824c9, #0e1919da, #371e17d9);
+  border: 1px solid var(--edge);
+  box-shadow: 0 2px 11px #0c141764;
+  padding: 8px 18px;
+  gap: 21px;
+  clip-path: var(--clip);
+}
+.drillChoices label {
+  gap: 8px;
+  color: var(--pale);
+  font-size: 14px;
+}
+.drillScape select {
+  padding: 4px 9px;
+  min-height: 34px;
+  font-size: 14px;
+  color: var(--sun);
+  border: 1px solid var(--line);
+  background: #0a1b1d9c;
+  text-align: center;
+}
+.drillScape select option,
+.drillScape select optgroup {
+  background: #102527;
+}
+.drillChoices button {
+  color: var(--sun);
+  font-size: 14px;
+  gap: 6px;
+  justify-content: center;
+  white-space: nowrap;
+}
+.drillGround {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 9% minmax(0, 1fr);
+}
+.drillSwitch {
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5dvh;
+}
+.drillSwitch b {
+  font: 400 clamp(38px, 5.2vw, 66px)/1.2 var(--brush);
+  color: #ffe0a5;
+  text-shadow:
+    0 2px 7px #290c0a,
+    0 0 27px #441e07,
+    0 0 3px #4d1f06;
+}
+.drillSwitch .iconBtn {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--gold);
+  background: #102222da;
+  border-radius: 100%;
+  color: #ffd794;
+  box-shadow: 0 3px 6px #0b171597;
+}
+.drillWing {
+  --tone: #89e4d2;
+  --veil: #144945ee;
+  --border: #89bba47a;
+  min-width: 0;
+  padding: 13px 15px 12px;
+  background: linear-gradient(176deg, var(--veil), #0c2020dd 44%, #071817f7);
+  border: 1px solid var(--border);
+  box-shadow:
+    0 10px 26px #0916197a,
+    inset 0 0 0 4px #09181b83;
+  border-radius: 4px;
+}
+.drillWing.right {
+  --tone: #ffba8d;
+  --veil: #762e21ea;
+  --border: #ebb17c7d;
+}
+.drillWing header {
+  gap: 12px;
+  padding: 0 0 11px;
+}
+.drillWing header b {
+  font: 400 25px/1.15 var(--brush);
+  color: var(--tone);
+  gap: 7px;
+  white-space: nowrap;
+}
+.drillWing header span {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: #eae5cd;
+}
+.drillWing header select {
+  margin-left: auto;
+  max-width: 42%;
+}
+.drillRows {
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+}
+.drillRows section,
+.drillEmpty {
+  flex: 1;
+  min-width: 0;
+  max-width: calc((100% - 18px) / 3);
+  display: flex;
+  flex-direction: column;
+}
+.drillEmpty {
+  min-height: 124px;
+  background: #0002;
+  border: 1px dashed var(--border);
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--tone);
+}
+.drillPortrait {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 0.74;
+  overflow: hidden;
+  border-radius: 2px 2px 0 0;
+  border: 1px solid var(--gold);
+  background: #0f2527;
+}
+.drillPortrait > span {
+  position: absolute;
+  left: 4px;
+  top: 0;
+  padding: 5px 3px 10px;
+  writing-mode: vertical-lr;
+  letter-spacing: 2px;
+  background: var(--veil);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 88%, 0 100%);
+  font-size: 12px;
+}
+.drillPortrait > div:last-child {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(0deg, #081411, #071514bc 55%, transparent);
+  padding: 32% 0 6px;
+  text-shadow: 0 1px 3px #000;
+}
+.drillPortrait h3 {
+  font: 400 clamp(18px, 2vw, 25px)/1.3 var(--brush);
+}
+.drillPortrait small {
+  display: block;
+  font-size: clamp(11px, 1.15vw, 14px);
+  color: #ffe1a5;
+  white-space: nowrap;
+}
+.drillPageBook {
+  width: 100%;
+  height: 34px;
+  gap: 6px;
+  justify-content: center;
+  color: var(--tone);
+  border: 1px solid var(--border);
+  border-top: none;
+  font-size: 14px;
+  background: #071717ab;
+}
+.drillBonds {
+  gap: 8px;
+  color: #efd19c;
+  min-height: 46px;
+  font-size: 13px;
+  padding-block: 7px;
+  text-wrap: pretty;
+}
+.drillBonds span {
+  flex: none;
+  color: var(--tone);
+}
+.drillPlan {
+  min-height: 44px;
+  border-top: 1px solid var(--border);
+  padding-top: 9px;
+  gap: 10px;
+}
+.drillPlan select {
+  flex: none;
+}
+.drillPlan p {
+  font-size: 13px;
+  line-height: 1.48;
+  color: #e9e9d2;
+}
+.drillEqual {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  color: var(--pale);
+  text-shadow: 0 1px 4px #06130e;
+  font-size: 14px;
+}
+.drillEqual span {
+  color: var(--sun);
+}
+.drillEqual p {
+  font-size: inherit;
+  color: var(--ivory);
+  line-height: 1.5;
+}
+.drillFoot {
+  width: 100%;
+  gap: 14px;
+  justify-content: flex-end;
+}
+.drillFoot > div {
+  color: var(--mute);
+  gap: 7px;
+  margin-right: auto;
+  font-size: 14px;
+}
+.drillFoot .btn {
+  min-height: 41px;
+}
+.drillFoot .btn.tiny {
+  font-size: 15px;
+}
+.drawer:has(> .drillPick) {
+  width: min(815px, 96vw);
+}
+.drillPick,
+.drillGuide,
+.drillCode,
+.drillBooks {
+  margin: 0 4px 5px;
+  overflow: auto;
+}
+.drillPick {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.drillPick header {
+  padding: 12px 18px 0;
+  gap: 12px;
+}
+.drillPick header b {
+  font-size: 16px;
+  color: var(--sun);
+}
+.drillPick header small {
+  display: block;
+  color: var(--mute);
+  font-size: 13px;
+}
+.drillPick header .btn {
+  margin-left: auto;
+}
+.drillPick > p {
+  padding: 8px 18px 0;
+  font-size: 13px;
+}
+.drillPick .filterBar {
+  flex: none;
+}
+.drillPick .galleryList {
+  min-height: 0;
+  overflow: auto;
+}
+.drillPick .empty {
+  min-height: 80px;
+}
+.drillGuide,
+.drillBooks,
+.drillCode {
+  padding: 17px 22px;
+}
+.drillGuide h3,
+.drillBooks h3,
+.drillCode h3 {
+  color: var(--sun);
+  margin-bottom: 4px;
+}
+.drillGuide p,
+.drillBooks p,
+.drillCode p {
+  font-size: 14px;
+  line-height: 1.65;
+  color: #dfdcc4;
+}
+.drillGuide h3:not(:first-child),
+.drillGuide p + p,
+.drillCode label,
+.drillBooks > p {
+  margin-top: 14px;
+}
+.drillGuide > div {
+  gap: 10px;
+  font-size: 14px;
+  margin-top: 8px;
+}
+.drillCode {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.drillCode input:not([type='range']) {
+  font: 14px/1.5 monospace;
+  padding: 9px;
+  color: var(--jade);
+}
+.drillCode span {
+  color: var(--sun);
+  font-size: 13px;
+  min-height: 21px;
+}
+.drillBooks > div {
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.drillBooks button {
+  width: 100%;
+  text-align: left;
+  display: grid;
+  grid-template-columns: 42px 1fr 16px;
+  gap: 8px;
+  align-items: center;
+  padding: 11px 8px;
+  border-top: 1px solid var(--line);
+}
+.drillBooks button b {
+  color: var(--gold);
+}
+.drillBooks button span {
+  font-size: 13px;
+}
+.drillBooks [aria-pressed='true'] {
+  color: var(--jade);
+  background: #68cabb21;
+}
+.drillBattle .warHealth.west .track i,
+.drillBattle .west .warOfficer .track i {
+  background: linear-gradient(90deg, #207a75, #92e0bc);
+}
+.drillBattle .warHealth.east .track i,
+.drillBattle .east .warOfficer .track i {
+  background: linear-gradient(90deg, #ab3521, #f18946);
+}
+.drillBattle .soldiers {
+  scale: -1 1;
+}
+@media (hover: hover) {
+  .drillScape button:hover,
+  .drillBooks button:hover {
+    filter: brightness(1.18);
+  }
+  .drillPageBook:hover,
+  .drillEmpty:hover {
+    background: #8c703340;
+  }
+}
+@media (max-width: 1000px), (max-height: 740px) {
+  .drillScape {
+    padding: 14px 17px;
+    gap: 22px;
+  }
+  .drillWing {
+    padding: 10px;
+  }
+  .drillWing header {
+    gap: 8px;
+    padding-bottom: 7px;
+  }
+  .drillWing header b {
+    font-size: 22px;
+    gap: 3px;
+  }
+  .drillWing header span,
+  .drillBonds,
+  .drillPlan p {
+    font-size: 12px;
+  }
+  .drillRows {
+    gap: 6px;
+  }
+  .drillRows section,
+  .drillEmpty {
+    max-width: calc((100% - 12px) / 3);
+  }
+  .drillBonds {
+    min-height: 34px;
+  }
+  .drillEqual {
+    font-size: 13px;
+    gap: 9px;
+  }
+  .drillPortrait {
+    aspect-ratio: 0.82;
+  }
+}
+@media (max-width: 865px) {
+  .drillYard .panelSub,
+  .drillFoot > div {
+    display: none;
+  }
+  .drillChoices {
+    gap: 11px;
+    padding: 6px 12px;
+  }
+  .drillScape select {
+    font-size: 13px;
+    min-height: 32px;
+    padding: 3px 5px;
+  }
+  .drillFoot {
+    justify-content: center;
+  }
+  .drillWing header select {
+    max-width: 39%;
+  }
+  .drillGround {
+    grid-template-columns: minmax(0, 1fr) 7% minmax(0, 1fr);
+  }
+  .drillPortrait small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 715px) and (orientation: portrait) {
+  .drillScape {
+    padding: 10px;
+    gap: 8px;
+  }
+  .drillGround {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .drillWing {
+    width: 100%;
+    max-width: 460px;
+    padding: 9px 12px;
+  }
+  .drillChoices {
+    gap: 5px;
+    width: 100%;
+    justify-content: space-between;
+    padding: 5px 6px;
+  }
+  .drillChoices label {
+    font-size: 0;
+    gap: 0;
+  }
+  .drillSwitch {
+    height: 10px;
+    width: 100%;
+    position: relative;
+  }
+  .drillSwitch b {
+    display: none;
+  }
+  .drillSwitch .iconBtn {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    z-index: 2;
+    rotate: 90deg;
+  }
+  .drillPortrait {
+    aspect-ratio: 0.94;
+  }
+  .drillPortrait h3 {
+    font-size: 19px;
+  }
+  .drillPortrait > div:last-child {
+    padding: 17% 0 3px;
+  }
+  .drillPortrait > span {
+    padding: 3px 2px 7px;
+    letter-spacing: 0;
+    left: 2px;
+    font-size: 11px;
+  }
+  .drillPageBook {
+    height: 28px;
+    font-size: 12px;
+  }
+  .drillBonds {
+    padding-block: 4px;
+    min-height: 27px;
+  }
+  .drillPlan {
+    padding-top: 4px;
+    min-height: 36px;
+  }
+  .drillPlan p {
+    font-size: 11.5px;
+  }
+  .drillWing header {
+    padding-bottom: 6px;
+  }
+  .drillEqual {
+    flex-direction: column;
+    gap: 1px;
+  }
+  .drillEqual p,
+  .drillEqual span {
+    font-size: 12px;
+  }
+  .drillYard .panelFoot {
+    min-height: 53px;
+    padding: 5px 6px;
+  }
+  .drillFoot {
+    gap: 6px;
+  }
+  .drillFoot .btn {
+    min-height: 38px;
+    font-size: 13px;
+    padding: 5px 11px;
+    gap: 4px;
+    letter-spacing: 0;
+  }
+  .drillWing header select {
+    max-width: 42%;
+  }
+}
+@media (max-width: 520px) {
+  .drillPick header {
+    gap: 7px;
+    padding: 9px 10px 0;
+  }
+  .drillPick header b {
+    font-size: 14px;
+  }
+  .drillPick p {
+    font-size: 12px;
+    padding-top: 4px;
+  }
+  .drillPick .filterBar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 8px 12px;
+    gap: 4px;
+  }
+  .drillPick .searchBox {
+    grid-column: 1/-1;
+    min-width: 0;
+  }
+  .drillPick .filterBar select {
+    min-width: 0;
+    padding: 4px;
+    min-height: 35px;
+  }
+  .drillCode input:not([type='range']) {
+    font-size: 12px;
+    padding: 5px;
+  }
+  .drillYard .panelHead > .btn {
+    padding: 4px 10px;
+  }
+  .heroInfo .hTitle {
+    gap: 7px;
+    padding-inline: 11px;
+  }
+  .heroInfo .hTitle h2 {
+    font-size: clamp(22px, 6.4vw, 27px);
+  }
+  .heroInfo .hTitle .tag {
+    padding-inline: 5px;
+  }
+  .drillPortrait h3 {
+    font-size: clamp(15px, 4.7vw, 20px);
+  }
+}
+@media (max-width: 385px) {
+  .drillYard .panelHead > .btn svg,
+  .drillFoot .btn svg {
+    display: none;
+  }
+  .drillChoices button {
+    font-size: 12px;
+    gap: 2px;
+  }
+  .drillChoices select {
+    padding: 2px;
+    font-size: 12px;
+  }
+  .drillWing {
+    padding: 7px;
+  }
+  .drillFoot .btn {
+    font-size: 12px;
+  }
+  .drillChoices label {
+    min-width: 0;
+  }
+  .drillWing header {
+    gap: 5px;
+  }
+  .drillCode,
+  .drillGuide,
+  .drillBooks {
+    padding: 14px 12px;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .drillYard .panelFoot {
+    padding: 4px 8px;
+    min-height: 43px;
+  }
+  .drillFoot .btn {
+    font-size: 13px;
+    min-height: 33px;
+    padding: 4px 15px;
+  }
+  .drillScape {
+    padding: 5px 8px;
+    gap: 6px;
+  }
+  .drillChoices {
+    padding: 3px 11px;
+    gap: 14px;
+  }
+  .drillChoices label,
+  .drillChoices button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .drillScape select {
+    min-height: 25px;
+    padding: 2px 5px;
+    font-size: 12px;
+  }
+  .drillWing {
+    padding: 6px;
+  }
+  .drillWing header {
+    padding-bottom: 4px;
+  }
+  .drillWing header b {
+    font-size: 19px;
+  }
+  .drillPortrait {
+    height: clamp(72px, 22dvh, 114px);
+    aspect-ratio: auto;
+  }
+  .drillPortrait > div:last-child {
+    padding: 18% 0 2px;
+  }
+  .drillPortrait h3 {
+    font-size: 17px;
+  }
+  .drillPortrait > span {
+    font-size: 10px;
+    left: 2px;
+    padding: 3px 2px 7px;
+    letter-spacing: 0;
+  }
+  .drillPageBook {
+    height: 25px;
+    font-size: 12px;
+  }
+  .drillBonds {
+    min-height: 22px;
+    padding-block: 2px;
+    font-size: 11px;
+  }
+  .drillPlan {
+    min-height: 26px;
+    padding-top: 3px;
+  }
+  .drillPlan p {
+    font-size: 11px;
+  }
+  .drillEqual {
+    font-size: 12px;
+  }
+  .drillEqual p {
+    font-size: 11px;
+  }
+  .drillPick header {
+    padding: 4px 12px 0;
+  }
+  .drillPick .avatar {
+    width: 35px !important;
+    height: 35px !important;
+  }
+  .drillPick > p {
+    font-size: 12px;
+    padding-top: 3px;
+  }
+  .drillPick .filterBar {
+    padding: 5px 13px;
+    gap: 6px;
+  }
+  .drillPick .filterBar input:not([type='range']),
+  .drillPick .filterBar select {
+    font-size: 13px;
+    min-height: 32px;
+    padding-block: 3px;
+  }
+}
+@media (max-width: 710px) and (orientation: landscape) {
+  .drillWing header b {
+    font-size: 17px;
+  }
+  .drillWing header span {
+    font-size: 11px;
+  }
+  .drillPortrait small {
+    font-size: 10.5px;
+  }
+  .drillPlan {
+    gap: 5px;
+  }
+  .drillSwitch .iconBtn {
+    width: 30px;
+    height: 30px;
+  }
+  .drillWing header b svg,
+  .drillPortrait > span {
+    display: none;
+  }
+  .drillWing header select {
+    max-width: 41%;
+  }
+  .drillChoices {
+    gap: 9px;
+  }
+  .drillEqual {
+    flex-wrap: wrap;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .wishDrawer .drawer {
+    max-height: 96dvh;
+  }
+  .wishDrawer .drawer > header,
+  .drawer:has(> .drillPick) > header {
+    min-height: 38px;
+  }
+  .wishDrawer .drawer > header h2,
+  .drawer:has(> .drillPick) > header h2 {
+    font-size: 21px;
+  }
+  .wishDrawer .drawer p {
+    font-size: 12px;
+    line-height: 1.42;
+    padding: 6px 12px 0;
+  }
+  .wishDrawer .drawer .filterBar,
+  .drillPick .filterBar {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 5px 12px;
+  }
+  .wishDrawer .drawer .filterBar select,
+  .drillPick .filterBar select {
+    width: auto;
+    min-width: 73px;
+    min-height: 32px;
+    padding: 3px 7px;
+  }
+  .wishDrawer .drawer .filterBar input:not([type='range']) {
+    min-height: 32px;
+    padding-block: 3px;
+  }
+  .wishDrawer .drawer .galleryList,
+  .drawer .drillPick .galleryList {
+    padding: 6px 10px 11px;
+    gap: 7px;
+    grid-template-columns: repeat(auto-fill, minmax(89px, 1fr));
+  }
+  .drillPick header b,
+  .drillPick header small {
+    display: inline-block;
+    margin-right: 6px;
+  }
+  .drillPick .filterBar .searchBox {
+    min-width: 0;
+  }
+  .drillPick header + .hint,
+  .drillPick header + p {
+    font-size: 11px;
+    line-height: 1.4;
+    padding-top: 2px;
+  }
+}
+@media (max-width: 385px) {
+  .drillChoices button {
+    font-size: 11px;
+  }
+  .drillWing header span {
+    font-size: 11px;
+  }
+}

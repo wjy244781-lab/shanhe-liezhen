@@ -1,6 +1,7 @@
 import { useRef, useLayoutEffect } from 'react'
 import { seeded, clamp, type Battle, type Hit, type Turn } from '../engine/types'
 import { heroes, arts } from '../engine/roster'
+import { isSkill } from '../engine/replay'
 type C = CanvasRenderingContext2D
 type Pt = { x: number; y: number }
 const tau = 2 * Math.PI
@@ -145,7 +146,7 @@ function action(c: C, f: Battle, turn: Turn, hit: Hit, i: number, t: number, poi
   if (!a || !b) return
   const unit = (turn.actor < 3 ? f.left : f.right).units[turn.actor % 3],
     hero = heroes[unit.id]
-  const special = turn.title === hero.skill
+  const special = isSkill(turn, unit)
   const kind = special ? arts[hero.art].kind : 'basic'
   const aid =
     hit.amt < 0 || hit.note === '恢复' || hit.note === '已满' || hit.note === '振奋' || hit.note === '督战'

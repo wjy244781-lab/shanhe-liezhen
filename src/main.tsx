@@ -25,6 +25,8 @@ import './styles/solar.css'
 import './styles/accord.css'
 import './styles/diptych.css'
 import './styles/orders.css'
+import './styles/drill.css'
+import { DrillYard, Spar } from './ui/Drill'
 import { mustering } from './engine/accord'
 import { Pavilion } from './ui/Pavilion'
 import { SolarGallery } from './ui/Solar'
@@ -87,6 +89,10 @@ function ScreenView({ page }: { page: Screen }) {
       return <Reports />
     case 'battle':
       return <Battle />
+    case 'drill':
+      return <DrillYard />
+    case 'spar':
+      return <Spar />
     case 'advice':
       return <Counsel />
     case 'analysis':
@@ -140,7 +146,10 @@ function App() {
   const last = useRef({ id: 0, season: 0, works: '', arrived: 0, gameEnd: false })
   const page = stack.at(-1)
   useEffect(
-    () => sound.setScene(page?.name === 'battle' || page?.name === 'story' || page?.name === 'river'),
+    () =>
+      sound.setScene(
+        page?.name === 'battle' || page?.name === 'story' || page?.name === 'river' || page?.name === 'spar',
+      ),
     [page?.name],
   )
   const toast = (s: ReactNode) => {
