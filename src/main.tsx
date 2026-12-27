@@ -27,6 +27,7 @@ import './styles/diptych.css'
 import './styles/orders.css'
 import './styles/drill.css'
 import './styles/summon.css'
+import './styles/studio.css'
 import { Exhibition } from './ui/Entrance'
 import { DrillYard, Spar } from './ui/Drill'
 import { mustering } from './engine/accord'
@@ -288,6 +289,12 @@ function App() {
         }
       }
       if (e.key === 'Escape' && !prompt) {
+        const studio = document.querySelector<HTMLButtonElement>('.photoStudio button[aria-label="退出留影"]')
+        if (studio) {
+          e.preventDefault()
+          studio.click()
+          return
+        }
         const skip = Array.from(document.querySelectorAll<HTMLButtonElement>('.legendSkipAll')).find(
           (b) => b.getClientRects().length,
         )

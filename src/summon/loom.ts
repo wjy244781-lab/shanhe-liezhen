@@ -97,7 +97,7 @@ export class Loom {
         // Reflect repeated UVs. An integer number of repeats can fold at a grid line.
         const stretch = repeat === 1 ? s : 1 - Math.abs(((s * repeat) % 2) - 1)
         this.uv.push(a + unit(stretch) * w, b + unit(t) * h)
-        this.fx.push(tile === -2 ? 2 : tile >= 0 ? 1 : 0, gloss, sway)
+        this.fx.push(tile === -2 ? 2 : tile >= 0 ? 1 : tile === -3 ? -1 : 0, gloss, sway)
         this.skin.push(id, 0, 0, 0)
         if (i && j) {
           const p = base + j * (cols + 1) + i

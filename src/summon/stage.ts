@@ -36,7 +36,7 @@ export async function theatre(
   renderer.setClearColor(0, 0)
   const camera = new T.PerspectiveCamera(35, 1, 0.038, 32)
   const space = new T.Scene()
-  const actor = assemble(d, mobile)
+  const actor = assemble(d, mobile, maps.cell)
   const sun = sunlight(mobile)
   const pigment = paint(d, maps, sun)
   const figure = new T.SkinnedMesh(actor.geometry, pigment)
@@ -56,7 +56,7 @@ export async function theatre(
     renderer.setPixelRatio(scale)
     renderer.setSize(w, h, false)
   }
-  function render(t: number, orbit: number, zoom: number, clear = 0) {
+  function render(t: number, orbit: number, zoom: number, clear = 0, lift = 0) {
     const { walk, attack, tension, returning } = beats(t)
     const { depth } = actor.turn(t)
     const flash = Math.exp(-(((t - impact) / 0.226) ** 2))
@@ -80,8 +80,8 @@ export async function theatre(
       Math.min(1, (1 - zoom) * 2),
     )
     const height = 0.428 + 0.722 * walk - 0.421 * attack + 0.045 * returning
-    camera.position.set(sin(arc) * dist, height + (1 - zoom) * 0.78, cos(arc) * dist + depth)
-    camera.lookAt(0, targetY, depth)
+    camera.position.set(sin(arc) * dist, height + (1 - zoom) * 0.78 + lift * 0.43, cos(arc) * dist + depth)
+    camera.lookAt(0, targetY + lift, depth)
     camera.clearViewOffset()
     camera.aspect = aspect
     const nudge = portrait ? 0 : Math.min(0.157, 0.187 / aspect + 0.037)
@@ -107,5 +107,5 @@ export async function theatre(
     renderer.dispose()
     if (!reuseCanvas && !gl.isContextLost()) renderer.forceContextLoss()
   }
-  return { resize, render, dispose, scene: d.scene }
+  return { resize, render, dispose, scene: d.scene, visage: maps.cell }
 }

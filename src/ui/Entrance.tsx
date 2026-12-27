@@ -1,7 +1,10 @@
+import { Studio } from './Studio'
+import { type Composition, printPhoto, landscapeFor } from './photograph'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   Check,
   ChevronDown,
+  Camera,
   Shirt,
   ChevronLeft,
   ChevronRight,
@@ -24,7 +27,7 @@ import { sound } from '../sound'
 import type * as Stage from '../summon/stage'
 type Scene = Awaited<ReturnType<typeof Stage.theatre>>
 type Status = 'waiting' | 'enter' | 'pose' | 'still' | 'art'
-type Act = 'skip' | 'replay' | 'zoom'
+type Act = 'skip' | 'replay' | 'zoom' | 'photo' | 'reset' | 'leave'
 type Library = typeof Stage
 type WindowWithStage = Window & { ShanheStage?: Library }
 let incoming: Promise<Library> | undefined
@@ -109,6 +112,16 @@ export function Entrance({ id, record, actions, count = 1, number = 1, onNext, o
   const root = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const control = useRef<(act: Act) => void>(() => {})
+  const print = useRef<() => Promise<void>>(async () => {
+    throw new Error('还未就绪')
+  })
+  const lens = useRef<Composition | null>(null)
+  const [photo, setPhoto] = useState<Composition | null>(null)
+  const changePhoto = (frame: Composition | null) => {
+    lens.current = frame
+    setPhoto(frame)
+    if (frame && root.current) root.current.dataset.ground = frame.ground
+  }
   const done = useRef(onNext)
   done.current = onNext
   const h = heroes[id],
@@ -142,6 +155,8 @@ export function Entrance({ id, record, actions, count = 1, number = 1, onNext, o
       budget = 0,
       fullResolution = 1,
       cinematic = 0
+    let composed: Composition | null = null
+    let lastOrbit = 0
     let startSkipped = false
     let asleep = false
     const inactive = () => asleep || document.hidden || !scene.offsetWidth
@@ -209,7 +224,7 @@ export function Entrance({ id, record, actions, count = 1, number = 1, onNext, o
       const dt = last < 0 ? 0 : Math.max(0, (at - last) * 0.001)
       if (last >= 0 && dt < 0.014) return
       last = at
-      elapsed += dt
+      if (!lens.current) elapsed += dt
       if (elapsed >= nextAt) {
         finish()
         return
@@ -219,6 +234,21 @@ export function Entrance({ id, record, actions, count = 1, number = 1, onNext, o
       if (!muted && progress === 'pose' && elapsed >= 3.792) show('still')
       if (elapsed >= 5.625 && playing) endSound()
       const fitted = fit()
+      if (lens.current) {
+        const setup = lens.current
+        if (fitted || composed !== setup || lastOrbit !== want) {
+          orbit = lastOrbit = want
+          composed = setup
+          try {
+            engine.render(setup.t, orbit, setup.zoom, 1, setup.lift)
+          } catch {
+            fallback()
+          }
+        }
+        return
+      }
+      const resume = !!composed
+      composed = null
       const view = clear.current && target === 1 ? 1 : 0
       const moving =
         Math.abs(cinematic - view) > 0.001 ||
@@ -228,8 +258,8 @@ export function Entrance({ id, record, actions, count = 1, number = 1, onNext, o
       orbit += (want - orbit) * easing
       magnification += (target - magnification) * easing
       cinematic += (view - cinematic) * easing
-      if (muted && !moving && !fitted && frames > 0) return
-      if (!moving && elapsed > 5.64 && !fitted && (spent += dt) < 0.032) return
+      if (muted && !moving && !fitted && !resume && frames > 0) return
+      if (!moving && !resume && elapsed > 5.64 && !fitted && (spent += dt) < 0.032) return
       spent = 0
       if (frames < 14 && frames > 2) budget += dt
       if (frames === 14 && budget > 0.486 && ratio > 0.55 && elapsed < 3.65) {
@@ -272,6 +302,10 @@ export function Entrance({ id, record, actions, count = 1, number = 1, onNext, o
       if (interrupted() || progress === 'art') return
       clearTimeout(timeout)
       endSound()
+      if (lens.current) {
+        changePhoto(null)
+        if (engine) scene.dataset.ground = engine.scene
+      }
       show('art')
       engine?.dispose()
       engine = undefined
@@ -298,6 +332,7 @@ export function Entrance({ id, record, actions, count = 1, number = 1, onNext, o
     }
     function key(e: KeyboardEvent) {
       if (!scene.offsetWidth || !engine || progress !== 'still' || scene.querySelector('.legendPick')) return
+      if (e.target instanceof HTMLInputElement) return
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         want += e.key === 'ArrowLeft' ? -0.32 : 0.32
         e.preventDefault()
@@ -315,8 +350,35 @@ export function Entrance({ id, record, actions, count = 1, number = 1, onNext, o
     document.addEventListener('visibilitychange', visibility)
     window.addEventListener('shanhe:sleep', sleep)
     window.addEventListener('shanhe:wake', wake)
+    print.current = async () => {
+      const where = lens.current
+      if (!where || !engine) throw new Error('未开始留影')
+      const shot = want
+      const background = await landscapeFor(where.ground)
+      if (interrupted() || where !== lens.current || !engine) throw new Error('已经离开留影')
+      return printPhoto({
+        stage: engine,
+        background,
+        surface,
+        where,
+        orbit: shot,
+        look,
+        title: h.name + '_' + attire.label,
+        scale: ratio,
+        mobile,
+      })
+    }
     control.current = (act) => {
-      if (act === 'zoom') {
+      if (act === 'photo' || act === 'reset') {
+        if (!engine || progress !== 'still') return
+        endSound()
+        if (act === 'reset') want = orbit = 0
+        changePhoto({ ground: engine.scene, t: 4.38, zoom: act === 'reset' ? 1 : target, lift: 0 })
+      } else if (act === 'leave') {
+        changePhoto(null)
+        if (engine) scene.dataset.ground = engine.scene
+        last = -1
+      } else if (act === 'zoom') {
         target = target === 1 ? 0.513 : 1
         enlarge(target !== 1)
       } else if (act === 'skip' && !engine) {
@@ -347,6 +409,7 @@ export function Entrance({ id, record, actions, count = 1, number = 1, onNext, o
         }
         engine = rendered
         scene.dataset.ground = rendered.scene
+        scene.dataset.visage = String(rendered.visage)
         clearTimeout(timeout)
         fit()
         const restore = changeLook.current
@@ -377,7 +440,9 @@ export function Entrance({ id, record, actions, count = 1, number = 1, onNext, o
   return (
     <div
       ref={root}
-      className={'legendScene' + (posed ? ' named' : '') + (hidden ? ' minimal' : '')}
+      className={
+        'legendScene' + (posed ? ' named' : '') + (hidden ? ' minimal' : '') + (photo ? ' photographing' : '')
+      }
       role="dialog"
       aria-modal="true"
       aria-label={h.name + ' · 五星登场'}
@@ -451,6 +516,22 @@ export function Entrance({ id, record, actions, count = 1, number = 1, onNext, o
           )}
         </div>
       </div>
+      {photo && (
+        <Studio
+          frame={photo}
+          change={changePhoto}
+          reset={() => control.current('reset')}
+          name={h.name}
+          save={() => print.current()}
+          leave={() => control.current('leave')}
+        />
+      )}
+      {status === 'still' && !record && !photo && (
+        <button className="legendShoot" aria-label="留影" onClick={() => control.current('photo')}>
+          <Camera size={16} />
+          留影
+        </button>
+      )}
       {status === 'waiting' && (
         <div className="legendLoading">
           <i />

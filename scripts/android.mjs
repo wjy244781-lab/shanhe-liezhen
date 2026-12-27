@@ -45,7 +45,10 @@ try {
   await cp('public/icons/tiger-mask-512.png', join(res, 'drawable-nodpi/tiger.png'))
   await mkdir(classes)
   await mkdir(dex)
-  await cp('dist/web', www, { recursive: true, filter: (path) => basename(path) !== 'offline.js' })
+  await cp('dist/web', www, {
+    recursive: true,
+    filter: (path) => !['offline.js', 'studio'].includes(basename(path)),
+  })
   const html = join(www, 'index.html')
   await writeFile(
     html,

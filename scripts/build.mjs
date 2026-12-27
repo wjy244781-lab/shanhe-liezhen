@@ -1,6 +1,6 @@
 import { buildOffline } from './offline.mjs'
 import { build } from 'esbuild'
-import { mkdir, readFile, writeFile, cp } from 'node:fs/promises'
+import { mkdir, readFile, readdir, writeFile, cp } from 'node:fs/promises'
 import { resolve } from 'node:path'
 const out = resolve('dist/web')
 await mkdir(out, { recursive: true })
@@ -9,8 +9,28 @@ await mkdir(out, { recursive: true })
 await cp('public', out, {
   recursive: true,
   force: true,
-  filter: (path) => !/(mithril|visage-[abc])\.webp$/.test(path),
+  filter: (path) => !/(mithril|visage-[a-y])\.webp$/.test(path),
 })
+// One request per group of four. Ship only the JavaScript wrapper so a
+// disconnected file URL uses exactly the same resource as the mobile app.
+await mkdir(resolve(out, 'faces'), { recursive: true })
+// Browsers can display file: images but cannot export a drawing canvas that
+// used them. A separate local fallback loads the same pixels without taint.
+await mkdir(resolve(out, 'studio'), { recursive: true })
+for (const sky of ['summit', 'tiderise', 'frostgate', 'peachisle', 'lightcourt']) {
+  const texture = await readFile(resolve('public/art', sky + '.webp'))
+  await writeFile(
+    resolve(out, 'studio', sky + '.js'),
+    'document.currentScript.shanheImage="data:image/webp;base64,' + texture.toString('base64') + '";\n',
+  )
+}
+for (const src of (await readdir('public/art')).filter((name) => /^visage-[d-y]\.webp$/.test(name))) {
+  const data = await readFile(resolve('public/art', src))
+  await writeFile(
+    resolve(out, 'faces', src.replace('.webp', '.js')),
+    'document.currentScript.shanheImage="data:image/webp;base64,' + data.toString('base64') + '";\n',
+  )
+}
 await build({
   entryPoints: ['src/summon/stage.ts'],
   bundle: true,

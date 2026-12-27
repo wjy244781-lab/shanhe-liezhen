@@ -1,3 +1,4 @@
+import { faceFor } from './faces'
 // Costumes are keyed by the roster, not by the order in which officers are drawn.
 // The three fabrics in each set are the mantle, the lining and the sash.
 const silks = {
@@ -393,7 +394,7 @@ export function costume(id: number, look: Look = '') {
     lord,
     heavy,
     width,
-    atlas: 'visage-' + ['a', 'b', 'c'][Math.floor(type / 4)],
+    ...faceFor(id),
     longHair: woman || hat === '散' || hat === '束' || hat === '辫' || hat === '道' || id === 6,
   }
 }

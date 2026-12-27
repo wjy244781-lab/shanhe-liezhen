@@ -1,6 +1,6 @@
 {
   "name": "shanhe-liezhen",
-  "version": "2.9.0",
+  "version": "3.0.0",
   "description": "山河列阵 · 汉末群雄，多人沙盘战略游戏",
   "private": true,
   "type": "module",
@@ -16,6 +16,7 @@
     "test": "node --import tsx --test --experimental-test-isolation=none tests/*.test.ts",
     "test:entrance": "node --import tsx tests/entrance.mjs",
     "test:android:entrance": "node --import tsx tests/android-entrance.mjs",
+    "test:android:photo": "node tests/android-photo.mjs",
     "test:ui": "node --import tsx tests/browser.mjs",
     "verify": "npm run check && npm test && npm run build && npm run test:api && npm run test:room && npm run test:transport && npm run test:offline && npm run test:entrance && npm run test:ui",
     "backup": "node scripts/backup.mjs",

@@ -168,11 +168,12 @@ public final class GameActivity extends Activity {
             @Override public void onMessage(WebMessagePort source, WebMessage event) {
                 if (port != source || event == null || event.getData() == null) return;
                 String raw = event.getData();
-                if (raw.length() > LIMIT * 2) { notifyUser("存档超出 8 MB"); return; }
+                if (raw.length() > LIMIT * 2) { notifyUser("导出内容过大"); return; }
                 try {
                     JSONObject request = new JSONObject(raw);
                     if ("archive".equals(request.optString("action"))) export(request);
-                } catch (JSONException ex) { notifyUser("存档无法读取"); }
+                    else if ("portrait".equals(request.optString("action"))) exportPortrait(request);
+                } catch (JSONException ex) { notifyUser("导出内容无法读取"); }
             }
         });
         v.postWebMessage(new WebMessage("shanhe.android.v1", new WebMessagePort[]{channel[1]}), ORIGIN);
@@ -193,9 +194,39 @@ public final class GameActivity extends Activity {
         }
         byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
         if (bytes.length > LIMIT) { notifyUser("存档超出 8 MB"); return; }
+        saveDocument(name, "application/json", bytes);
+    }
+
+    private void exportPortrait(JSONObject request) throws JSONException {
+        if (picker != null || pendingSave != null) return;
+        String name = request.getString("name");
+        String data = request.getString("data");
+        if (!name.matches("[\\p{L}\\p{N}_-]{1,80}\\.jpg") ||
+                data.length() > LIMIT * 4 / 3 + 4) {
+            notifyUser("留影名称或大小无效"); return;
+        }
+        byte[] bytes;
+        try { bytes = android.util.Base64.decode(data, android.util.Base64.NO_WRAP); }
+        catch (IllegalArgumentException ex) { notifyUser("留影数据无效"); return; }
+        if (bytes.length < 4 || bytes.length > LIMIT ||
+                bytes[0] != (byte)0xff || bytes[1] != (byte)0xd8 ||
+                bytes[bytes.length - 2] != (byte)0xff || bytes[bytes.length - 1] != (byte)0xd9) {
+            notifyUser("留影数据无效"); return;
+        }
+        android.graphics.BitmapFactory.Options info = new android.graphics.BitmapFactory.Options();
+        info.inJustDecodeBounds = true;
+        android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.length, info);
+        if (!"image/jpeg".equals(info.outMimeType) || info.outWidth <= 0 ||
+                info.outHeight <= 0 || info.outWidth > 4096 || info.outHeight > 4096) {
+            notifyUser("留影尺寸或格式无效"); return;
+        }
+        saveDocument(name, "image/jpeg", bytes);
+    }
+
+    private void saveDocument(String name, String mime, byte[] bytes) {
         pendingSave = bytes;
         Intent save = new Intent(Intent.ACTION_CREATE_DOCUMENT)
-            .addCategory(Intent.CATEGORY_OPENABLE).setType("application/json")
+            .addCategory(Intent.CATEGORY_OPENABLE).setType(mime)
             .putExtra(Intent.EXTRA_TITLE, name);
         try { startActivityForResult(save, EXPORT); }
         catch (ActivityNotFoundException ex) {
@@ -225,7 +256,7 @@ public final class GameActivity extends Activity {
                     runOnUiThread(() -> notifyUser("导出失败，请检查剩余空间和保存位置"));
                     return;
                 }
-                runOnUiThread(() -> notifyUser("征战存档已导出"));
+                runOnUiThread(() -> notifyUser(bytes[0] == (byte)0xff ? "武将留影已保存" : "征战存档已导出"));
             });
         }
     }

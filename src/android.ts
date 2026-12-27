@@ -14,7 +14,13 @@ if (android) {
   })
 }
 export function saveToDevice(name: string, data: string) {
-  const body = JSON.stringify({ action: 'archive', name, data })
+  sendToDevice('archive', name, data)
+}
+export function portraitToDevice(name: string, data: string) {
+  sendToDevice('portrait', name, data)
+}
+function sendToDevice(action: 'archive' | 'portrait', name: string, data: string) {
+  const body = JSON.stringify({ action, name, data })
   if (port) port.postMessage(body)
   else queued = body
 }

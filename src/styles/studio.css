@@ -1,0 +1,307 @@
+.legendShoot {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--edge-y) + 98px);
+  left: var(--side);
+  display: flex;
+  align-items: center;
+  gap: 0.58em;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-family: var(--serif);
+  font-size: var(--ui);
+  letter-spacing: 0.12em;
+  background: linear-gradient(90deg, #071822ee, #122229bf);
+  border: 1px solid #ad996eaa;
+  color: #ffe8b3;
+}
+.legendShoot:hover,
+.legendShoot:focus-visible {
+  background: #233d42;
+  border-color: var(--sun);
+}
+.legendScene.minimal .legendShoot,
+.legendScene.photographing :is(.legendShoot, .legendRaiment, .legendBar, .legendCaption, .legendHands) {
+  display: none;
+}
+.legendScene.photographing .legendInk:before {
+  opacity: 0;
+}
+.photoStudio {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: #ffe5af;
+  font-size: clamp(13px, 1.1vw, 17px);
+  font-family: var(--serif);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 3;
+}
+.photoStudio button,
+.photoStudio input {
+  pointer-events: auto;
+}
+.photoStudio button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #f1dfb9;
+  padding: 0 0.7em;
+  height: 38px;
+  font-size: inherit;
+  white-space: nowrap;
+}
+.photoStudio button:focus-visible,
+.photoStudio button:hover {
+  color: white;
+  background-color: #dab47726;
+  outline: 1px solid #d7bb7d99;
+}
+.photoStudio svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.studioHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: absolute;
+  left: var(--side);
+  right: var(--side);
+  top: var(--edge-y);
+}
+.studioHead > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.studioHead .studioSeal {
+  height: 36px;
+  letter-spacing: 0.09em;
+  margin-right: 6px;
+  font-weight: 700;
+}
+.studioSeal i {
+  width: 4px;
+  height: 4px;
+  background: #dfb264;
+  transform: rotate(45deg);
+}
+.studioHead button {
+  background: linear-gradient(#19323fce, #04121ef0);
+  border: 1px solid #e5be775c;
+  aspect-ratio: 1;
+  padding: 0;
+}
+.studioNotes {
+  position: absolute;
+  bottom: calc(164px + env(safe-area-inset-bottom));
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+.studioNotes span {
+  display: inline-block;
+  padding: 0.5em 0.95em;
+  background: #051422dc;
+  border: 1px solid #ddba716e;
+}
+.studioDesk {
+  position: absolute;
+  bottom: max(14px, calc(10px + env(safe-area-inset-bottom)));
+  width: min(94vw, 550px);
+  background: linear-gradient(117deg, #071724f5, #112b31e8, #09161df5);
+  border: 1px solid #b69658;
+  outline: 1px solid #b6965847;
+  outline-offset: -5px;
+  padding: 7px 18px 13px;
+  box-shadow: 0 8px 60px #0210188c;
+  pointer-events: auto;
+}
+.studioPoses,
+.studioKnobs,
+.studioSettings,
+.studioScale,
+.studioWinds {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.studioPoses button {
+  flex: 1;
+  letter-spacing: 0.13em;
+  height: 33px;
+  color: #c1c0ae;
+}
+.studioPoses button[aria-pressed='true'] {
+  color: #ffe6ad;
+  font-weight: 800;
+  background: radial-gradient(ellipse at 50% 100%, #a77c3744, transparent 75%);
+  border-bottom: 2px solid #cb9f54;
+}
+.studioScale input {
+  background:
+    linear-gradient(90deg, #976c37, #ffdb8d) no-repeat,
+    #9fbab942;
+  border: 0;
+  border-radius: 2px;
+  flex: 1;
+  min-width: 60px;
+  height: 4px;
+  appearance: none;
+  padding: 0;
+  margin: 12px 8px 15px;
+  cursor: pointer;
+}
+.studioScale input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  border-radius: 50%;
+  background: radial-gradient(#fee2a4 20%, #67412a 29% 35%, #eeca87 45%, #ad7d41 80%);
+  width: 18px;
+  height: 18px;
+  border: 1px solid #fff0b8;
+  box-shadow: 0 0 12px #ffcf6656;
+}
+.studioScale output {
+  min-width: 5em;
+  text-align: right;
+  font-size: 0.96em;
+  font-variant-numeric: tabular-nums;
+}
+.studioSettings {
+  gap: 8px;
+}
+.studioKnobs {
+  flex: 1;
+  border: 1px solid #c3b58352;
+}
+.studioKnobs button {
+  flex: 1;
+  height: 34px;
+  padding: 0 0.3em;
+}
+.studioKnobs button[aria-pressed='true'] {
+  background: #af74394a;
+  box-shadow: 0 0 0 1px #e4c275;
+  color: #ffe5aa;
+}
+.studioWinds span {
+  min-width: 2.1em;
+  text-align: center;
+}
+.studioWinds button {
+  padding: 0 0.55em;
+}
+.photoStudio .studioSave {
+  background: linear-gradient(145deg, #fff0c4, #e7bc73 60%, #c9914c);
+  border: 1px solid #eed49d;
+  box-shadow: inset 0 0 0 2px #76532f49;
+  color: #291b13;
+  font-weight: 800;
+  gap: 0.5em;
+  padding: 0 1.3em;
+}
+.studioSave:disabled {
+  opacity: 0.7;
+}
+.uncluttered .studioDesk,
+.uncluttered .studioSeal,
+.uncluttered .studioHead button:not([aria-label='显示取景工具']),
+.uncluttered .studioNotes {
+  display: none;
+}
+.uncluttered .studioHead {
+  justify-content: end;
+  opacity: 0.5;
+}
+@media (max-width: 470px), (max-height: 440px) {
+  .legendShoot {
+    min-height: 34px;
+    height: 34px;
+    padding: 6px 9px;
+    top: calc(var(--edge-y) + 86px);
+  }
+  .studioDesk {
+    padding: 6px 11px 10px;
+  }
+  .studioSettings {
+    gap: 5px;
+  }
+  .studioHead button {
+    height: 34px;
+  }
+  .studioHead > div {
+    gap: 5px;
+  }
+  .studioKnobs button {
+    padding: 0 3px;
+    height: 32px;
+  }
+  .studioWinds button {
+    padding: 0 4px;
+  }
+  .photoStudio .studioSave {
+    height: 36px;
+    padding: 0 9px;
+  }
+  .studioPoses button {
+    height: 30px;
+    padding: 0 4px;
+  }
+}
+@media (max-width: 370px) {
+  .photoStudio .studioSave span {
+    display: none;
+  }
+  .photoStudio .studioSave {
+    width: 38px;
+  }
+  .studioWinds button {
+    padding: 0 3px;
+  }
+}
+@media (max-height: 480px) and (min-width: 450px) {
+  .studioDesk {
+    width: min(59vw, 450px);
+    right: var(--side);
+    bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .studioNotes {
+    right: var(--side);
+    bottom: 132px;
+  }
+  .studioHead {
+    top: max(7px, env(safe-area-inset-top));
+  }
+}
+@media (max-height: 370px) {
+  .studioDesk {
+    width: 94vw;
+    right: 3vw;
+    display: grid;
+    grid-template-columns: minmax(110px, 1fr) minmax(240px, 1.18fr);
+    column-gap: 14px;
+    align-items: center;
+    padding: 4px 10px 6px;
+  }
+  .studioDesk .studioPoses {
+    grid-column: 1/-1;
+    justify-content: center;
+  }
+  .studioDesk .studioPoses button {
+    height: 26px;
+  }
+  .studioDesk .studioSave span {
+    display: none;
+  }
+  .studioNotes {
+    bottom: 94px;
+  }
+  .studioScale output {
+    min-width: 4.5em;
+  }
+}

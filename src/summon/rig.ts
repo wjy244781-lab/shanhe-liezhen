@@ -234,8 +234,8 @@ function archer(hip: Part, d: Costume) {
     }
   }
 }
-export function assemble(d: Costume, low = false) {
-  const loom = new Loom(d.type, low)
+export function assemble(d: Costume, low = false, visage = d.visage) {
+  const loom = new Loom(visage, low)
   const hip = loom.part('hips'),
     spine = hip.child('spine'),
     head = spine.child('head')

@@ -36,6 +36,7 @@ try {
   for (const sky of ['summit', 'peachisle', 'tiderise', 'frostgate', 'lightcourt']) {
     assert.ok(files.includes('art/' + sky + '.webp'), sky)
   }
+  assert.equal(files.filter((file) => file.startsWith('faces/')).length, 22)
   for (const item of files) {
     assert.ok(
       (await readFile(join(web, item))).equals(await readFile(join(source, item))),

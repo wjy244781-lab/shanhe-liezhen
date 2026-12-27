@@ -108,6 +108,7 @@ try {
   await picture('390-ready')
   const info = await snapshot()
   assert.equal(info.version, pack.version)
+  assert.equal(Object.keys(info.assets).filter((name) => name.startsWith('faces/')).length, 22)
   assert.ok(Object.keys(info.assets).length > 300)
   assert.equal(info.assets['art/archive.webp'][0], sha(source))
   assert.deepEqual(await cachesForGame(), [info.name])

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { createHash } from 'node:crypto'
+import { plates } from '../src/summon/faces'
 import { Vector3 } from 'three'
 import { stylesFor } from '../src/engine/recruit'
 import { raiment } from '../src/engine/solar'
@@ -9,6 +11,48 @@ import { heroes, pools } from '../src/engine/roster'
 import { costume } from '../src/summon/cast'
 import { assemble, duration, impact } from '../src/summon/rig'
 import sharp from 'sharp'
+test('百相 · 五星独立贴图，固定四人一组，五种造型沿用本人面孔', async () => {
+  const appearances = new Set<string>()
+  const images = new Set<string>()
+  assert.equal(plates.length, 25)
+  assert.deepEqual(
+    [...plates.flat()].sort((a, b) => a - b),
+    [...pools[2]].sort((a, b) => a - b),
+  )
+  for (const [group, ids] of plates.entries()) {
+    assert.equal(ids.length, 4)
+    const name = 'visage-' + String.fromCharCode(97 + group)
+    const pic = sharp('public/art/' + name + '.webp')
+    const { width, height } = await pic.metadata()
+    assert.equal(width, height)
+    assert.ok(width! >= 1024)
+    for (const [i, id] of ids.entries()) {
+      const d = costume(id)
+      assert.equal(d.atlas, name)
+      assert.equal(d.visage, group * 4 + i)
+      if (group < 3) assert.equal(d.type, d.visage)
+      const key = d.atlas + '@' + i
+      appearances.add(key)
+      const length = Math.floor(width! / 2)
+      const left = (i % 2) * length,
+        top = (i >> 1) * length
+      const crop = await pic
+        .clone()
+        .extract({ left, top, width: length, height: length })
+        .resize(92, 92)
+        .raw()
+        .toBuffer()
+      images.add(createHash('sha256').update(crop).digest('hex'))
+      for (const style of stylesFor(id)) {
+        const v = costume(id, style.id as Look)
+        assert.equal(v.atlas, name)
+        assert.equal(v.visage, d.visage)
+      }
+    }
+  }
+  assert.equal(images.size, 100)
+  assert.equal(appearances.size, 100)
+})
 test('五星武将 · 名录与原画匹配，两档骨骼模型完整，300 帧动作连接平滑', async () => {
   const cast = pools[2]
   assert.equal(cast.length, 100)

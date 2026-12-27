@@ -77,8 +77,8 @@ function headShape(p: Part, d: Costume) {
     },
   )
   p.ball([0, 0.055, -0.011], [0.067 * girth, 0.057, 0.067], tint(skin, 0.688), 18)
-  const hair = gilt(d.hair, -1, 0.2),
-    edge = gilt(tint(d.hair, 1.75), -1, 0.26)
+  const hair = gilt(d.hair, -3, 0.2),
+    edge = gilt(tint(d.hair, 1.75), -3, 0.26)
   for (const s of sides) {
     const x = 0.083 * s * girth
     p.ball([x, 0.097, -0.009], [0.013, 0.027, 0.016], skin)
@@ -206,57 +206,95 @@ function headShape(p: Part, d: Costume) {
 }
 function whiskers(p: Part, d: Costume) {
   if (d.beard === '无') return
-  const beard = gilt(d.hair, -1, 0.14),
-    silver = gilt(tint(d.hair, 1.49), -1, 0.2)
-  const length = { 髯: 0.312, 须: 0.13, 络: 0.064, 短: 0.061, 虬: 0.145, 仙: 0.236, 胡: 0.103 }[d.beard]
+  const beard = gilt(d.hair, -3, 0.146),
+    silver = gilt(tint(d.hair, 1.44), -3, 0.17)
+  const length = { 髯: 0.307, 须: 0.125, 络: 0.055, 短: 0.046, 虬: 0.138, 仙: 0.221, 胡: 0.094 }[d.beard]
+  const curl = d.beard === '虬'
   const broad = ['虬', '络', '髯', '仙', '胡'].includes(d.beard)
-  const w = broad ? 0.068 : 0.035
+  const w = curl ? 0.074 : broad ? 0.063 : d.beard === '短' ? 0.047 : 0.032
+  // Flatten the moustache into the philtrum with a finer, upswept outer edge.
   for (const s of sides) {
-    const k = d.beard === '髯' || d.beard === '虬' ? 0.012 : 0.0065
-    const end = d.beard === '须' ? 0.059 : 0.056
+    const large = d.beard === '髯' || curl
+    const k = large ? 0.0083 : 0.0055
+    const end = d.beard === '须' ? 0.058 : large ? 0.062 : 0.047
     p.strand(
       [
-        [s * 0.001, 0.058, 0.091],
-        [s * 0.016, 0.056, 0.094],
-        [s * 0.035, 0.049, 0.087],
-        [s * end * 0.86, 0.031, 0.077],
-        [s * (end * 0.92 + 0.008), 0.014, 0.067],
+        [0, 0.058, 0.089],
+        [s * 0.013, 0.056, 0.091],
+        [s * 0.028, 0.051, 0.087],
+        [s * end * 0.75, 0.041, 0.08],
+        [s * end * 0.93, large ? 0.028 : 0.021, 0.075],
+        [s * end, large ? 0.026 : 0.018, 0.072],
       ],
-      [0.003, k, k * 0.87, k * 0.46, 0.0005],
+      [0.004, k, k * 0.96, k * 0.65, k * 0.36, 0.00025],
       beard,
       7,
+      0.77,
+      10,
     )
-    if (broad)
+    if (broad || d.beard === '短') {
       p.strand(
         [
-          [s * 0.081, 0.103, 0.018],
-          [s * 0.067, 0.062, 0.052],
-          [s * 0.054, 0.027, 0.071],
-          [s * 0.035, 0.006, 0.08],
+          [s * 0.081, 0.106, 0.016],
+          [s * 0.069, 0.067, 0.048],
+          [s * 0.054, 0.027, 0.059],
+          [s * 0.031, 0.006, 0.066],
         ],
-        [0.003, 0.017, 0.023, 0.022],
+        [0.005, broad ? 0.014 : 0.01, broad ? 0.021 : 0.015, 0.022],
         beard,
+        7,
+        0.8,
+        8,
       )
+    }
   }
-  p.ball([0, 0.008, 0.07], [w, 0.029, 0.029], beard)
-  const n = p.low ? 10 : 19
+  p.ball([0, 0.009, 0.07], [w, 0.025, 0.023], beard, 10)
+  // A continuous undercoat follows the jaw. The finer locks share its
+  // displacement field so they stay together when the blade catches the wind.
+  const sweep = d.beard === '仙' ? 0.079 : d.beard === '髯' ? 0.061 : 0.026
+  const shag = curl ? 0.009 : 0.0025
+  const bend = (x: number, v: number, reach: number): V => {
+    const y = v * reach
+    const fullness = 1 + 0.21 * sin(PI * v) - 0.46 * v * v
+    const root = 0.032 + x * x * (broad ? 0.012 : 0)
+    const flank = 0.035 * x * x
+    return [
+      w * x * fullness + reach * 0.107 * v * v + shag * sin(7 * x + v * 8) * v,
+      root - y - 0.032 * v,
+      0.089 +
+        sweep * (1 - Math.cos(v * 1.67)) +
+        0.028 * Math.sin(v * 2.18) -
+        flank * (1 - v * 0.6) +
+        shag * sin(7 * x + v * 14) * v,
+    ]
+  }
+  p.grid(p.low ? 16 : 24, 9, beard, (u, v) => {
+    const q = u * 2 - 1
+    const reach = length * (0.87 - 0.46 * q * q)
+    const [x, y, z] = bend(q, v, reach)
+    return [x, y, z + 0.004 * sin(PI * u), 0.58 + 0.24 * (1 - v), u, v, v * v * 0.58 * reach]
+  })
+  const n = p.low ? 11 : 18
   for (let i = 0; i < n; i++) {
-    const u = (i / (n - 1)) * 2 - 1,
-      x = u * w
-    const l = length * (1 - 0.49 * u * u + 0.08 * sin(9 * i))
-    const v = d.beard === '虬' ? 0.026 : 0.005
+    const q = (i / (n - 1)) * 2 - 1
+    const reach = length * (0.994 - 0.435 * q * q + 0.075 * sin(i * 4.31))
+    const stripe: V[] = []
+    for (let j = 0; j <= 6; j++) {
+      const t = j / 6
+      const [x, y, z] = bend(q, t, reach)
+      stripe.push([
+        x + (0.004 * sin(i * 7 + t * 4) + 0.006 * t * cos(i * 3)) * t,
+        y,
+        z + 0.006 + 0.004 * sin(i * 5) * t,
+      ])
+    }
+    const r = w * (p.low ? 0.149 : 0.102)
     p.strand(
-      [
-        [x * 0.93, 0.024 + 0.016 * u * u, 0.095 - 0.039 * u * u],
-        [x, 0.001, 0.105 - 0.028 * u * u],
-        [x * 1.16 + sin(i) * v, -l * 0.32, 0.105 + l * 0.33],
-        [x * 1.36 + cos(i) * v, -l * 0.68, 0.14 + l * 0.38],
-        [x * 1.4 + l * 0.16, -l, 0.163 + l * 0.34],
-      ],
-      [0.006, w * 0.24, w * 0.24, w * 0.145, 0.0003],
-      { ...(i % 5 === 2 ? silver : beard), wind: l * 0.8 },
+      stripe,
+      [r * 0.46, r * 1.12, r, r * 0.88, r * 0.56, r * 0.29, 0.0002],
+      { ...(i % 5 === 2 ? silver : beard), wind: reach * 0.61 },
       5,
-      0.84,
+      0.7,
       9,
     )
   }

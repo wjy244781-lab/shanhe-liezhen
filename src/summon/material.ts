@@ -21,8 +21,61 @@ async function image(url: string) {
   }
   return current
 }
+// Paintings load in groups of four. The classic script wrapper makes WebGL
+// textures safe to use when the standalone game is opened from a file: URL.
+// The original three atlases also provide a fallback for unreliable networks.
+const originals = [young, women, grey]
+type Plate = HTMLScriptElement & { shanheImage?: string }
+const plates = new Map<string, Promise<HTMLImageElement>>()
+function fetchPlate(key: string) {
+  const recent = plates.get(key)
+  if (recent) {
+    plates.delete(key)
+    plates.set(key, recent)
+    return recent
+  }
+  const tile = new Promise<HTMLImageElement>((resolve, reject) => {
+    const tag: Plate = document.createElement('script')
+    tag.async = true
+    tag.src = './faces/' + key + '.js'
+    let done = false
+    const complete = () => {
+      if (done) return
+      done = true
+      tag.remove()
+      tag.onload = tag.onerror = null
+      clearTimeout(timeout)
+      const url = tag.shanheImage
+      if (!url?.startsWith('data:image/webp;base64,')) return reject(new Error('面部纹理加载失败'))
+      const img = new Image()
+      img.src = url
+      img.decode().then(() => resolve(img), reject)
+    }
+    const timeout = window.setTimeout(complete, 3200)
+    tag.onload = complete
+    tag.onerror = complete
+    document.head.append(tag)
+  })
+  plates.set(key, tile)
+  // Bound the decoded image cache when browsing all hundred officers on mobile.
+  while (plates.size > 4) plates.delete(plates.keys().next().value!)
+  void tile.catch(() => {
+    if (plates.get(key) === tile) plates.delete(key)
+  })
+  return tile
+}
+async function facialArt(d: Costume) {
+  if (d.visage >= 12) {
+    try {
+      return { face: await fetchPlate(d.atlas), cell: d.visage }
+    } catch {
+      // A missing plate must never block the reward or another attempt.
+    }
+  }
+  return { face: await image(originals[Math.floor(d.type / 4)]), cell: d.type }
+}
 export async function fabric(d: Costume) {
-  const [armor, face] = await Promise.all([image(craft), image([young, women, grey][Math.floor(d.type / 4)])])
+  const [armor, { face, cell }] = await Promise.all([image(craft), facialArt(d)])
   function map(img: HTMLImageElement) {
     const t = new T.Texture(img)
     t.flipY = false
@@ -30,7 +83,7 @@ export async function fabric(d: Costume) {
     t.needsUpdate = true
     return t
   }
-  return { relief: map(armor), face: map(face) }
+  return { relief: map(armor), face: map(face), cell }
 }
 export const bodyVertex = `
 #include <common>
@@ -112,7 +165,16 @@ void main(){
  float gloss=vFinish.g;
  bool flesh=vFinish.r>1.5;
  vec3 base=vDye;
- if(flesh){
+ if(vFinish.r<-.5) {
+   // Longitudinal filaments are attenuated when their footprint becomes
+   // smaller than a pixel. This also avoids glitter in mobile action shots.
+   float lock=vUv.x+.035*sin(vUv.y*10.+vUv.x*7.);
+   float phase=lock*84.;
+   float fine=1.-smoothstep(1.1,3.6,fwidth(phase));
+   float fiber=sin(phase)*.76+sin(phase*1.38+vUv.y*5.)*.24;
+   base*=.98+fine*fiber*.17;
+   gloss*=.62+.3*fine*fiber;
+ }else if(flesh){
    base*=texture2D(face,vUv).rgb;
  }else if(vFinish.r>.5){
    base*=mix(.40+tex*.99,.19+tex*1.48,clamp(gloss,0.,1.));

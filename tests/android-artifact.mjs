@@ -40,7 +40,7 @@ try {
   const web = resolve('dist/web'),
     app = join(tmp, 'assets/www')
   const actual = await names(app),
-    expected = (await names(web)).filter((s) => s !== 'offline.js')
+    expected = (await names(web)).filter((s) => s !== 'offline.js' && !s.startsWith('studio/'))
   assert.deepEqual(actual, expected)
   for (const name of expected) {
     if (name === 'index.html') {
@@ -56,6 +56,8 @@ try {
   assert.ok(dex.includes('https://106.14.239.62:12027'))
   assert.ok(!dex.includes('10.0.2.2:19277'))
   assert.ok(!dex.includes('addJavascriptInterface'))
+  assert.ok(dex.includes('image/jpeg') && dex.includes('portrait'))
+  assert.equal(actual.filter((name) => name.startsWith('faces/')).length, 22)
   console.log(
     '✓ 正式 APK · 文件摘要、签名证书、v2/v3、对齐、仅联网权限、禁调试、联机信任证书与地址、' +
       actual.length +

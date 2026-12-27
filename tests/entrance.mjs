@@ -1,3 +1,4 @@
+import sharp from 'sharp'
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
@@ -69,7 +70,7 @@ async function snap(p, name, delay = 300) {
     const box = (s) => s.getBoundingClientRect()
     const all = Array.from(
       document.querySelectorAll(
-        '.legendBar button,.legendHands button,.legendCaption>*,.legendSource,.legendRaiment button,.reveal button',
+        '.legendBar button,.legendHands button,.legendCaption>*,.legendSource,.legendRaiment button,.legendShoot,.reveal button',
       ),
     ).filter((v) => v.getClientRects().length)
     const bad = all.filter((v) => {
@@ -204,6 +205,125 @@ async function phone() {
   await snap(p, 'mobile-close', 740)
   await p.close()
   console.log('✓ 断网独立文件、九种宽高、横竖切换与手机近观')
+}
+async function studio() {
+  for (const web of [false, true]) {
+    if (web) service ??= await serverHarness()
+    const p = await open(web ? 1440 : 390, web ? 900 : 844, web ? 'normal' : 'calm', web)
+    const view = p.locator('.photoStudio')
+    const live = p.locator('.legendScene:visible')
+    const shoot = async (name) => {
+      const picked = p.waitForEvent('download', { timeout: 13000 })
+      await btn(p, '保存留影').click()
+      const download = await picked
+      assert.match(download.suggestedFilename(), /^山河列阵_赵云_龙吟雪夜_\d+\.jpg$/)
+      const file = resolve(out, name + '.jpg')
+      await download.saveAs(file)
+      const jpg = sharp(file)
+      const { format, width, height } = await jpg.metadata()
+      assert.equal(format, 'jpeg')
+      assert.ok(width >= 640 && height >= 900)
+      assert.ok((await jpg.stats()).entropy > 4.2)
+      return [width, height]
+    }
+    const own = await data(p)
+    await p.locator('.bannerHero:visible').filter({ hasText: '赵云' }).click()
+    await btn(p, '衣装').click()
+    await btn(p, '立体试穿').click()
+    await ready(p, 0)
+    await btn(p, '留影').click()
+    await view.waitFor()
+    await btn(p, '蓄势').click()
+    await btn(p, '下一处景色').click()
+    assert.equal(await live.getAttribute('data-ground'), 'lightcourt')
+    await btn(p, '远近').click()
+    await p.getByRole('slider', { name: '调节远近' }).fill('0.77')
+    await btn(p, '高低').click()
+    await p.getByRole('slider', { name: '调节高低' }).fill('0.08')
+    await btn(p, '动作').click()
+    await p.getByRole('slider', { name: '调节动作' }).fill('2.25')
+    await p.waitForTimeout(410)
+    await p.screenshot({ path: resolve(out, web ? 'studio-web.jpg' : 'studio-phone.jpg'), quality: 94 })
+    const [w, h] = await shoot(web ? 'photo-web' : 'photo-file')
+    assert.equal(w > h, web)
+    await btn(p, '隐藏取景工具').click()
+    await p.locator('.studioDesk').waitFor({ state: 'hidden' })
+    await btn(p, '显示取景工具').click()
+    await btn(p, '重置取景').click()
+    assert.equal(await live.getAttribute('data-ground'), 'frostgate')
+    await p.keyboard.press('ArrowRight')
+    await btn(p, '交锋').click()
+    await shoot(web ? 'photo-battle' : 'photo-portrait')
+    if (web) {
+      for (const [width, height] of [
+        [320, 568],
+        [390, 844],
+        [480, 320],
+        [568, 320],
+        [685, 385],
+        [820, 390],
+        [768, 1024],
+        [1440, 900],
+      ]) {
+        await p.setViewportSize({ width, height })
+        await p.waitForTimeout(360)
+        assert.deepEqual(
+          await view.evaluate((root) =>
+            Array.from(root.querySelectorAll('button,input,.studioHead,.studioDesk'))
+              .filter((el) => {
+                const b = el.getBoundingClientRect()
+                return (
+                  b.top < 0 ||
+                  b.bottom > innerHeight + 1 ||
+                  b.left < 0 ||
+                  b.right > innerWidth + 1 ||
+                  (el.tagName !== 'INPUT' && el.scrollWidth > el.clientWidth + 3)
+                )
+              })
+              .map((el) => el.getAttribute('aria-label') || el.className),
+          ),
+          [],
+          String(width),
+        )
+        await p.screenshot({ path: resolve(out, 'plate-' + width + '.jpg'), quality: 93 })
+      }
+    }
+    await p.keyboard.press('Escape')
+    await view.waitFor({ state: 'hidden' })
+    await ready(p, 0)
+    assert.deepEqual((await data(p)).roster, own.roster)
+    await btn(p, '下一位').click()
+    await ready(p, 1)
+    await p.close()
+  }
+  console.log('✓ 立体留影 · 网页及本地文件、调节镜头、选动作与底景、回退、八种窗口和四张 JPEG 实际解码')
+}
+async function texture() {
+  service ??= await serverHarness()
+  const p = await open(1140, 730, 'normal', true)
+  let requested = 0
+  await p.route('**/faces/visage-d.js', async (r) => {
+    requested++
+    if (requested === 1)
+      await r.fulfill({ status: 200, contentType: 'application/javascript', body: '/* interrupted */' })
+    else await r.continue()
+  })
+  const stage = p.locator('.legendScene')
+  await drawPreset(p, [6], pools[2])
+  await ready(p, 6)
+  assert.equal(await stage.getAttribute('data-visage'), '0')
+  await btn(p, '收下').click()
+  for (const id of [6, 4]) {
+    await drawPreset(p, [id], pools[2])
+    await ready(p, id)
+    assert.equal(await stage.getAttribute('data-visage'), String(id === 6 ? 14 : 12))
+    await btn(p, '收下').click()
+  }
+  assert.equal((await data(p)).draws.length, 3)
+  assert.equal(requested, 2)
+  assert.equal(await p.locator('script[src*="/faces/"]').count(), 0)
+  await p.close()
+  console.log('✓ 人物面貌 · 纹理损坏仍可招募、下次恢复、同组缓存、独立身份索引')
 }
 async function fitting() {
   const p = await open(1440, 900)
@@ -351,6 +471,8 @@ try {
   if (run('phone')) await phone()
   if (run('other')) await alternative()
   if (run('fitting')) await fitting()
+  if (run('studio')) await studio()
+  if (run('texture')) await texture()
   if (run('art')) await stillArt()
   assert.deepEqual(failures, [])
 } catch (e) {
