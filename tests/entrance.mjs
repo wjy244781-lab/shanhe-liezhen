@@ -69,7 +69,7 @@ async function snap(p, name, delay = 300) {
     const box = (s) => s.getBoundingClientRect()
     const all = Array.from(
       document.querySelectorAll(
-        '.legendBar button,.legendHands button,.legendCaption>*,.legendSource,.reveal button',
+        '.legendBar button,.legendHands button,.legendCaption>*,.legendSource,.legendRaiment button,.reveal button',
       ),
     ).filter((v) => v.getClientRects().length)
     const bad = all.filter((v) => {
@@ -205,6 +205,125 @@ async function phone() {
   await p.close()
   console.log('✓ 断网独立文件、九种宽高、横竖切换与手机近观')
 }
+async function fitting() {
+  const p = await open(1440, 900)
+  const close = () => p.keyboard.press('Escape')
+  const actor = p.locator('.legendScene:visible')
+  const rack = () => p.locator('.legendRaiment button:visible').click()
+  const set = async (style, title, id = 0) => {
+    await rack()
+    await btn(p, '试穿' + title).click()
+    await ready(p, id)
+    assert.equal(await actor.getAttribute('data-outfit'), style)
+    assert.equal(await actor.locator('.legendRaiment button').innerText(), title)
+  }
+  const before = await data(p)
+  await p.locator('.bannerHero:visible').filter({ hasText: '赵云' }).click()
+  await btn(p, '衣装').click()
+  await btn(p, '立体试穿').click()
+  await ready(p, 0)
+  assert.equal(await actor.getAttribute('data-ground'), 'frostgate')
+  await snap(p, 'attire-web', 810)
+  await btn(p, '近观').click()
+  await set('solar', '青雷破晓')
+  await btn(p, '全身').waitFor()
+  await snap(p, 'attire-near', 770)
+  await btn(p, '全身').click()
+  await set('ink', '水墨丹心')
+  await snap(p, 'attire-ink', 690)
+  await set('foil', '金箔流光')
+  await snap(p, 'attire-foil', 660)
+  await set('base', '本相')
+  await set('paint', '龙吟雪夜')
+  await btn(p, '重播').click()
+  await p.locator('.legendScene[data-mode=enter]').waitFor()
+  await btn(p, '跳过').click()
+  await ready(p, 0)
+  assert.equal(await actor.getAttribute('data-outfit'), 'paint')
+  await btn(p, '下一位').click()
+  await ready(p, 1)
+  assert.equal(await actor.getAttribute('data-outfit'), 'base')
+  await set('paint', '金阙擎苍', 1)
+  assert.equal(await actor.getAttribute('data-ground'), 'tiderise')
+  await snap(p, 'attire-guan', 680)
+  await btn(p, '上一位').click()
+  await ready(p, 0)
+  for (const [width, height] of [
+    [390, 844],
+    [568, 320],
+    [480, 320],
+    [820, 390],
+    [320, 568],
+    [768, 1024],
+    [1440, 900],
+  ]) {
+    await p.setViewportSize({ width, height })
+    await snap(p, 'ward-' + width, 520)
+    await rack()
+    await p.locator('.legendRack button').last().waitFor()
+    await p.waitForTimeout(360)
+    const bounds = await p.locator('.legendRack').evaluate((node) => {
+      const box = node.getBoundingClientRect()
+      const drawer = node.closest('.drawer')
+      const rack = node.closest('.legendPick')
+      return [
+        box.left >= -1,
+        box.right <= innerWidth + 1,
+        drawer.getBoundingClientRect().bottom <= innerHeight + 1,
+        rack.scrollWidth <= rack.clientWidth + 2,
+        node.childElementCount,
+      ]
+    })
+    assert.deepEqual(bounds, [true, true, true, true, 5], String(width))
+    await p.screenshot({ path: resolve(out, 'rack-' + width + '.jpg'), quality: 94 })
+    await close()
+    await p.locator('.legendRack').waitFor({ state: 'hidden' })
+    await ready(p, 0)
+  }
+  await close()
+  await btn(p, '立体试穿').waitFor()
+  const after = await data(p)
+  assert.deepEqual(after.roster, before.roster)
+  for (const item of ['badge', 'jade', 'seal']) assert.equal(after.stock[item], before.stock[item])
+  await p.locator('.lookPane .gold:visible').first().click()
+  await p.locator('.askBox .gold:visible').click()
+  await btn(p, '正在穿戴').waitFor()
+  const worn = await data(p)
+  assert.equal(worn.roster[0].dress, 'paint')
+  await close()
+  await close()
+  await drawPreset(p, [0], pools[2])
+  await ready(p, 0)
+  assert.equal(await actor.getAttribute('data-outfit'), 'paint')
+  assert.match(await actor.locator('.legendRaiment').innerText(), /龙吟雪夜/)
+  await snap(p, 'attire-draw', 640)
+  await btn(p, '收下').click()
+  await drawPreset(p, [0, null, null, null, null, null, null, null, null, null], pools[2])
+  await ready(p, 0)
+  assert.equal(await actor.getAttribute('data-outfit'), 'paint')
+  await p.locator('.legendSkipAll').click()
+  await btn(p, '收下').click()
+  assert.equal((await data(p)).draws.length, 11)
+  await p.reload()
+  await btn(p, '继续征战').click()
+  await p.locator('.board').waitFor()
+  assert.equal((await data(p)).roster[0].dress, 'paint')
+  await p.close()
+  console.log('✓ 五种立体外观、保留近观、七种窗口、相邻武将、试穿不扣费、实装后单抽与十连、存档保持')
+}
+async function stillArt() {
+  const p = await open(390, 844, 'fallback')
+  await p.locator('.bannerHero').filter({ hasText: '赵云' }).click()
+  await btn(p, '登场').click()
+  await ready(p, 0, 'art')
+  await p.locator('.legendRaiment button').click()
+  await btn(p, '试穿青雷破晓').click()
+  await ready(p, 0, 'art')
+  assert.match(await p.locator('.legendArt i').getAttribute('style'), /solar0.webp/)
+  await snap(p, 'attire-fallback')
+  await p.close()
+  console.log('✓ 无WebGL也能在图鉴中试穿并查看对应的全屏原画')
+}
 async function alternative() {
   for (const mode of ['calm', 'fallback', 'loss']) {
     const p = await open(390, 844, mode)
@@ -231,6 +350,8 @@ try {
   if (run('batch')) await batch()
   if (run('phone')) await phone()
   if (run('other')) await alternative()
+  if (run('fitting')) await fitting()
+  if (run('art')) await stillArt()
   assert.deepEqual(failures, [])
 } catch (e) {
   for (const c of browser.contexts())

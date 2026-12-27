@@ -29,6 +29,14 @@
 
 立体武将共用一套骨骼系统、12 种面部底图和 18 类兵器，人物的脸型、身形、冠饰、配色和动作由造型配置组合。WebGL 2 不可用时显示全屏原画。查看[玩法说明](docs/PLAY.md#五星登场)。
 
+## 锦衣入阵
+
+![赵云穿龙吟雪夜](docs/screens/90-regalia.jpg)
+
+五星详情的「衣装」里点「立体试穿」，也可在「登场」里点左上角的衣装名。100 套典藏和 24 套节气衣装配有立体造型，还能切换水墨丹心与金箔流光。未拥有的衣装也能试穿。回到衣装页正式穿戴后，下次招募就会以新衣装登场。
+
+[青雷破晓近景](docs/screens/91-season.jpg) · [金阙擎苍](docs/screens/92-tide.jpg) · [安卓试穿](docs/screens/93-dressing.jpg) · [换装后登场](docs/screens/94-worn.jpg)
+
 ## 实际画面
 
 ![九州地图](docs/screens/02-world.jpg)
@@ -138,7 +146,7 @@ npm start
 | `npm run android` | 使用本机 SDK 和项目证书生成签名 APK 与摘要 |
 | `npm run test:apk` | 核对签名与对齐、应用权限和逐个内置文件 |
 | `npm run test:android` | 在专用测试包与模拟器中检查约战、招募和重进 |
-| `npm run test:android:entrance` | 在安卓测试包内实测立体渲染、单抽与多五星十连，读取重启后的记录 |
+| `npm run test:android:entrance` | 在安卓测试包内实测立体渲染、单抽、多五星十连、试穿与换装重抽，读取重启后的记录 |
 | `npm run backup` | 备份当前联机数据库。校验与恢复见联机说明 |
 | `npm run verify` | 类型检查、单元测试、发行构建、联机与浏览器回归 |
 | `npm run package` | 构建、生成可直接游玩的 ZIP 和 SHA-256 文件 |

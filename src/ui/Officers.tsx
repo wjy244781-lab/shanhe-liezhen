@@ -559,6 +559,12 @@ export function Outfit() {
       <div className="bigPortrait">
         <Portrait detail key={look} id={id} dress={chosen.id} />
         {chosen.id === 'solar' && <Sky air={raiment(id)?.air} />}
+        {h.rarity === 5 && (
+          <button className="compareLink dressScene" onClick={() => open('summon', { id, tab: chosen.id })}>
+            <Play size={15} fill="currentColor" />
+            立体试穿
+          </button>
+        )}
         <button className="compareLink" onClick={() => show(true)}>
           <GalleryHorizontal size={17} />
           并排鉴赏

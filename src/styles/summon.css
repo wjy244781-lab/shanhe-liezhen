@@ -561,3 +561,168 @@
     padding-inline: 7px;
   }
 }
+
+.wardrobe .compareLink.dressScene {
+  bottom: auto;
+  top: 14px;
+}
+.legendScene[data-ground='frostgate'] .legendSky {
+  background-image: linear-gradient(180deg, #040e2678, #11214743 52%, #081327b8), url(./art/frostgate.webp);
+}
+.legendScene[data-ground='lightcourt'] .legendSky {
+  background-image: linear-gradient(180deg, #1a142852, #15122242 52%, #0b0d1dcc), url(./art/lightcourt.webp);
+}
+.legendScene[data-ground='tiderise'] .legendSky {
+  background-image: linear-gradient(180deg, #0d16217d, #19334446 56%, #031219c8), url(./art/tiderise.webp);
+}
+.legendScene[data-ground='peachisle'] .legendSky {
+  background-image: linear-gradient(180deg, #100f2273, #191b2c38 48%, #111320bd), url(./art/peachisle.webp);
+}
+.legendScene[data-outfit='ink'] .legendSky {
+  filter: grayscale(1) sepia(0.43) brightness(0.94);
+}
+.legendScene[data-outfit='ink'] .legendCanvas {
+  filter: saturate(0.66);
+}
+.legendRaiment {
+  position: absolute;
+  z-index: 1;
+  left: var(--side);
+  top: calc(var(--edge-y) + 50px);
+}
+.legendRaiment button,
+.legendRaiment > span {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  border: 1px solid #ad996eaa;
+  padding: 8px 12px;
+  color: #ffe8b3;
+  background: linear-gradient(90deg, #061725ec, #122229c9);
+  font-family: var(--serif);
+  font-size: var(--ui);
+  letter-spacing: 0.1em;
+  min-height: 40px;
+}
+.legendRaiment button:focus-visible,
+.legendRaiment button:hover {
+  background: #233d42;
+  border-color: var(--sun);
+}
+.legendRaiment > span {
+  background: linear-gradient(90deg, #061725bc, transparent);
+  border: 0;
+}
+.legendScene.minimal .legendRaiment {
+  display: none;
+}
+.legendScene .drawer:has(.legendPick) {
+  width: min(414px, 94vw);
+  height: auto;
+  max-height: calc(100dvh - 20px);
+}
+.legendPick {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px 16px 14px;
+  color: #e2d4af;
+}
+.legendRack {
+  display: grid;
+  gap: 6px;
+}
+.legendRack button {
+  display: flex;
+  align-items: center;
+  position: relative;
+  gap: clamp(8px, 1.2vw, 14px);
+  text-align: left;
+  padding: 0 12px 0 0;
+  border: 1px solid #b49150aa;
+  background: linear-gradient(110deg, #243438, #0a1d24);
+  border-radius: 3px;
+  overflow: hidden;
+  min-height: 54px;
+}
+.legendRack button[aria-pressed='true'] {
+  border-color: #f6ce75;
+  background: linear-gradient(110deg, #705135, #453022);
+  color: var(--sun);
+}
+.legendRack button > .portrait {
+  width: 64px;
+  height: 66px;
+  flex: none;
+}
+.legendRack span {
+  flex: 1;
+  display: grid;
+  gap: 3px;
+}
+.legendRack b {
+  font-size: 16px;
+  letter-spacing: 0.088em;
+}
+.legendRack small,
+.legendRack em,
+.legendPick p {
+  font-size: 12px;
+  line-height: 1.58;
+  color: #cbbd9b;
+  font-style: normal;
+}
+.legendRack em {
+  color: #b1f2d3;
+}
+.legendPick p {
+  margin: 10px 0 0;
+}
+@media (max-width: 600px), (max-aspect-ratio: 21/20) {
+  .legendRaiment {
+    top: calc(var(--edge-y) + 44px);
+  }
+  .legendRaiment button,
+  .legendRaiment > span {
+    min-height: 34px;
+    font-size: 12px;
+    gap: 5px;
+    padding: 6px 8px;
+  }
+  .legendRaiment button span {
+    max-width: 64px;
+  }
+}
+@media (max-width: 370px), (max-height: 640px) {
+  .legendRaiment button,
+  .legendRaiment > span {
+    font-size: 11px;
+    min-height: 32px;
+    padding: 5px 7px;
+    gap: 4px;
+  }
+  .legendRaiment {
+    top: 55px;
+  }
+  .legendRack button > .portrait {
+    width: 56px;
+    height: 51px;
+  }
+  .legendRack b {
+    font-size: 14px;
+  }
+  .legendRack button {
+    min-height: 50px;
+  }
+}
+@media (max-height: 520px) and (min-width: 500px) {
+  .legendScene .drawer:has(.legendPick) {
+    width: min(605px, 93vw);
+  }
+  .legendRack {
+    grid-template-columns: 1fr 1fr;
+  }
+  .legendPick {
+    padding: 7px 10px;
+  }
+}

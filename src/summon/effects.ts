@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { climate } from './weather'
+import type { Atmosphere } from '../engine/solar'
 import type { Costume } from './cast'
 import { type Performer, impact, smooth } from './rig'
 import { mix, PI, sin, cos } from './loom'
@@ -143,7 +145,7 @@ function sweep(d: Costume, actor: Performer, left: boolean) {
     },
   }
 }
-export function landscape(d: Costume, actor: Performer, mobile: boolean) {
+export function landscape(d: Costume, actor: Performer, mobile: boolean, season?: Atmosphere) {
   const set = new T.Group()
   const gilded = dial(mobile),
     dust = veil(),
@@ -216,6 +218,8 @@ export function landscape(d: Costume, actor: Performer, mobile: boolean) {
   halo.renderOrder = 2
   const anim = motes(d, mobile)
   set.add(anim)
+  const air = climate(d, mobile, season)
+  if (air) set.add(air)
   const trails = [sweep(d, actor, false)]
   if (d.weapon.startsWith('双')) trails.push(sweep(d, actor, true))
   for (const sw of trails) set.add(sw.ribbon)
@@ -272,6 +276,7 @@ export function landscape(d: Costume, actor: Performer, mobile: boolean) {
     coil.rotation.z = -t * 0.069
     coil.material.opacity = 0.478 + 0.38 * burst
     for (let i = 0; i < spots.length; i++) spots[i].material.opacity = 0.76 + 0.22 * sin(t * 2 + i * 0.65)
+    if (air) air.material.uniforms.time.value = t
     anim.material.uniforms.time.value = t
     anim.material.uniforms.pixel.value = Math.max(0.72, Math.min(1.93, pixels / 607))
     anim.material.opacity = mix(1, 0.764, settle)

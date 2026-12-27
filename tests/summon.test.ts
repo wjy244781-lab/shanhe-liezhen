@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { Vector3 } from 'three'
+import { stylesFor } from '../src/engine/recruit'
+import { raiment } from '../src/engine/solar'
+import { climate } from '../src/summon/weather'
+import type { Look } from '../src/summon/cast'
 import { heroes, pools } from '../src/engine/roster'
 import { costume } from '../src/summon/cast'
 import { assemble, duration, impact } from '../src/summon/rig'
@@ -87,5 +91,94 @@ test('弓手 · 箭尾随弦，放箭后弦回弹，重新播放时箭恢复', (
       a.geometry.dispose()
       a.skeleton.dispose()
     }
+  }
+})
+
+test('试穿 · 五星全部 424 种外观、124 套立体衣装的装配、场景与两档几何', async () => {
+  let total = 0,
+    sets = 0,
+    bows = 0
+  const emblems = new Set(),
+    grounds = new Set(),
+    airs = new Set()
+  for (const id of pools[2]) {
+    const base = costume(id)
+    for (const style of stylesFor(id)) {
+      const look = style.id as Look
+      const d = costume(id, look)
+      total++
+      assert.equal(d.name, heroes[id].name)
+      assert.equal(d.face, base.face)
+      assert.equal(d.look, look)
+      grounds.add(d.scene)
+      const air = climate(d, true, look === 'solar' ? raiment(id)?.air : undefined)
+      if (!look) {
+        assert.equal(air, undefined)
+        continue
+      }
+      assert.ok(air)
+      assert.ok(air.geometry.getAttribute('seed').count === air.geometry.getAttribute('position').count)
+      airs.add(air.material.uniforms.kind.value)
+      air.geometry.dispose()
+      air.material.dispose()
+      if (look === 'ink' || look === 'foil') {
+        assert.equal(d.weapon, base.weapon)
+        assert.equal(d.crest, undefined)
+        continue
+      }
+      sets++
+      assert.ok(d.crest)
+      emblems.add(d.crest)
+      assert.notDeepEqual([d.coat, d.cape, d.metal], [base.coat, base.cape, base.metal])
+      for (const mobile of [true, false]) {
+        const a = assemble(d, mobile)
+        const { geometry, skeleton } = a
+        try {
+          assert.ok(geometry.index!.count / 3 < (mobile ? 46000 : 69000), d.name + look)
+          for (const attr of Object.values(geometry.attributes))
+            assert.ok(attr.array.every(Number.isFinite), d.name)
+          const n = geometry.getAttribute('position').count
+          assert.ok(geometry.index!.array.every((i) => i >= 0 && i < n))
+          assert.ok(geometry.getAttribute('skinIndex').array.every((k) => k < skeleton.bones.length))
+          let last: Vector3[] | undefined
+          for (let j = 0; j <= (mobile ? 150 : 0); j++) {
+            a.turn(j / 30)
+            const now = a.rig.map((r) => new Vector3(0, 0.3, 0).applyMatrix4(r.arm.end.matrixWorld))
+            for (const [i, hand] of now.entries()) {
+              assert.ok(Number.isFinite(hand.length()), d.name)
+              if (last) assert.ok(hand.distanceTo(last[i]) < 0.284, d.name + ' ' + look + ' ' + j)
+            }
+            last = now
+          }
+          for (const t of [impact, duration, 0]) {
+            a.turn(t)
+            for (const bone of skeleton.bones)
+              assert.ok(bone.matrixWorld.elements.every(Number.isFinite), d.name)
+          }
+          if (d.weapon === '弓') {
+            const arrow = skeleton.bones.find((b) => b.name === 'arrow')
+            assert.equal(arrow?.visible, true)
+            a.turn(duration)
+            assert.equal(arrow?.visible, false)
+            bows++
+          }
+        } finally {
+          geometry.dispose()
+          skeleton.dispose()
+        }
+      }
+    }
+  }
+  assert.equal(total, 424)
+  assert.equal(sets, 124)
+  assert.ok(bows > 2)
+  assert.equal(grounds.size, 5)
+  assert.equal(emblems.size, 9)
+  assert.equal(airs.size, 10)
+  for (const ground of grounds) {
+    const picture = sharp('public/art/' + ground + '.webp')
+    const { width, height } = await picture.metadata()
+    assert.ok(width > 1400 && height > 800)
+    assert.ok((await picture.stats()).entropy > 4)
   }
 })

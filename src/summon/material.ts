@@ -79,6 +79,8 @@ uniform sampler2D relief;
 uniform vec3 aura;
 uniform vec3 sun;
 uniform float flare;
+uniform float time;
+uniform float style;
 uniform float entry;
 uniform sampler2D occlusion;
 uniform mat4 shadow;
@@ -143,6 +145,29 @@ void main(){
  }
  color+=aura*flare*(.091+.51*rim+.23*metal);
  if(gloss>1.05)color+=base*(gloss>1.5?1.14:.38);
+ if(style>.5 && style<1.5){
+   // Ink density follows normals and the local lighting. Sample paper grain
+   // in garment space so it does not slide when orbiting the camera.
+   float y=dot(color,vec3(.23,.66,.11));
+   float grain=fract(sin(dot(floor(vUv*907.),vec2(12.987,78.232)))*43758.545);
+   float strokes=smoothstep(.092,.88,y+grain*.054-.026);
+   float edge=1.-smoothstep(.12,.46,frontal);
+   float dry=floor(strokes*5.+.5)/5.;
+   float ink=mix(strokes,dry,flesh?.076:.326);
+   ink*=1.-.84*edge;
+   vec3 rice=mix(vec3(.047,.074,.093),vec3(1.,.953,.826),ink);
+   color=mix(rice,color,flesh?.24:.018);
+   if(gloss>1.05)color=vec3(1.,.207,.108)*(.51+.62*y);
+ }else if(style>1.5&&!flesh){
+   float line=fract(.69*vPoint.x+.36*vPoint.y-.33*vPoint.z-time*.432);
+   float sheen=pow(max(0.,1.-abs(line-.5)*5.9),3.);
+   float fleck=pow(max(0.,sin(vUv.x*620.+vUv.y*455.)),12.);
+   float amount=clamp(.23+.61*metal+.29*sheen,0.,1.);
+   float brightness=dot(color,vec3(.246,.635,.119));
+   vec3 goldFoil=mix(vec3(.075,.025,.03),vec3(1.,.73,.33),smoothstep(.064,.786,brightness));
+   color=mix(color,goldFoil,amount);
+   color+=vec3(1.,.89,.534)*(.32*sheen+.36*rim*metal+.41*fleck*sheen);
+ }
  color*=.3+.7*entry;
  color+=vec3(1.,.81,.45)*(1.-entry)*rim*.44;
  color*=.7+.3*smoothstep(.01,1.13,vPoint.y);
@@ -165,6 +190,7 @@ export function paint(
       gust: { value: 0 },
       entry: { value: 1 },
       flare: { value: 0 },
+      style: { value: d.look === 'ink' ? 1 : d.look === 'foil' ? 2 : 0 },
       aura: { value: new T.Color(d.flame) },
       sun: { value: new T.Vector3(0.89, 0.54, -0.73) },
     },

@@ -1,3 +1,4 @@
+import { hairpin } from './regalia'
 import type { Costume } from './cast'
 import {
   type Part,
@@ -538,4 +539,5 @@ export function sculptHead(p: Part, d: Costume) {
   headShape(p, d)
   whiskers(p, d)
   crown(p, d)
+  hairpin(p, d)
 }

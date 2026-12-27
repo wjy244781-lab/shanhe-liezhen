@@ -1,3 +1,4 @@
+import { adorn, overarm } from './regalia'
 import type { Costume } from './cast'
 import {
   type Part,
@@ -334,11 +335,13 @@ export function dress(p: Part, d: Costume) {
     )
   }
   medallion(p, [0, 0.116, 0.164], 0.052 * w, d, 7, true)
+  adorn(p, d)
 }
 
 export function sleeves(bicep: Part, fore: Part, d: Costume, s: Side) {
   const { cape, coat, metal, accent } = d
   const gauntlet = gilt(metal, 4, 0.62)
+  overarm(bicep, d, s)
   const soft = d.mage || d.lord
   const w = d.woman ? 0.83 : d.heavy ? 1.09 : 1
   const gold = gilt(accent)
@@ -393,7 +396,7 @@ export function sleeves(bicep: Part, fore: Part, d: Costume, s: Side) {
       [s * 0.025, -0.011, z],
       0.083 * w,
       0.074 * w,
-      gilt(d.id === 0 ? 0xecf4fe : accent, d.woman ? 5 : 0, 0.65),
+      gilt(d.id === 0 && !d.crest ? 0xecf4fe : accent, d.woman ? 5 : d.crest === '龙' ? 3 : 0, 0.65),
       0.035,
     )
     bicep.ring([s * 0.025, -0.011, z], 0.084 * w, 0.075 * w, 0.006, gold)

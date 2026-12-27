@@ -33,6 +33,9 @@ try {
   const source = join('dist', 'web')
   const files = await list(web)
   assert.deepEqual(files, await list(source))
+  for (const sky of ['summit', 'peachisle', 'tiderise', 'frostgate', 'lightcourt']) {
+    assert.ok(files.includes('art/' + sky + '.webp'), sky)
+  }
   for (const item of files) {
     assert.ok(
       (await readFile(join(web, item))).equals(await readFile(join(source, item))),

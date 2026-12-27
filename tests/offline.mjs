@@ -119,7 +119,17 @@ try {
   assert.deepEqual(paths, Object.keys(info.assets).sort())
   assert.ok(!paths.some((n) => n.includes('api/') || n.includes('sqlite') || n.includes('login')))
   assert.ok(paths.includes('art/skin45.webp') && paths.includes('music/war.mp3') && paths.includes('app.js'))
-  assert.ok(['art/summit.webp', 'music/constellation.mp3', 'summon.js'].every((k) => paths.includes(k)))
+  assert.ok(
+    [
+      'art/summit.webp',
+      'art/peachisle.webp',
+      'art/frostgate.webp',
+      'art/lightcourt.webp',
+      'art/tiderise.webp',
+      'music/constellation.mp3',
+      'summon.js',
+    ].every((k) => paths.includes(k)),
+  )
   console.log('已核对安装清单、按需下载与取消、等长损坏文件拒收、' + paths.length + ' 份静态文件与 API 隔离')
   await p.setViewportSize({ width: 820, height: 390 })
   await picture('820-ready')
@@ -217,12 +227,20 @@ try {
   await click('继续征战')
   await p.locator('.board').waitFor()
   await p.locator('.dockBtn.draw:visible').first().click()
-  await p.locator('.bannerHero').first().click()
+  await p.locator('.bannerHero').filter({ hasText: '赵云' }).first().click()
   await click('登场')
   await p.locator('.legendScene[data-mode=enter]').waitFor()
   await click('跳过')
   await p.locator('.legendScene[data-mode=still]').waitFor()
   assert.ok(await p.locator('.legendCanvas').evaluate((el) => !!el.getContext('webgl2')))
+  await p.keyboard.press('Escape')
+  await click('衣装')
+  await click('立体试穿')
+  await p.locator('.legendScene[data-mode=still][data-outfit=paint][data-ground=frostgate]').waitFor()
+  await p.locator('.legendRaiment button').click()
+  await click('试穿青雷破晓')
+  await p.locator('.legendScene[data-mode=still][data-outfit=solar]').waitFor()
+  await p.keyboard.press('Escape')
   await p.keyboard.press('Escape')
   await p.keyboard.press('Escape')
   await p.getByText('招募十次', { exact: true }).first().click()
@@ -250,7 +268,9 @@ try {
   })
   assert.deepEqual(solarSize, [1024, 1536])
   assert.deepEqual(errors, [])
-  console.log('移除不影响存档，关闭服务并断网后重开、十连、续玩、音轨分段、节气全幅和典藏画面均通过')
+  console.log(
+    '移除不影响存档，关闭服务并断网后重开、十连、续玩、音轨分段、节气全幅、立体换装和典藏画面均通过',
+  )
 } catch (err) {
   if (p) {
     console.error(

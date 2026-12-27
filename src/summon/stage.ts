@@ -1,12 +1,20 @@
 import * as T from 'three'
+import type { Atmosphere } from '../engine/solar'
 import { landscape } from './effects'
-import { costume } from './cast'
+import { costume, type Look } from './cast'
 import { assemble, beats, smooth, impact } from './rig'
 import { fabric, paint, sunlight } from './material'
 import { mix, cos, sin } from './loom'
 
-export async function theatre(canvas: HTMLCanvasElement, id: number, mobile: boolean, signal: AbortSignal) {
-  const d = costume(id)
+export async function theatre(
+  canvas: HTMLCanvasElement,
+  id: number,
+  mobile: boolean,
+  signal: AbortSignal,
+  look: Look = '',
+  season?: Atmosphere,
+) {
+  const d = costume(id, look)
   const maps = await fabric(d)
   if (signal.aborted) {
     maps.face.dispose()
@@ -19,7 +27,7 @@ export async function theatre(canvas: HTMLCanvasElement, id: number, mobile: boo
     powerPreference: 'high-performance',
     premultipliedAlpha: true,
   })
-  if (!gl) {
+  if (!gl || gl.isContextLost()) {
     maps.face.dispose()
     maps.relief.dispose()
     throw new Error('WebGL2 unavailable')
@@ -36,7 +44,7 @@ export async function theatre(canvas: HTMLCanvasElement, id: number, mobile: boo
   figure.bind(actor.skeleton, new T.Matrix4())
   figure.frustumCulled = false
   space.add(figure)
-  const field = landscape(d, actor, mobile)
+  const field = landscape(d, actor, mobile, season)
   space.add(field.set)
   let aspect = 1,
     w = 1,
@@ -85,7 +93,7 @@ export async function theatre(canvas: HTMLCanvasElement, id: number, mobile: boo
     field.step(t, depth, arc, camera, renderer.domElement.height)
     renderer.render(space, camera)
   }
-  function dispose() {
+  const dispose = (reuseCanvas = false) => {
     field.dispose()
     sun.dispose()
     actor.geometry.dispose()
@@ -93,8 +101,11 @@ export async function theatre(canvas: HTMLCanvasElement, id: number, mobile: boo
     pigment.dispose()
     maps.face.dispose()
     maps.relief.dispose()
+    // A live fitting-room canvas is reused for the next outfit. Losing that
+    // context posts a deferred event that would also cancel the new renderer.
+    if (reuseCanvas && !gl.isContextLost()) renderer.resetState()
     renderer.dispose()
-    renderer.forceContextLoss()
+    if (!reuseCanvas && !gl.isContextLost()) renderer.forceContextLoss()
   }
-  return { resize, render, dispose }
+  return { resize, render, dispose, scene: d.scene }
 }

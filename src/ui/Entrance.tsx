@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
+  Check,
+  ChevronDown,
+  Shirt,
   ChevronLeft,
   ChevronRight,
   RotateCcw,
@@ -13,7 +16,10 @@ import {
 } from 'lucide-react'
 import { heroes, pools } from '../engine/roster'
 import { type ResultCard } from '../engine/types'
-import { Btn, Portrait, useGame } from './shared'
+import { stylesFor } from '../engine/recruit'
+import { raiment } from '../engine/solar'
+import type { Look } from '../summon/cast'
+import { Btn, Drawer, Portrait, useGame } from './shared'
 import { sound } from '../sound'
 import type * as Stage from '../summon/stage'
 type Scene = Awaited<ReturnType<typeof Stage.theatre>>
@@ -84,7 +90,18 @@ function Inlay() {
   )
 }
 export function Entrance({ id, record, actions, count = 1, number = 1, onNext, onAll, onPrev }: Props) {
-  const { settings, back } = useGame()
+  const { settings, back, p, page } = useGame()
+  const owner = p.roster[id]
+  const options = stylesFor(id)
+  const [selected, choose] = useState<string | undefined>(() =>
+    !record && page?.name === 'summon' && page.id === id ? page.tab : undefined,
+  )
+  const attire = options.find((s) => s.id === (selected ?? owner?.dress ?? '')) ?? options[0]
+  const look = attire.id as Look
+  const [chooser, setChooser] = useState(false)
+  const fittingRoom = useRef<HTMLButtonElement>(null)
+  const previous = useRef({ orbit: 0, zoom: 1 })
+  const changeLook = useRef(false)
   const [status, phase] = useState<Status>('waiting')
   const [zoom, enlarge] = useState(false)
   const [hidden, hide] = useState(false)
@@ -234,13 +251,13 @@ export function Entrance({ id, record, actions, count = 1, number = 1, onNext, o
         fallback()
       }
     }
-    function start(staticPose: boolean) {
+    function start(staticPose: boolean, restore = false) {
       endSound()
       last = -1
       elapsed = staticPose ? 4.38 : 0
-      target = magnification = 1
-      want = orbit = 0
-      enlarge(false)
+      target = magnification = restore ? previous.current.zoom : 1
+      want = orbit = restore ? previous.current.orbit : 0
+      enlarge(target !== 1)
       hide(false)
       clear.current = false
       frames = 0
@@ -280,7 +297,7 @@ export function Entrance({ id, record, actions, count = 1, number = 1, onNext, o
       drag = undefined
     }
     function key(e: KeyboardEvent) {
-      if (!scene.offsetWidth || !engine || progress !== 'still') return
+      if (!scene.offsetWidth || !engine || progress !== 'still' || scene.querySelector('.legendPick')) return
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         want += e.key === 'ArrowLeft' ? -0.32 : 0.32
         e.preventDefault()
@@ -316,21 +333,32 @@ export function Entrance({ id, record, actions, count = 1, number = 1, onNext, o
       try {
         const stage = await library()
         if (interrupted() || progress === 'art') return
-        const rendered = await stage.theatre(surface, id, mobile, abort.signal)
+        const rendered = await stage.theatre(
+          surface,
+          id,
+          mobile,
+          abort.signal,
+          look,
+          look === 'solar' ? raiment(id)?.air : undefined,
+        )
         if (interrupted() || scene.dataset.mode === 'art') {
           rendered.dispose()
           return
         }
         engine = rendered
+        scene.dataset.ground = rendered.scene
         clearTimeout(timeout)
         fit()
-        start(muted || startSkipped)
+        const restore = changeLook.current
+        start(muted || startSkipped || restore, restore)
+        changeLook.current = false
       } catch {
         fallback()
       }
     }
     void init()
     return () => {
+      previous.current = { orbit: want, zoom: target }
       abort.abort()
       clearTimeout(timeout)
       cancelAnimationFrame(raf)
@@ -343,9 +371,9 @@ export function Entrance({ id, record, actions, count = 1, number = 1, onNext, o
       window.removeEventListener('shanhe:sleep', sleep)
       window.removeEventListener('shanhe:wake', wake)
       if (playing) endSound()
-      engine?.dispose()
+      engine?.dispose(surface.isConnected)
     }
-  }, [batch, id, isMotion])
+  }, [batch, id, isMotion, look])
   return (
     <div
       ref={root}
@@ -355,10 +383,11 @@ export function Entrance({ id, record, actions, count = 1, number = 1, onNext, o
       aria-label={h.name + ' · 五星登场'}
       data-mode={status}
       data-actor={h.id}
+      data-outfit={look || 'base'}
     >
       <div className="legendSky" />
       <canvas ref={canvas} className="legendCanvas" aria-label={h.name + '的三维形象'} />
-      {status === 'art' && <Portrait id={h.id} detail className="legendArt" />}
+      {status === 'art' && <Portrait id={h.id} dress={look} detail className="legendArt" />}
       <div className="legendInk" />
       <div className="legendBar">
         <div className="legendSource">
@@ -430,6 +459,77 @@ export function Entrance({ id, record, actions, count = 1, number = 1, onNext, o
       )}
       {posed && (
         <>
+          {(!record || look) && (
+            <div className="legendRaiment">
+              {!record ? (
+                <button
+                  ref={fittingRoom}
+                  onClick={() => setChooser(true)}
+                  aria-expanded={chooser}
+                  aria-label={'试穿衣装 · ' + attire.label}
+                >
+                  <Shirt size={16} />
+                  <span>{attire.label}</span>
+                  <ChevronDown size={14} />
+                </button>
+              ) : (
+                <span>
+                  <Shirt size={15} />
+                  {attire.label}
+                </span>
+              )}
+            </div>
+          )}
+          {chooser && (
+            <Drawer
+              title={h.name + ' · 试穿衣装'}
+              close={() => {
+                setChooser(false)
+                fittingRoom.current?.focus()
+              }}
+            >
+              <div className="legendPick">
+                <div className="legendRack">
+                  {options.map((s) => (
+                    <button
+                      key={s.id}
+                      aria-pressed={s.id === look}
+                      aria-label={'试穿' + s.label}
+                      onClick={() => {
+                        setChooser(false)
+                        if (s.id !== look) {
+                          changeLook.current = true
+                          phase('waiting')
+                          choose(s.id)
+                        } else fittingRoom.current?.focus()
+                      }}
+                    >
+                      <Portrait id={id} dress={s.id} />
+                      <span>
+                        <b>{s.label}</b>
+                        <small>
+                          {s.id === 'paint'
+                            ? '典藏'
+                            : s.id === 'solar'
+                              ? raiment(id)?.term
+                              : s.id
+                                ? '绘卷'
+                                : '初见'}
+                        </small>
+                      </span>
+                      {owner?.dress === s.id ? (
+                        <em>穿戴中</em>
+                      ) : owner?.styles.includes(s.id) ? (
+                        <em>已拥有</em>
+                      ) : null}
+                      {s.id === look && <Check size={19} />}
+                    </button>
+                  ))}
+                </div>
+                <p>自由试穿，不消耗资源。要保留外观，请在武将衣装中穿戴。</p>
+              </div>
+            </Drawer>
+          )}
           <div className="legendCaption">
             <div className="legendHeading">
               <span>{h.clan}</span>

@@ -170,17 +170,195 @@ const actors: Record<number, Sheet> = {
   597: ['赵娥', '侠', '绛绯', '墨', '剑', '散', '无'],
   599: ['荀灌', '丽', '苍岚', '银', '枪', '束', '无'],
 }
-export function costume(id: number) {
-  const [name, face, tone, finish, weapon, hat, beard] = actors[id]
+// Each weave combines the main fabric, lining, armour finish, highlights and the colour of light.
+// The profile controls the actual geometry fitted to the breastplate, shoulders and train.
+const weaves = {
+  绯金: [0x9c171e, 0x31192a, 0x944629, 0xffc776, 0xff7141],
+  血玉: [0xcf2b22, 0xf7e0bc, 0xab7735, 0xfbd28e, 0x9dffe3],
+  鎏夜: [0x3d131a, 0x161724, 0xa36a2e, 0xf0c076, 0xff833e],
+  玄焰: [0x1f1b26, 0x8e211a, 0x462f39, 0xffbd5e, 0xff5136],
+  白梅: [0xf7dec1, 0xdfbbb2, 0x95623b, 0xffeeb8, 0xff96a4],
+  金桃: [0xe69099, 0xffdbc1, 0xd59752, 0xffda87, 0xff7d9a],
+  鸾粉: [0xab345d, 0xffbabb, 0x743243, 0xffdda5, 0xff8bc4],
+  暮紫: [0x472562, 0x281837, 0x462e5d, 0xf2c46e, 0xdb87ff],
+  霁紫: [0x8278ba, 0xf9dddc, 0x635690, 0xffe5ac, 0xf0b5ff],
+  云碧: [0x3da99a, 0xe8f4e5, 0x68a296, 0xffdf97, 0x8effce],
+  竹荫: [0x165545, 0xe1debc, 0x234d48, 0xd6b265, 0x95ffe3],
+  翠鳞: [0x123932, 0x15232c, 0x367f69, 0xe2ad50, 0x7effab],
+  玄青: [0x162934, 0x173b48, 0x27485a, 0xfcd384, 0x34e4d2],
+  海晏: [0x1b5376, 0xd8e2ea, 0x427797, 0xcee6ff, 0x57fcff],
+  蓝焰: [0x2347ac, 0x162040, 0x43547d, 0xb2f1ff, 0x39c5ff],
+  月辉: [0x2a3a65, 0xdce6ef, 0x6f91ad, 0xecf1fd, 0x8bd7ff],
+  星汉: [0x272152, 0x131932, 0x404166, 0xf0be6f, 0x88beff],
+  鹿雪: [0xf3f0e6, 0x29426d, 0x93a4ba, 0xdae8fc, 0x82f1ff],
+  雪青: [0xe6f1e7, 0x6eb9b1, 0x86b7bb, 0xd6f8ff, 0x8dfce1],
+  霜玄: [0x1c2634, 0x294659, 0x3d4e68, 0xb8d6ea, 0x73d2ff],
+  松烟: [0x444454, 0xd9d4cc, 0x646579, 0xd9d5d0, 0xe6e0d1],
+  暖阳: [0xe28626, 0x802019, 0xb76a39, 0xffd57c, 0xff8d23],
+  玉金: [0xead4ac, 0x5b3625, 0xc58b47, 0xffdb8b, 0x85ffcf],
+  沙金: [0x7c442b, 0x2d222b, 0x956840, 0xffd087, 0xffca52],
+  麦青: [0x285b50, 0x976035, 0xa17034, 0xffcc68, 0xffb248],
+  黑檀: [0x272122, 0x100e16, 0x392426, 0xe6a953, 0xffd776],
+  素麻: [0xeadfce, 0x94a662, 0x998879, 0xf7d69b, 0xa4ea87],
+} as const
+
+export type Look = '' | 'paint' | 'solar' | 'ink' | 'foil'
+export type Backdrop = 'summit' | 'lightcourt' | 'frostgate' | 'peachisle' | 'tiderise'
+export type Brooch = '虎' | '羽' | '裘' | '帛' | '珮' | '莲' | '龙' | '星' | '潮'
+type Collection = [keyof typeof weaves, Brooch, Backdrop, Hair?, Weapon?]
+const night = 'lightcourt',
+  frost = 'frostgate',
+  spring = 'peachisle',
+  water = 'tiderise',
+  sky = 'summit'
+const archive: Record<number, Collection> = {
+  0: ['绯金', '龙', frost, '金'],
+  1: ['玉金', '龙', water, '巾'],
+  2: ['星汉', '星', night, '纶', '灯'],
+  3: ['金桃', '莲', spring, '凤'],
+  4: ['鎏夜', '裘', frost, '王'],
+  5: ['鹿雪', '帛', water, '金', '琴'],
+  6: ['玄焰', '羽', night, '翎'],
+  7: ['云碧', '帛', spring, '凤'],
+  8: ['素麻', '珮', water, '笠', '杖'],
+  9: ['月辉', '裘', water, '束'],
+  10: ['松烟', '珮', sky, '相', '简'],
+  11: ['翠鳞', '虎', spring, '散'],
+  12: ['鹿雪', '裘', frost, '盔'],
+  13: ['蓝焰', '羽', frost, '盔'],
+  14: ['月辉', '裘', water, '金'],
+  15: ['鹿雪', '羽', frost, '盔'],
+  16: ['月辉', '星', frost, '散'],
+  17: ['蓝焰', '裘', water, '束'],
+  18: ['玄焰', '羽', night, '凤', '剑'],
+  19: ['血玉', '星', night, '金'],
+  20: ['绯金', '帛', night, '菊'],
+  21: ['血玉', '莲', spring, '菊', '笛'],
+  22: ['鎏夜', '裘', night, '菊'],
+  23: ['玄焰', '羽', night, '凤'],
+  24: ['血玉', '虎', night, '髡'],
+  25: ['鎏夜', '裘', night, '散'],
+  26: ['星汉', '羽', night, '金', '灯'],
+  27: ['玉金', '帛', night, '金'],
+  28: ['玉金', '莲', night, '巾'],
+  29: ['玉金', '羽', night, '纶', '简'],
+  30: ['绯金', '龙', night, '盔'],
+  31: ['血玉', '羽', night, '盔'],
+  32: ['素麻', '龙', night, '金'],
+  33: ['鎏夜', '珮', night, '珠'],
+  34: ['玉金', '珮', night, '冠', '灯'],
+  35: ['黑檀', '龙', night, '道'],
+  36: ['翠鳞', '龙', sky, '金'],
+  37: ['竹荫', '羽', water, '笠'],
+  38: ['麦青', '帛', water, '相'],
+  39: ['玄青', '虎', water, '角'],
+  40: ['云碧', '羽', water, '束'],
+  41: ['雪青', '珮', water, '巾', '简'],
+  42: ['翠鳞', '潮', water, '辫'],
+  43: ['海晏', '潮', water, '散'],
+  44: ['麦青', '虎', water, '盔'],
+  45: ['素麻', '珮', water, '王'],
+  46: ['竹荫', '潮', water, '金'],
+  47: ['云碧', '龙', sky, '束', '枪'],
+  48: ['暮紫', '羽', night, '珠'],
+  49: ['暮紫', '星', sky, '王'],
+  50: ['霁紫', '裘', frost, '盔'],
+  51: ['暮紫', '龙', sky, '巾'],
+  52: ['星汉', '羽', sky, '盔', '弓'],
+  53: ['霁紫', '珮', spring, '道'],
+  54: ['霁紫', '羽', water, '散'],
+  55: ['暮紫', '裘', frost, '裘'],
+  56: ['星汉', '星', night, '王', '灯'],
+  57: ['霜玄', '星', sky, '金'],
+  58: ['星汉', '虎', frost, '盔'],
+  59: ['暮紫', '珮', night, '冠'],
+  360: ['雪青', '羽', sky, '道'],
+  364: ['竹荫', '珮', sky, '道'],
+  365: ['玉金', '星', night, '金'],
+  367: ['玄青', '帛', water, '束'],
+  372: ['沙金', '羽', sky, '角'],
+  374: ['绯金', '羽', sky, '角'],
+  375: ['暖阳', '虎', sky, '辫'],
+  388: ['鹿雪', '潮', frost, '金'],
+  393: ['云碧', '莲', spring, '凤'],
+  404: ['暖阳', '珮', spring, '冠'],
+  408: ['霜玄', '裘', frost, '冠'],
+  415: ['月辉', '星', frost, '裘'],
+  429: ['鹿雪', '莲', spring, '束'],
+  435: ['雪青', '羽', frost, '散'],
+  443: ['霜玄', '裘', frost, '盔'],
+  444: ['海晏', '潮', water, '辫'],
+  452: ['蓝焰', '龙', water, '束'],
+  464: ['绯金', '珮', night, '相'],
+  469: ['霁紫', '帛', spring, '冠'],
+  471: ['暮紫', '龙', night, '盔'],
+  480: ['暖阳', '虎', sky, '巾'],
+  495: ['雪青', '珮', frost, '金'],
+  497: ['翠鳞', '龙', frost, '盔'],
+  499: ['竹荫', '裘', frost, '帻'],
+  504: ['玄青', '羽', water, '王'],
+  506: ['海晏', '潮', water, '散'],
+  525: ['血玉', '虎', night, '金'],
+  527: ['玉金', '帛', night, '相'],
+  528: ['暮紫', '星', sky, '盔', '剑'],
+  530: ['玄青', '龙', sky, '散'],
+  540: ['鹿雪', '虎', frost, '盔', '刀'],
+  546: ['月辉', '羽', frost, '盔', '盾'],
+  552: ['星汉', '裘', frost, '珠'],
+  556: ['月辉', '星', frost, '笠', '杖'],
+  564: ['翠鳞', '潮', water, '束', '剑'],
+  572: ['竹荫', '龙', water, '金'],
+  576: ['黑檀', '星', night, '帻'],
+  578: ['星汉', '珮', night, '冠', '简'],
+  597: ['绯金', '莲', frost, '菊'],
+  599: ['鹿雪', '羽', night, '金', '戟'],
+}
+const festivals: Record<number, Collection> = {
+  0: ['玄青', '潮', sky, '束'],
+  1: ['暖阳', '龙', sky, '巾'],
+  2: ['星汉', '珮', frost, '纶'],
+  3: ['麦青', '羽', water, '金'],
+  4: ['绯金', '裘', frost, '金'],
+  5: ['雪青', '帛', water, '金', '笛'],
+  6: ['霜玄', '龙', frost, '束'],
+  7: ['鸾粉', '莲', spring, '菊', '扇'],
+  8: ['素麻', '帛', spring, '束'],
+  9: ['麦青', '虎', water, '金'],
+  10: ['松烟', '裘', frost, '相', '简'],
+  11: ['蓝焰', '裘', frost, '散'],
+  12: ['血玉', '裘', frost, '束'],
+  13: ['暖阳', '潮', water, '盔'],
+  14: ['麦青', '珮', sky, '束'],
+  15: ['鎏夜', '羽', frost, '束'],
+  16: ['素麻', '帛', sky, '散'],
+  17: ['暖阳', '龙', water, '金'],
+  18: ['金桃', '莲', water, '菊'],
+  19: ['玄青', '潮', water, '金'],
+  20: ['雪青', '帛', spring, '菊', '简'],
+  21: ['霁紫', '帛', water, '凤', '琴'],
+  22: ['绯金', '裘', frost, '辫', '笛'],
+  23: ['血玉', '裘', frost, '凤', '灯'],
+}
+export function costume(id: number, look: Look = '') {
+  const [name, face, tone, finish, originalWeapon, originalHat, beard] = actors[id]
+  const variant = look === 'solar' ? festivals[id] : look === 'paint' ? archive[id] : undefined
+  const weapon = variant?.[4] ?? originalWeapon
+  const hat = variant?.[3] ?? originalHat
+  const collection = variant ? weaves[variant[0]] : undefined
+  const scene: Backdrop =
+    variant?.[2] ?? (look === 'ink' ? 'peachisle' : look === 'foil' ? 'lightcourt' : 'summit')
+  const crest: Brooch | undefined = variant?.[1]
   const type = '英虎秀威丽花侠仪肃慈谋烈'.indexOf(face)
-  const [cape, coat, flame] = silks[tone]
+  const cape = collection?.[0] ?? silks[tone][0]
+  const coat = collection?.[1] ?? silks[tone][1]
+  const flame = collection?.[4] ?? (look === 'foil' ? 0xfdd674 : look === 'ink' ? 0xe24435 : silks[tone][2])
   const woman = type >= 4 && type < 8,
     old = type >= 8
   const mage = '扇杖绫灯简笛琴'.includes(weapon)
   const lord = [4, 8, 9, 23, 33, 41, 49, 57, 59, 388, 497, 504].includes(id)
   const heavy = type === 1 || type === 11
   const width = (woman ? 0.814 : heavy ? 1.17 : mage ? 0.915 : 1) * (1 + 0.025 * Math.sin(id * 7))
-  const accent = finish === '银' ? 0xd0e9f9 : 0xe8b463
+  const accent = collection?.[3] ?? (finish === '银' ? 0xd0e9f9 : 0xe8b463)
   const hair = old
     ? beard === '仙'
       ? 0xe4e3dc
@@ -200,7 +378,10 @@ export function costume(id: number) {
     cape,
     coat,
     flame,
-    metal: steels[finish],
+    metal: collection?.[2] ?? steels[finish],
+    look,
+    scene,
+    crest,
     accent,
     weapon,
     hat,
