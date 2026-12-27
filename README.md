@@ -15,6 +15,20 @@
 - **联机**　服务器需要 Node.js 22.14 或更新版本。运行包内 `start.cmd`、`./start.sh` 或 `node server.mjs`，访问 [本机游戏](http://127.0.0.1:4180/)，注册后创建或加入战局。用「好友约战」等人到齐再同时开局，或用「随时加入」立即起兵。与其他设备联机见[部署说明](docs/OPERATIONS.md)。
 - **手机与离线网页**　从 HTTPS 站点或开服电脑上的回环地址进入游戏，点击标题页右上角的下载图标。下载完成后，即使服务器关闭，也可在同一浏览器打开原地址单人游玩。支持安装的浏览器可添加到主屏幕。见[离线说明](docs/OPERATIONS.md#安装和离线资源)。
 
+## 五星登场
+
+![赵云持枪登场](docs/screens/81-legend.jpg)
+
+点「武将 → 图鉴」选择任意五星，再点「登场」，可免费查看全体 100 位五星的立体演出。试试在定格后拖动转身、拉近视角或隐藏界面。抽到五星时直接进入全屏演出，十连中每位五星依次出场。回看和跳过均不影响结果。
+
+[孙尚香开弓](docs/screens/82-arrow.jpg) · [诸葛亮揽扇](docs/screens/83-fan.jpg) · [吕布挥戟](docs/screens/84-halberd.jpg) · [22 秒演出视频](https://github.com/wjy244781-lab/shanhe-liezhen/releases/download/v2.8.0/shanhe-liezhen-v2.8.0-five-stars.mp4)
+
+| 安卓单抽 | 转身近观 | 十连登场 |
+| --- | --- | --- |
+| ![单抽](docs/screens/85-android-legend.jpg) | ![近观](docs/screens/86-android-orbit.jpg) | ![多名五星](docs/screens/87-android-batch.jpg) |
+
+立体武将共用一套骨骼系统、12 种面部底图和 18 类兵器，人物的脸型、身形、冠饰、配色和动作由造型配置组合。WebGL 2 不可用时显示全屏原画。查看[玩法说明](docs/PLAY.md#五星登场)。
+
 ## 实际画面
 
 ![九州地图](docs/screens/02-world.jpg)
@@ -85,7 +99,7 @@
 | --- | --- | --- |
 | ![安卓启动](docs/screens/76-android.jpg) | ![安卓读档](docs/screens/77-device.jpg) | ![安卓招募](docs/screens/79-apk-ten.jpg) |
 
-[安卓横屏](docs/screens/78-rotate.jpg) · [进入九州](docs/screens/80-upgrade.jpg)
+[安卓横屏](docs/screens/78-rotate.jpg) · [进入九州](docs/screens/80-upgrade.jpg) · [离线转身](docs/screens/88-guan.jpg) · [覆盖安装后读档](docs/screens/89-keep.jpg)
 
 ## 游戏内容
 
@@ -116,6 +130,7 @@ npm start
 | `npm run roster` | 根据游戏数据重新生成武将与衣装索引 |
 | `npm run check` | 严格 TypeScript 类型检查 |
 | `npm test` | 核心规则、抽卡分布、地图连通、战斗和跨季通关 |
+| `npm run test:entrance` | 检查五星单抽与十连、重播、转身、缩放、多尺寸界面、关闭动效及渲染中断 |
 | `npm run test:offline` | 离线下载、取消与修复、升级回退、断网招募、音轨分段和存档续玩 |
 | `npm run test:api` | 测试常规联机和好友约战的建局、成员变更、就绪、并发下令与重启 |
 | `npm run test:room` | 11 账号满员联机、重试与热备份恢复 |
@@ -123,6 +138,7 @@ npm start
 | `npm run android` | 使用本机 SDK 和项目证书生成签名 APK 与摘要 |
 | `npm run test:apk` | 核对签名与对齐、应用权限和逐个内置文件 |
 | `npm run test:android` | 在专用测试包与模拟器中检查约战、招募和重进 |
+| `npm run test:android:entrance` | 在安卓测试包内实测立体渲染、单抽与多五星十连，读取重启后的记录 |
 | `npm run backup` | 备份当前联机数据库。校验与恢复见联机说明 |
 | `npm run verify` | 类型检查、单元测试、发行构建、联机与浏览器回归 |
 | `npm run package` | 构建、生成可直接游玩的 ZIP 和 SHA-256 文件 |

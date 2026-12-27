@@ -10,6 +10,7 @@
 
 - **单人**　所有本地场景、音乐、字体和规则均已装入 APK，首次启动可以断网。点「单人征战」即可进入。下次点击「继续征战」。
 - **联机**　点「联机征战」，可使用同一台游戏服务器上的网页账号。安卓连接使用 HTTPS，收到邀请后可输入八位码。网页从原 HTTP 地址进入，双方可以同局。不同终端各自登录，勿复用其他服务的密码。
+- **五星登场**　在「武将 → 图鉴」任选一位五星，点击「登场」即可预览。五星招募自动播放，十连可按系统返回键直接查看汇总。需要支持 WebGL 2 的系统组件，低性能设备会降低动作中的渲染分辨率。关闭动态效果可查看定格。
 - **手势**　支持横竖屏切换。系统返回键可收起面板，地图上会询问是否返回标题。标题页的返回键将游戏送到后台。
 - **从浏览器迁入**　在网页「设置 → 导出存档」取得 JSON 文件。传到手机后，在游戏标题页「征战存档」选择空卷，点「导入此卷」。选择有进度的一卷时会要求确认替换。
 - **从安卓迁出**　点「设置 → 导出存档」，在系统选择器指定保存位置。网页版可以再从「征战存档」导入。大小限制为 8 MB，仅限单人。联机进度保存在服务器。
@@ -20,8 +21,8 @@
 包名为 `com.shanhe.liezhen`。正式签名证书的 SHA-256 在 [RELEASE_CERT_SHA256](../android/RELEASE_CERT_SHA256)。每个安装包有独立的 .sha256 文件。在下载目录中将下列文件名改为实际版本。
 
 ```sh
-sha256sum -c shanhe-liezhen-v2.7.0.apk.sha256
-apksigner verify --verbose --print-certs shanhe-liezhen-v2.7.0.apk
+sha256sum -c shanhe-liezhen-v2.8.0.apk.sha256
+apksigner verify --verbose --print-certs shanhe-liezhen-v2.8.0.apk
 ```
 
 ## 从源代码构建
@@ -57,7 +58,8 @@ adb shell am start -S -W -n com.shanhe.liezhen.qa/com.shanhe.liezhen.GameActivit
 pid=$(adb shell pidof com.shanhe.liezhen.qa | tr -d '\r')
 adb forward tcp:19431 "localabstract:webview_devtools_remote_$pid"
 npm run test:android
+npm run test:android:entrance
 adb forward --remove tcp:19431
 ```
 
-需要把示例中的模拟器序列号换成本次启动的设备，首次安装后点掉系统全屏提示。测试只接受 QA 包的调试端口和测试地址，使用新建的临时账号验证注册、跨端约战、开战、十连及重进。
+需要把示例中的模拟器序列号换成本次启动的设备，首次安装后点掉系统全屏提示。测试只接受 QA 包的调试端口和测试地址，使用新建的临时账号验证注册、跨端约战、开战、十连及重进。演出检查会重新建立 QA 包内的临时单人存档，核对真实绘制、转近景、重播、十连多五星与重进。

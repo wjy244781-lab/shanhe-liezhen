@@ -1,3 +1,4 @@
+import { allTen } from './draw-helpers.mjs'
 import { createWorld, advance } from '../src/engine/world.ts'
 import { duels } from './duel.ts'
 import { frontier as plan } from '../src/engine/expansion.ts'
@@ -94,6 +95,52 @@ async function snap(p, n) {
   )
   if (overflow.length) failures.push('Horizontal overflow ' + n + ' ' + JSON.stringify(overflow))
 }
+// Reordering the vanguard can turn a close first encounter into a defeat.
+// Check the loss path before spending another order and choosing a strategy.
+async function finishOpening(p) {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    await shown(p, '.finalBanner').waitFor()
+    const state = (await save(p)).players.lord
+    if (state.stage === 1) {
+      assert.equal(state.treasures.length, 1)
+      assert.equal(state.reports[0].won, true)
+      return attempt
+    }
+    assert.equal(state.stage, 0)
+    assert.equal(state.treasures?.length ?? 0, 0)
+    assert.equal(state.reports[0].won, false)
+    assert.equal(state.reports[0].xp, 20)
+    assert.equal(await btn(p, '下一关').count(), 0)
+    await btn(p, '返回').click()
+    await btn(p, '战前军议').click()
+    await btn(p, '分粮壮行').click()
+    await btn(p, '采纳军议').click()
+    await shown(p, '.campaignDetail .gold').click()
+    await btn(p, '跳过').click()
+  }
+  assert.fail('桃园结义连续多次未过')
+}
+async function setback() {
+  const p = await open(390, 844)
+  const world = createWorld('lord', '东山客', Date.now(), 31, 'solo')
+  const player = world.players.lord
+  player.teams[0].ids = [3, 0, 2]
+  await p.evaluate((s) => localStorage.setItem('slz.local.1', JSON.stringify(s)), world)
+  await p.reload()
+  await btn(p, '继续征战').click()
+  await dock(p, 'story')
+  await shown(p, '.campaignDetail .gold').click()
+  await btn(p, '跳过').click()
+  assert.equal(await finishOpening(p), 1)
+  const final = (await save(p)).players.lord
+  assert.equal(final.reports[0].stratagem, 1)
+  assert.equal(final.orders, player.orders - 2)
+  assert.equal(final.teams[0].troops, player.teams[0].troops)
+  await btn(p, '下一关').click()
+  await shown(p, '.chapterName h2').filter({ hasText: '黄巾再起' }).waitFor()
+  await p.close()
+  console.log('首关失利后返回、军议重战与通关通过，核对两次耗令、失利经验、兵力与宝物')
+}
 async function stockSite() {
   const p = await open(1440, 900)
   await p.waitForTimeout(900)
@@ -149,7 +196,7 @@ async function stockSite() {
   await shown(p, '.drawer .heroCard').click()
   assert.equal((await save(p)).players.lord.selected, 6)
   await name(p, '招募十次').click()
-  await p.locator('.reveal:not(.single) .heroCard').nth(9).waitFor()
+  await allTen(p)
   await p.waitForTimeout(1220)
   assert.equal(await p.locator('.reveal .heroCard').count(), 10)
   await snap(p, '08-ten')
@@ -197,6 +244,7 @@ async function stockSite() {
   assert.equal(await p.locator('.statsGrid:not(.top)').count(), 6)
   await snap(p, '19-stats')
   await btn(p, '回战场').click()
+  await finishOpening(p)
   await btn(p, '下一关').click()
   await p.locator('.chapterName h2').filter({ hasText: '黄巾再起' }).waitFor()
   await snap(p, '20-next')
@@ -1079,6 +1127,7 @@ async function solar() {
     await btn(p, '采纳军议').click()
     await shown(p, '.campaignDetail .gold').click()
     await btn(p, '跳过').click()
+    await finishOpening(p)
     await shown(p, '.silkReward').waitFor()
     await snap(p, width + '-silk')
     await shown(p, '.silkReward').click()
@@ -1205,6 +1254,7 @@ async function treasures() {
     await btn(p, '采纳军议').click()
     await shown(p, '.campaignDetail .gold').click()
     await btn(p, '跳过').click()
+    await finishOpening(p)
     await shown(p, '.wonRelic').waitFor()
     await snap(p, width + '-spoils')
     const record = (await save(p)).players.lord
@@ -1427,11 +1477,12 @@ async function mobile(w, h) {
       await btn(p, '查看战绩').click()
       await snap(p, w + '-stats')
       await btn(p, '回战场').click()
+      await finishOpening(p)
       await btn(p, '下一关').click()
     }
     if (page === 'draw') {
       await name(p, '招募十次').click()
-      await p.locator('.reveal:not(.single) .heroCard').nth(9).waitFor()
+      await allTen(p)
       await p.waitForTimeout(1100)
       await snap(p, w + '-ten')
     }
@@ -1742,6 +1793,7 @@ try {
   service = await serverHarness()
   const cases = {
     solo: stockSite,
+    setback,
     archives,
     grids,
     rivals,

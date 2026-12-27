@@ -1,0 +1,563 @@
+.heroInfo .bigPortrait .legendEntry {
+  top: max(14px, 4%);
+  bottom: auto;
+  right: max(14px, 4%);
+  background: linear-gradient(135deg, #223538e8, #101e27ed);
+  color: #ffe4a3;
+  font-size: 14px;
+  gap: 6px;
+  min-height: 36px;
+  padding: 7px 15px;
+}
+.legendScene {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  isolation: isolate;
+  background: #101c2a;
+  color: #fff1ce;
+  text-shadow: 0 2px 6px #040a12;
+  --side: max(3.5vw, env(safe-area-inset-left), 16px);
+  --edge-y: max(3.5dvh, env(safe-area-inset-top), 13px);
+  --foot: max(6.1dvh, calc(env(safe-area-inset-bottom) + 12px));
+  --axis: 74.4%;
+  --title-size: min(8.2vw, 15dvh, 154px);
+  --ui: clamp(13px, 1.14vw, 18px);
+}
+.legendSky,
+.legendInk,
+.legendCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.legendSky {
+  background:
+    linear-gradient(180deg, #08132477, #19334426 56%, #0312197d),
+    url(./art/summit.webp) center/cover;
+}
+.legendInk {
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 46% 40%, transparent 37%, #03131d21 64%, #041019ae 100%),
+    linear-gradient(0deg, #03111994, transparent 18%, transparent 80%, #06122238);
+}
+.legendInk:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 37%, #03131963 57%, #06131dba 80%, #0b18238e);
+  opacity: 0;
+  transition: opacity 0.76s;
+}
+.legendScene.named .legendInk:before {
+  opacity: 1;
+}
+.legendCanvas {
+  display: block;
+  touch-action: none;
+  outline: none;
+}
+.legendScene.named canvas {
+  cursor: grab;
+}
+.legendScene.named canvas:active {
+  cursor: grabbing;
+}
+.legendScene[data-mode='art'] canvas {
+  visibility: hidden;
+}
+.legendScene .legendArt {
+  position: absolute;
+  left: 35%;
+  transform: translateX(-50%);
+  height: 100%;
+  width: min(76vw, 77dvh);
+  mask-image: linear-gradient(90deg, transparent, #000 21% 79%, transparent);
+  pointer-events: none;
+}
+.legendBar {
+  display: flex;
+  position: absolute;
+  top: var(--edge-y);
+  left: var(--side);
+  right: max(3.5vw, env(safe-area-inset-right), 16px);
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--ui);
+  pointer-events: none;
+  gap: 6px;
+}
+.legendSource {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  letter-spacing: 0.17em;
+  gap: 0.92em;
+  color: #ffedb6;
+}
+.legendSource i,
+.legendLoading i {
+  display: block;
+  width: 0.97em;
+  height: 0.97em;
+  transform: rotate(45deg);
+  border: 1px solid #eec077;
+  box-shadow:
+    0 0 8px #ffba3655,
+    inset 0 0 9px #f9aa3952;
+}
+.legendSource i:after,
+.legendLoading i:after {
+  content: '';
+  display: block;
+  margin: 22%;
+  width: 56%;
+  height: 56%;
+  background: #fff1a1;
+}
+.legendTools,
+.legendButtons {
+  display: flex;
+  gap: clamp(8px, 1.1vw, 22px);
+  align-items: center;
+  pointer-events: auto;
+}
+.legendTools button,
+.legendButtons button:not(.btn) {
+  min-height: 42px;
+  padding: 0.5em 0.95em;
+  display: inline-flex;
+  gap: 0.45em;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(#1a2c35ba, #0d1a24db);
+  border: 1px solid #c7aa746e;
+  box-shadow: inset 0 0 0 3px #08151c66;
+  color: #ffeabc;
+  transition: background 0.2s;
+  white-space: nowrap;
+}
+.legendTools button:hover,
+.legendButtons button:not(.btn):hover {
+  background: #345156;
+}
+.legendTools button[aria-label]:has(> svg:only-child),
+.legendButtons button:not(.btn) {
+  width: 42px;
+  padding: 0;
+}
+.legendTools svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+.legendTools .legendSkipAll {
+  background: linear-gradient(157deg, #816334e8, #422d1de6);
+  border-color: #ffe4a399;
+}
+.legendCaption {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  left: var(--axis);
+  top: 46.5%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  width: 45%;
+  gap: clamp(8px, 2.15dvh, 28px);
+  white-space: nowrap;
+}
+.legendHeading,
+.legendArtName {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.legendHeading {
+  gap: 0.86em;
+  color: #ffebc0;
+  letter-spacing: 0.2em;
+  font-size: clamp(15px, min(2vw, 2.55dvh), 28px);
+  animation: sealIn 0.58s 0.2s backwards;
+}
+.legendHeading span {
+  font: 1.22em var(--brush);
+  display: grid;
+  place-items: center;
+  padding: 0 0 0.08em 0.065em;
+  width: 1.44em;
+  height: 1.44em;
+  letter-spacing: normal;
+  background: linear-gradient(150deg, #b14327, #75291d);
+  border: 1px solid #ffde9c;
+  box-shadow:
+    inset 0 0 0 2px #8c2a23,
+    inset 0 0 0 3px #ffc076;
+  transform: rotate(-5deg);
+  color: #ffedbd;
+}
+.legendCaption h2 {
+  margin: -0.055em 0;
+  padding: 0.09em 0.11em 0.126em 0.184em;
+  font: 400 var(--title-size)/1.11 var(--brush);
+  color: #ffe1a4;
+  background: linear-gradient(169deg, #fffce4 15%, #ffe8ae 41%, #ebb96a 68%, #ffefac);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(1px 2px 0 #5b2718) drop-shadow(0 4px 12px #20080294);
+  letter-spacing: 0.08em;
+  animation: legendName 0.69s cubic-bezier(0.12, 0.77, 0.22, 1) backwards;
+}
+.legendCaption h2.length4 {
+  font-size: calc(var(--title-size) * 0.845);
+}
+.fiveSuns {
+  display: flex;
+  gap: 0.46em;
+  align-items: center;
+  justify-content: center;
+}
+.fiveSuns svg {
+  width: clamp(21px, min(2.86vw, 4.6dvh), 48px);
+  overflow: visible;
+  filter: drop-shadow(0 0 4px #ff9636a0);
+  animation: fiveShine 0.46s 0.23s backwards;
+}
+.fiveSuns svg:nth-child(2) {
+  animation-delay: 0.335s;
+}
+.fiveSuns svg:nth-child(3) {
+  animation-delay: 0.44s;
+}
+.fiveSuns svg:nth-child(4) {
+  animation-delay: 0.545s;
+}
+.fiveSuns svg:nth-child(5) {
+  animation-delay: 0.65s;
+}
+.legendArtName {
+  gap: 1em;
+  letter-spacing: 0.21em;
+  font: 400 clamp(20px, min(2.9vw, 4.4dvh), 42px) var(--brush);
+  animation: sealIn 0.44s 0.69s backwards;
+}
+.legendArtName i {
+  position: relative;
+  width: clamp(26px, 4.83vw, 82px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ffe7ab);
+}
+.legendArtName i:after {
+  position: absolute;
+  content: '';
+  right: 0;
+  top: -0.104em;
+  width: 0.208em;
+  height: 0.208em;
+  background: #ffdf96;
+  transform: rotate(45deg);
+}
+.legendArtName i:last-child {
+  transform: rotate(180deg);
+}
+.legendGain {
+  font-size: var(--ui);
+  letter-spacing: 0.138em;
+  color: #fff0b6;
+  padding: 0.42em 2.24em;
+  background: linear-gradient(90deg, transparent, #41281ec7 33% 67%, transparent);
+  animation: sealIn 0.6s 0.842s backwards;
+}
+.legendGain.first {
+  background: linear-gradient(90deg, transparent, #7b2c23d9 33% 67%, transparent);
+}
+.legendHands {
+  position: absolute;
+  bottom: var(--foot);
+  left: var(--axis);
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: clamp(9px, 1.6dvh, 22px);
+  animation: sealIn 0.37s 0.237s backwards;
+}
+.legendHands .btn {
+  font-size: var(--ui);
+  min-height: clamp(41px, 6.1dvh, 60px);
+  padding-inline: clamp(15px, 1.99vw, 45px);
+}
+.legendHands .gold {
+  min-width: clamp(110px, 11vw, 198px);
+}
+.legendTouch {
+  font-size: clamp(11px, 1vw, 16px);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  letter-spacing: 0.14em;
+  color: #f4e8d0;
+}
+.legendScene.minimal .legendSource,
+.legendScene.minimal .legendHands,
+.legendScene.minimal .legendCaption,
+.legendScene.minimal .legendTools button:not([aria-label='显示界面']) {
+  display: none;
+}
+.legendScene.minimal .legendBar {
+  justify-content: flex-end;
+}
+.legendScene.minimal .legendInk:before {
+  opacity: 0;
+}
+.legendScene.minimal .legendBar button {
+  opacity: 0.6;
+}
+.legendLoading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 27px;
+  background: radial-gradient(ellipse at center, #66442547, #040e1d94);
+  pointer-events: none;
+}
+.legendLoading i {
+  width: 35px;
+  height: 35px;
+  animation: astral 1.65s linear infinite;
+}
+.legendLoading span {
+  font: 28px var(--brush);
+  color: #ffedbd;
+}
+@keyframes astral {
+  from {
+    transform: rotate(45deg);
+  }
+  to {
+    transform: rotate(225deg);
+  }
+}
+@keyframes sealIn {
+  from {
+    opacity: 0;
+    transform: translateY(13px);
+  }
+}
+@keyframes fiveShine {
+  from {
+    transform: translateY(-26px) scale(1.64);
+    opacity: 0;
+  }
+  65% {
+    filter: drop-shadow(0 0 12px #ffce6b) brightness(1.85);
+  }
+}
+@keyframes legendName {
+  from {
+    transform: translateX(54px) scale(1.18);
+    filter: blur(11px);
+    opacity: 0;
+  }
+}
+@media (max-aspect-ratio: 21/20) {
+  .legendScene {
+    --axis: 50%;
+    --title-size: clamp(40px, min(15vw, 8.14dvh), 96px);
+    --foot: max(3.42dvh, env(safe-area-inset-bottom), 15px);
+  }
+  .legendCaption {
+    width: 100%;
+    top: auto;
+    bottom: calc(var(--foot) + min(11.29dvh, 109px));
+    transform: translateX(-50%);
+    gap: clamp(6px, 1.34dvh, 19px);
+  }
+  .legendHeading {
+    font-size: clamp(13px, 2.57vw, 21px);
+    gap: 0.61em;
+  }
+  .legendInk:before {
+    background: linear-gradient(0deg, #07131afa 4%, #0a1722d0 33%, transparent 60%);
+  }
+  .fiveSuns svg {
+    width: clamp(19px, 3.19dvh, 35px);
+  }
+  .legendArtName {
+    font-size: clamp(22px, 3.72dvh, 34px);
+  }
+  .legendScene .legendArt {
+    width: 100%;
+    left: 50%;
+    mask-image: none;
+  }
+  .legendScene:has(.legendSkipAll) .legendCaption {
+    bottom: 9%;
+  }
+  .legendTools button span {
+    display: none;
+  }
+  .legendTools button:has(span) {
+    width: 42px;
+    padding: 0;
+  }
+}
+@media (max-width: 600px) {
+  .legendScene {
+    --ui: 13px;
+  }
+  .legendBar {
+    font-size: 12px;
+  }
+  .legendSource {
+    letter-spacing: 0;
+    gap: 8px;
+  }
+  .legendTools,
+  .legendButtons {
+    gap: 6px;
+  }
+  .legendTools button {
+    padding: 0.49em 0.75em;
+    min-height: 37px;
+  }
+  .legendTools button:has(svg) {
+    min-width: 36px;
+  }
+  .legendTools button span {
+    display: none;
+  }
+  .legendTools button:has(span),
+  .legendTools button[aria-label]:has(> svg:only-child) {
+    width: 36px;
+    padding: 0;
+  }
+  .legendHands .btn {
+    min-height: 42px;
+    padding-inline: 14px;
+    gap: 5px;
+  }
+  .legendHands .gold {
+    min-width: 99px;
+  }
+  .legendTouch {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .legendBar svg {
+    width: 17px;
+    height: 17px;
+  }
+  .legendGain {
+    padding: 0.35em 1.59em;
+  }
+  .reveal:has(.grade5) > .row {
+    gap: 6px;
+  }
+  .reveal:has(.grade5) > .row .btn {
+    font-size: 12px;
+    letter-spacing: 0;
+    padding-inline: 9px;
+    gap: 4px;
+  }
+}
+@media (max-height: 620px) and (min-aspect-ratio: 21/20) {
+  .legendScene {
+    --ui: 13px;
+    --axis: 74%;
+    --title-size: min(8vw, 14dvh);
+    --foot: 4.9dvh;
+  }
+  .legendBar {
+    top: 11px;
+  }
+  .legendTools button {
+    min-height: 34px;
+    padding: 0.39em 0.7em;
+  }
+  .legendTools button[aria-label]:has(> svg:only-child) {
+    width: 34px;
+  }
+  .legendTools,
+  .legendButtons {
+    gap: 6px;
+  }
+  .legendCaption {
+    gap: 1.7dvh;
+    top: 48.5%;
+  }
+  .legendHeading {
+    font-size: 13px;
+  }
+  .legendArtName {
+    font-size: 22px;
+  }
+  .fiveSuns svg {
+    width: min(2.97vw, 5.6dvh);
+  }
+  .legendHands .btn {
+    min-height: 36px;
+    font-size: 12px;
+    gap: 4px;
+    padding: 7px 11px;
+  }
+  .legendTouch {
+    display: none;
+  }
+  .legendHands .gold {
+    min-width: 79px;
+  }
+  .legendGain {
+    padding: 0.16em 1em;
+    font-size: 12px;
+  }
+  .legendButtons button:not(.btn) {
+    width: 37px;
+    min-height: 36px;
+  }
+}
+@media (max-height: 640px) and (max-aspect-ratio: 21/20) {
+  .legendCaption {
+    bottom: calc(var(--foot) + 68px);
+  }
+  .legendTouch {
+    display: none;
+  }
+  .legendHands .btn {
+    min-height: 38px;
+  }
+  .legendGain {
+    font-size: 12px;
+  }
+}
+@media (max-width: 370px) {
+  .legendScene {
+    --side: 10px;
+    --ui: 12px;
+  }
+  .legendBar {
+    right: 10px;
+    font-size: 11px;
+  }
+  .legendTools button {
+    padding: 0.48em 0.55em;
+  }
+  .legendTools {
+    gap: 4px;
+  }
+  .legendHands .btn {
+    padding-inline: 10px;
+  }
+  .reveal:has(.grade5) > .row .btn {
+    padding-inline: 7px;
+  }
+}

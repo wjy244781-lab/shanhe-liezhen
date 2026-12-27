@@ -7,7 +7,7 @@ const hash = (b) => createHash('sha256').update(b).digest('hex')
 // Enumerate only public, static game files. Never derive the list from user requests.
 export async function buildOffline(root, version) {
   const allowed =
-    /^(?:index\.html|app\.(?:js|css)|crest\.svg|manifest\.webmanifest|icons\/[\w-]+\.png|art\/[\w-]+\.webp|fonts\/[\w.-]+\.woff2?|music\/[\w-]+\.mp3)$/
+    /^(?:index\.html|summon\.js|app\.(?:js|css)|crest\.svg|manifest\.webmanifest|icons\/[\w-]+\.png|art\/[\w-]+\.webp|fonts\/[\w.-]+\.woff2?|music\/[\w-]+\.mp3)$/
   const paths = (await readdir(root, { recursive: true }))
     .map((s) => s.split(sep).join('/'))
     .filter((p) => allowed.test(p))

@@ -23,6 +23,35 @@ export const preferences = (): Prefs => ({
 const clampVolume = (n: number) => (Number.isFinite(n) ? Math.max(0, Math.min(1, n / 100)) : 0.52)
 class Mixer {
   private music = [new Audio('./music/valley.mp3'), new Audio('./music/war.mp3')]
+  private cue?: HTMLAudioElement
+  private cuePlaying = false
+  prepareCue() {
+    if (this.cue || !this.options.sfx) return
+    this.cue = new Audio('./music/constellation.mp3')
+    this.cue.preload = 'auto'
+  }
+  startCue() {
+    this.prepareCue()
+    if (!this.options.sfx || !this.cue || document.hidden) return
+    this.cuePlaying = true
+    this.cue.volume = clampVolume(this.options.volume)
+    this.cue.currentTime = 0
+    this.levels()
+    void this.cue.play().catch(() => {})
+  }
+  pauseCue() {
+    this.cue?.pause()
+  }
+  resumeCue(elapsed: number) {
+    if (!this.cuePlaying || !this.options.sfx || !this.cue || document.hidden || elapsed >= 5.62) return
+    this.cue.currentTime = elapsed
+    void this.cue.play().catch(() => {})
+  }
+  stopCue() {
+    this.pauseCue()
+    this.cuePlaying = false
+    this.levels()
+  }
   private scene = 0
   private mix = 0
   private frame = 0
@@ -45,13 +74,14 @@ class Mixer {
     })
   }
   private levels() {
-    const gain = clampVolume(this.options.volume)
+    const gain = clampVolume(this.options.volume) * (this.cuePlaying ? 0.437 : 1)
     this.music[0].volume = Math.cos(this.mix * Math.PI * 0.5) * gain
     this.music[1].volume = Math.sin(this.mix * Math.PI * 0.5) * gain
   }
   private silence() {
     cancelAnimationFrame(this.frame)
     this.music.forEach((track) => track.pause())
+    this.pauseCue()
     this.mix = this.scene
     this.levels()
   }

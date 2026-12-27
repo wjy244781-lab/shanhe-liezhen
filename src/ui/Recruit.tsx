@@ -6,7 +6,7 @@ import { volumeStatus, volumes, volumeGifts } from '../engine/albums'
 import { eventOf, prizes, riverGoals, riverScore } from '../engine/river'
 import { missing, items, dailyGift, stageReward, stageNames } from '../engine/economy'
 import { type ResultCard } from '../engine/types'
-import { sound } from '../sound'
+import { Entrance, warmStage } from './Entrance'
 import {
   Btn,
   IconBtn,
@@ -64,7 +64,6 @@ function useDraw(pool: number, clan: Clan, again = false) {
     async function go() {
       const r = await send({ type: 'draw', n, banner, clan }, true)
       if (!r?.draw) return
-      sound.fx(r.draw.some((v) => heroes[v.id].rarity === 5) ? 'rare' : 'scroll')
       open('cards', { data: { pulls: r.draw, pool, clan } }, again)
     }
     if (cost.jade && n === 10)
@@ -82,6 +81,7 @@ function useDraw(pool: number, clan: Clan, again = false) {
   return { draw, one: drawCost(p, banner, 1, now), ten: drawCost(p, banner, 10, now) }
 }
 export function Recruit() {
+  useEffect(warmStage, [])
   const { p, now, page, send, open } = useGame()
   const [pool, select] = useState(page?.id ?? 0),
     [clan, change] = useState<Clan>('蜀'),
@@ -205,55 +205,72 @@ export function Results() {
   const { page, p, open, back, settings } = useGame()
   const { pulls, pool, clan } = page!.data as Reveal
   const { draw, one, ten } = useDraw(pool, clan, true)
-  const spotlight = pulls.find((r) => heroes[r.id].rarity === 5)
-  const [show, set] = useState(!!spotlight && pulls.length > 1 && settings.motion)
-  const [skip, all] = useState(!settings.motion)
-  useEffect(() => {
-    if (show) {
-      const timer = setTimeout(() => set(false), 1850)
-      return () => clearTimeout(timer)
-    }
-  }, [show])
-  const cards = show ? [spotlight!] : pulls
+  const stars = pulls.filter((r) => heroes[r.id].rarity === 5)
+  const [index, setIndex] = useState(0)
+  const current = stars[index]
+  const single = pulls.length === 1
+  if (current && single) {
+    return (
+      <Entrance
+        id={current.id}
+        record={current}
+        actions={
+          <div className="legendButtons">
+            <Btn onClick={back}>收下</Btn>
+            <Btn onClick={() => open('hero', { id: current.id })}>详情</Btn>
+            <Btn primary onClick={() => draw(1)}>
+              再招一次
+              <CostLine cost={one} />
+            </Btn>
+          </div>
+        }
+      />
+    )
+  }
+  if (current) {
+    return (
+      <Entrance
+        key={index}
+        id={current.id}
+        record={current}
+        number={index + 1}
+        count={stars.length}
+        onNext={() => setIndex(index + 1)}
+        onAll={() => setIndex(stars.length)}
+      />
+    )
+  }
   return (
     <Panel title="招贤入府" sub={packs[pool]} head={<CurrencyHead />} wide className="results">
       <div className="recruitScene" />
       <Embers />
-      <div className={'reveal ' + (show || pulls.length === 1 ? 'single ' : '') + (skip ? 'instant' : '')}>
-        <h2>{show ? '名将来投' : pulls.length > 1 ? '群英荟萃' : heroes[cards[0].id].name + ' · 入府'}</h2>
-        <div className="pullList" key={String(show)}>
-          {cards.map(({ id, fresh }, i) => (
+      <div
+        className={
+          'reveal ' + (single ? 'single ' : '') + (!settings.motion || stars.length ? 'instant' : '')
+        }
+      >
+        <h2>{single ? heroes[pulls[0].id].name + ' · 入府' : '群英荟萃'}</h2>
+        <div className="pullList">
+          {pulls.map(({ id, fresh }, i) => (
             <Card
               key={i}
               id={id}
               officer={p.roster[id]}
               delay={i * 78}
               extra={<span className={'cardFlag ' + (fresh ? 'new' : '')}>{fresh ? '初遇' : '信物 +1'}</span>}
-              onClick={() => (show ? set(false) : open('hero', { id }))}
+              onClick={() => open('hero', { id })}
             />
           ))}
         </div>
-        {show ? (
-          <Btn
-            onClick={() => {
-              set(false)
-              all(true)
-            }}
-          >
-            查看全部
+        <small>点击武将查看详情 · 重复武将转为同名信物与功勋</small>
+        <div className="row center">
+          {stars.length > 0 && <Btn onClick={() => setIndex(0)}>回看五星</Btn>}
+          <Btn onClick={back}>收下</Btn>
+          <Btn primary onClick={() => draw(pulls.length)}>
+            再招{single ? '一次' : '十次'}
+            <CostLine cost={single ? one : ten} />
           </Btn>
-        ) : (
-          <>
-            <small>点击武将查看详情 · 重复武将转为同名信物与功勋</small>
-            <div className="row center">
-              <Btn onClick={back}>收下</Btn>
-              <Btn primary onClick={() => draw(pulls.length)}>
-                再招{pulls.length === 1 ? '一次' : '十次'}
-                <CostLine cost={pulls.length === 1 ? one : ten} />
-              </Btn>
-            </div>
-          </>
-        )}
+        </div>
       </div>
     </Panel>
   )
@@ -264,7 +281,7 @@ export function DrawHistory() {
     <Panel title="招募记录" sub="最近 200 次">
       <div className="plainList">
         {p.draws.map((r, i) => (
-          <button key={i} onClick={() => open('hero', { id: r.id })}>
+          <button key={i} onClick={() => open(heroes[r.id].rarity === 5 ? 'summon' : 'hero', { id: r.id })}>
             <Avatar id={r.id} size={44} />
             <div>
               <b>{heroes[r.id].name}</b>
@@ -272,7 +289,7 @@ export function DrawHistory() {
             </div>
             <Tag accent={r.fresh}>{r.fresh ? '初遇' : '信物'}</Tag>
             <div className="stretch" />
-            <small>{r.banner}</small>
+            <small>{heroes[r.id].rarity === 5 ? '重温登场' : r.banner}</small>
             <small>{showClock(r.time)}</small>
           </button>
         ))}

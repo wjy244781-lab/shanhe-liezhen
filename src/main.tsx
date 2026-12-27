@@ -26,6 +26,8 @@ import './styles/accord.css'
 import './styles/diptych.css'
 import './styles/orders.css'
 import './styles/drill.css'
+import './styles/summon.css'
+import { Exhibition } from './ui/Entrance'
 import { DrillYard, Spar } from './ui/Drill'
 import { mustering } from './engine/accord'
 import { Pavilion } from './ui/Pavilion'
@@ -83,6 +85,8 @@ function ScreenView({ page }: { page: Screen }) {
       return <DrawRules />
     case 'drawlog':
       return <DrawHistory />
+    case 'summon':
+      return <Exhibition />
     case 'cards':
       return <Results />
     case 'shop':
@@ -281,6 +285,16 @@ function App() {
             e.preventDefault()
             els[e.shiftKey ? els.length - 1 : 0].focus()
           }
+        }
+      }
+      if (e.key === 'Escape' && !prompt) {
+        const skip = Array.from(document.querySelectorAll<HTMLButtonElement>('.legendSkipAll')).find(
+          (b) => b.getClientRects().length,
+        )
+        if (skip) {
+          e.preventDefault()
+          skip.click()
+          return
         }
       }
       if (e.key === 'Escape') {

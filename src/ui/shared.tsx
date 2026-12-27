@@ -32,6 +32,7 @@ export type Page =
   | 'drawlog'
   | 'drawinfo'
   | 'cards'
+  | 'summon'
   | 'team'
   | 'edit'
   | 'march'

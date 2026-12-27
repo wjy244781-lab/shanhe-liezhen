@@ -7,7 +7,7 @@ import { useState, useLayoutEffect, useMemo, useRef } from 'react'
 import { Albums } from './Albums'
 import { Diptych } from './Diptych'
 import { backs, costumeNames, costumeSeries, pastSkillNames } from '../engine/roster'
-import { ArrowDown, ArrowUp, Check, GalleryHorizontal, Plus, Search, Shirt, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Check, GalleryHorizontal, Play, Plus, Search, Shirt, X } from 'lucide-react'
 import { heroes, arts, armEdge, arms, clans, bonds, links, techniques, type Hero } from '../engine/roster'
 import {
   newOfficer,
@@ -280,6 +280,12 @@ export function HeroInfo() {
           <h2>{h.name}</h2>
           <Stars n={h.rarity} />
         </div>
+        {h.rarity === 5 && (
+          <Btn className="legendEntry" onClick={() => open('summon', { id })}>
+            <Play size={16} fill="currentColor" />
+            登场
+          </Btn>
+        )}
         <Btn onClick={() => open('outfit', { id })}>
           <Shirt size={17} />
           衣装

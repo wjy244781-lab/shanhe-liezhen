@@ -1,3 +1,4 @@
+import { allTen } from './draw-helpers.mjs'
 import { chromium } from 'playwright-core'
 import { existsSync } from 'node:fs'
 import { cp, mkdtemp, rm, readFile, writeFile, mkdir } from 'node:fs/promises'
@@ -62,7 +63,13 @@ try {
   browser = await chromium.launch({
     executablePath: browserPath,
     headless: true,
-    args: ['--disable-dev-shm-usage', '--no-sandbox', '--no-proxy-server'],
+    args: [
+      '--disable-dev-shm-usage',
+      '--no-sandbox',
+      '--no-proxy-server',
+      '--enable-unsafe-swiftshader',
+      '--use-angle=swiftshader',
+    ],
   })
   p = await view(390, 844)
   const manifest = await p.evaluate(async () =>
@@ -112,6 +119,7 @@ try {
   assert.deepEqual(paths, Object.keys(info.assets).sort())
   assert.ok(!paths.some((n) => n.includes('api/') || n.includes('sqlite') || n.includes('login')))
   assert.ok(paths.includes('art/skin45.webp') && paths.includes('music/war.mp3') && paths.includes('app.js'))
+  assert.ok(['art/summit.webp', 'music/constellation.mp3', 'summon.js'].every((k) => paths.includes(k)))
   console.log('已核对安装清单、按需下载与取消、等长损坏文件拒收、' + paths.length + ' 份静态文件与 API 隔离')
   await p.setViewportSize({ width: 820, height: 390 })
   await picture('820-ready')
@@ -209,8 +217,16 @@ try {
   await click('继续征战')
   await p.locator('.board').waitFor()
   await p.locator('.dockBtn.draw:visible').first().click()
+  await p.locator('.bannerHero').first().click()
+  await click('登场')
+  await p.locator('.legendScene[data-mode=enter]').waitFor()
+  await click('跳过')
+  await p.locator('.legendScene[data-mode=still]').waitFor()
+  assert.ok(await p.locator('.legendCanvas').evaluate((el) => !!el.getContext('webgl2')))
+  await p.keyboard.press('Escape')
+  await p.keyboard.press('Escape')
   await p.getByText('招募十次', { exact: true }).first().click()
-  await p.locator('.reveal:not(.single) .heroCard').nth(9).waitFor()
+  await allTen(p)
   assert.equal(await p.locator('.reveal .heroCard').count(), 10)
   await p.waitForTimeout(1200)
   await p.screenshot({ path: join(screens, '390-offline-ten.jpg'), quality: 92 })

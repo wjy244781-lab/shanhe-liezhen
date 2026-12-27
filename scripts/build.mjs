@@ -4,7 +4,26 @@ import { mkdir, readFile, writeFile, cp } from 'node:fs/promises'
 import { resolve } from 'node:path'
 const out = resolve('dist/web')
 await mkdir(out, { recursive: true })
-await cp('public', out, { recursive: true, force: true })
+// Keep the four UV maps in the on-demand renderer. Data URLs work on
+// file:// as well as HTTP, WebView and the offline cache without tainting WebGL.
+await cp('public', out, {
+  recursive: true,
+  force: true,
+  filter: (path) => !/(mithril|visage-[abc])\.webp$/.test(path),
+})
+await build({
+  entryPoints: ['src/summon/stage.ts'],
+  bundle: true,
+  platform: 'browser',
+  format: 'iife',
+  globalName: 'ShanheStage',
+  target: ['es2022', 'chrome110', 'safari16.4'],
+  minify: true,
+  legalComments: 'inline',
+  charset: 'utf8',
+  loader: { '.webp': 'dataurl' },
+  outfile: out + '/summon.js',
+})
 await build({
   entryPoints: ['src/main.tsx'],
   bundle: true,
@@ -39,7 +58,7 @@ for (const family of ['ma-shan-zheng', 'noto-serif-sc']) {
 }
 console.log('Web client → dist/web/index.html  ·  multiplayer → dist/server.mjs')
 const licenses = await Promise.all(
-  ['react', 'react-dom', 'scheduler', 'lucide-react'].map(
+  ['react', 'react-dom', 'scheduler', 'lucide-react', 'three'].map(
     async (pkg) => pkg + '\n\n' + (await readFile('node_modules/' + pkg + '/LICENSE', 'utf8')),
   ),
 )

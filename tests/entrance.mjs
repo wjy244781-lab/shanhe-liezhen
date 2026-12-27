@@ -1,0 +1,243 @@
+import { chromium } from 'playwright-core'
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { serverHarness } from './server-harness.mjs'
+import { pools, heroes } from '../src/engine/roster.ts'
+import { drawPreset } from './draw-helpers.mjs'
+const out = resolve('.local/cinema')
+await mkdir(out, { recursive: true })
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
+  args: ['--no-sandbox', '--disable-dev-shm-usage', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
+})
+let service
+const failures = []
+const opts = process.argv.slice(2)
+const run = (k) => !opts.length || opts.includes(k)
+const btn = (p, name) => p.getByRole('button', { name, exact: true }).filter({ visible: true }).first()
+async function open(width, height, mode = 'normal', web = false) {
+  const p = await browser.newPage({
+    viewport: { width, height },
+    hasTouch: width < 900,
+    isMobile: width < 900,
+    reducedMotion: mode === 'calm' ? 'reduce' : 'no-preference',
+    locale: 'zh-CN',
+  })
+  p.setDefaultTimeout(18000)
+  p.on('pageerror', (e) => failures.push(e.toString()))
+  p.on('console', (e) => {
+    if (e.type() === 'error') failures.push(e.text().slice(-320))
+  })
+  if (mode === 'fallback')
+    await p.addInitScript(() => {
+      Object.defineProperty(window, 'WebGL2RenderingContext', { value: undefined })
+    })
+  if (!web) await p.context().setOffline(true)
+  await p.goto(web ? service.url : pathToFileURL(resolve('dist/web/index.html')).href)
+  await btn(p, '单人征战').click()
+  await p.locator('.board').waitFor()
+  await p.locator('.dockBtn.draw:visible').first().click()
+  await p.locator('.drawBtns').waitFor()
+  return p
+}
+const data = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('slz.local.1')).players.lord)
+async function ready(p, id, mode = 'still') {
+  const s = p.locator('.legendScene:visible')
+  await s.waitFor()
+  await s
+    .locator('..')
+    .locator('.legendScene[data-mode="' + mode + '"]')
+    .waitFor()
+  assert.equal(await s.getAttribute('data-actor'), String(id))
+  assert.equal((await s.locator('h2').textContent()).trim(), heroes[id].name)
+  assert.equal(await s.locator('.fiveSuns svg').count(), 5)
+  assert.equal(await s.locator('.heroCard').count(), 0)
+  assert.equal(await s.locator('.legendArtName').innerText(), heroes[id].skill)
+  if (mode === 'still') {
+    assert.equal(
+      await s.locator('canvas').evaluate((c) => !!c.getContext('webgl2')?.getParameter(0x1f02)),
+      true,
+    )
+  }
+}
+async function snap(p, name, delay = 300) {
+  await p.waitForTimeout(delay)
+  await p.screenshot({ path: resolve(out, name + '.jpg'), quality: 93 })
+  const bad = await p.evaluate(() => {
+    const box = (s) => s.getBoundingClientRect()
+    const all = Array.from(
+      document.querySelectorAll(
+        '.legendBar button,.legendHands button,.legendCaption>*,.legendSource,.reveal button',
+      ),
+    ).filter((v) => v.getClientRects().length)
+    const bad = all.filter((v) => {
+      const b = box(v)
+      return (
+        (v.matches('.legendBar button') && v.scrollWidth > v.clientWidth + 2) ||
+        b.x < -2 ||
+        b.right > innerWidth + 2 ||
+        b.y < -2 ||
+        b.bottom > innerHeight + 2
+      )
+    })
+    for (const b of all.filter((item) => item.matches('button'))) {
+      const r = box(b)
+      if (!b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) bad.push(b)
+    }
+    return bad.map((b) => b.outerHTML.slice(0, 105))
+  })
+  assert.deepEqual(bad, [], name + ' ' + bad.join(' '))
+}
+async function single() {
+  const p = await open(1440, 900, 'normal', true)
+  await drawPreset(p, [0], pools[2])
+  await ready(p, 0)
+  await snap(p, 'web-release')
+  const first = await data(p)
+  assert.equal(first.draws.length, 1)
+  await btn(p, '近观').click()
+  const x = await p.locator('.legendCanvas').boundingBox()
+  await p.mouse.move(0.3 * x.width, x.height / 2)
+  await p.mouse.down()
+  await p.mouse.move(0.2 * x.width, x.height * 0.51, { steps: 6 })
+  await p.mouse.up()
+  await snap(p, 'web-orbit', 570)
+  await btn(p, '隐藏界面').click()
+  await snap(p, 'web-clean', 710)
+  await btn(p, '显示界面').click()
+  await btn(p, '重播').click()
+  await p.locator('.legendScene[data-mode=enter]').waitFor()
+  await btn(p, '跳过').click()
+  await ready(p, 0)
+  assert.deepEqual((await data(p)).draws, first.draws)
+  await btn(p, '详情').click()
+  await btn(p, '登场').click()
+  await ready(p, 0)
+  await btn(p, '下一位').click()
+  await ready(p, 1)
+  await snap(p, 'web-brother')
+  await btn(p, '上一位').click()
+  await ready(p, 0)
+  await p.keyboard.press('Escape')
+  await btn(p, '返回').click()
+  await btn(p, '收下').click()
+  await drawPreset(p, [0], pools[2])
+  await ready(p, 0)
+  const next = await data(p)
+  assert.equal(next.draws.length, 2)
+  assert.equal(next.roster[0].copies, first.roster[0].copies + 1)
+  assert.equal(next.stock.badge, first.stock.badge + 3)
+  assert.match(await p.locator('.legendGain').innerText(), /信物 \+1.*功勋 \+3/)
+  await btn(p, '收下').click()
+  await btn(p, '招募记录').click()
+  await p.getByText('重温登场', { exact: true }).first().click()
+  await ready(p, 0)
+  await p.reload()
+  await btn(p, '继续征战').click()
+  assert.deepEqual((await data(p)).draws, next.draws)
+  console.log('✓ 网页单抽、定格转身、近观、隐藏界面、重播、图鉴相邻人物、重复信物、记录和重载')
+  await p.close()
+}
+async function batch() {
+  const p = await open(390, 844)
+  const sequence = [3, null, 2, 2, null, null, null, 6, null, null]
+  await drawPreset(p, sequence, pools[2])
+  await ready(p, 3)
+  await p.evaluate(() => window.dispatchEvent(new Event('shanhe:sleep')))
+  await p.waitForTimeout(2250)
+  assert.equal(await p.locator('.legendScene').getAttribute('data-actor'), '3')
+  await p.evaluate(() => window.dispatchEvent(new Event('shanhe:wake')))
+  await snap(p, 'ten-phone', 410)
+  await p.locator('.legendScene[data-actor="2"]').waitFor()
+  await btn(p, '跳过此将').click()
+  await ready(p, 2)
+  assert.match(await p.locator('.legendGain').textContent(), /信物/)
+  await btn(p, '全部跳过').click()
+  await p.locator('.pullList .heroCard').nth(9).waitFor()
+  await snap(p, 'ten-all')
+  const start = await data(p)
+  assert.equal(start.draws.length, 10)
+  assert.deepEqual(
+    start.draws
+      .slice()
+      .reverse()
+      .map((r) => (heroes[r.id].rarity === 5 ? r.id : null)),
+    sequence,
+  )
+  assert.equal(await p.locator('.pullList .grade5').count(), 4)
+  await btn(p, '回看五星').click()
+  await p.keyboard.press('Escape')
+  await btn(p, '回看五星').click()
+  await btn(p, '全部跳过').click()
+  await btn(p, '收下').click()
+  assert.deepEqual((await data(p)).draws, start.draws)
+  await drawPreset(p, [null], pools[2])
+  await p.locator('.reveal.single .grade3').waitFor()
+  assert.equal(await p.locator('.legendScene').count(), 0)
+  console.log(
+    '✓ 断网十连中四个五星按顺序登场，自动下一位、跳过此将、跳过全部、返回键和回看无重复发奖，普通三星保留原显示',
+  )
+  await p.close()
+}
+async function phone() {
+  const p = await open(390, 844)
+  await drawPreset(p, [3], pools[2])
+  await ready(p, 3)
+  for (const [width, height] of [
+    [390, 844],
+    [820, 390],
+    [600, 336],
+    [568, 320],
+    [480, 320],
+    [320, 568],
+    [360, 760],
+    [768, 1024],
+    [960, 720],
+  ]) {
+    await p.setViewportSize({ width, height })
+    await snap(p, 'device-' + width, 410)
+  }
+  await p.setViewportSize({ width: 390, height: 844 })
+  await btn(p, '近观').click()
+  await snap(p, 'mobile-close', 740)
+  await p.close()
+  console.log('✓ 断网独立文件、九种宽高、横竖切换与手机近观')
+}
+async function alternative() {
+  for (const mode of ['calm', 'fallback', 'loss']) {
+    const p = await open(390, 844, mode)
+    await drawPreset(p, [599], pools[2])
+    if (mode === 'loss') {
+      await ready(p, 599)
+      await p
+        .locator('.legendCanvas')
+        .evaluate((e) => e.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext())
+    }
+    await ready(p, 599, mode === 'calm' ? 'still' : 'art')
+    await snap(p, 'mode-' + mode, 1100)
+    await btn(p, '收下').click()
+    assert.equal((await data(p)).draws.length, 1)
+    await p.close()
+  }
+  console.log('✓ 减少动态效果、无 WebGL、上下文丢失都保留单抽结果和操作')
+}
+try {
+  if (run('single')) {
+    service = await serverHarness()
+    await single()
+  }
+  if (run('batch')) await batch()
+  if (run('phone')) await phone()
+  if (run('other')) await alternative()
+  assert.deepEqual(failures, [])
+} catch (e) {
+  for (const c of browser.contexts())
+    for (const p of c.pages()) await p.screenshot({ path: resolve(out, 'failure.jpg') }).catch(() => {})
+  console.error(failures)
+  throw e
+} finally {
+  await browser.close()
+  await service?.close()
+}
