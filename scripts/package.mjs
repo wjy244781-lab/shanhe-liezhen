@@ -18,12 +18,21 @@ try {
   await cp('docs/ROSTER.md', join(path, 'ROSTER.md'))
   await cp('docs/PLAY.md', join(path, 'PLAY.md'))
   await cp('docs/OPERATIONS.md', join(path, 'OPERATIONS.md'))
+  await cp('android/RELEASE_CERT_SHA256', join(path, 'RELEASE_CERT_SHA256'))
+  await writeFile(
+    join(path, 'ANDROID.md'),
+    (await readFile('docs/ANDROID.md', 'utf8')).replace(
+      '../android/RELEASE_CERT_SHA256',
+      'RELEASE_CERT_SHA256',
+    ),
+  )
   await writeFile(
     join(path, 'START.txt'),
     '\uFEFF山河列阵  v' +
       version +
       '\r\n\r\n' +
       [
+        '安卓用户请单独下载同版本 APK，安装与迁移见 ANDROID.md。',
         '请先完整解压。单人游戏可直接在新版 Chrome 或 Edge 打开 web/index.html。',
         '进入后选择单人征战，按左侧任务提示出征。详细玩法见 PLAY.md。',
         '单人存档保存在当前浏览器内。升级、移动目录或清空浏览器前，请从设置中导出存档。',

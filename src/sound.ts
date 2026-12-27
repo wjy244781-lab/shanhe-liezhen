@@ -35,6 +35,10 @@ class Mixer {
       track.preload = 'none'
     }
     this.levels()
+    window.addEventListener('shanhe:sleep', () => this.silence())
+    window.addEventListener('shanhe:wake', () => {
+      if (this.started) this.resume()
+    })
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) this.silence()
       else if (this.started) this.resume()

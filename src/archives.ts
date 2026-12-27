@@ -1,3 +1,4 @@
+import { android, saveToDevice } from './android'
 import { validateSolo } from './engine/save'
 import type { World } from './engine/types'
 export const slots = [1, 2, 3] as const
@@ -92,10 +93,8 @@ export function saveSlot(i: Slot, w: World, overwriting = false) {
   return true
 }
 export function downloadSave(w: World) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(w)], { type: 'application/json' }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download =
+  const data = JSON.stringify(w)
+  const name =
     '山河列阵-' +
     w.lords.lord.name.replace(/[^\p{L}\p{N}_-]/gu, '_') +
     '-第' +
@@ -103,6 +102,11 @@ export function downloadSave(w: World) {
     '季-' +
     new Date().toISOString().slice(0, 10) +
     '.json'
+  if (android) return saveToDevice(name, data)
+  const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

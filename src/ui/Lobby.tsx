@@ -1,3 +1,5 @@
+import { warmMap } from './Arrival'
+import { android } from '../android'
 import { Offline } from './Offline'
 import { hasSave, activeSlot } from '../archives'
 import { Archives } from './Archives'
@@ -59,6 +61,7 @@ export function Lobby({
   const [archives, manage] = useState(false)
   const [region, choose] = useState('')
   const save = hasSave()
+  useEffect(warmMap, [])
   useEffect(() => {
     if (online && !filePlay)
       request<Account>('session')
@@ -117,7 +120,7 @@ export function Lobby({
           汉末 · 群雄篇
         </span>
         <div className="row">
-          {!filePlay && (
+          {!filePlay && !android && (
             <IconBtn className="round" title="离线资源" onClick={() => cache(true)}>
               <Download size={21} />
             </IconBtn>
@@ -171,13 +174,21 @@ export function Lobby({
       {resources && <Offline close={() => cache(false)} />}
       {archives && <Archives close={() => manage(false)} />}
       <footer className="lobbyFoot">
-        <span>山河列阵　V{version}</span>
+        <span>
+          山河列阵　{android ? '安卓 ' : ''}V{version}
+        </span>
         <span>虚拟充值 · 无真实支付</span>
       </footer>
       {help && (
         <Drawer title="游玩说明" close={() => guide(false)}>
           <div className="textBlock">
             <h3>单人征战</h3>
+            {android && (
+              <p>
+                本安装包内置单人模式和全部美术、音乐。进度存放在本机，卸载或清空应用数据前请先导出。可在「征战存档」导入网页版的
+                JSON 存档。
+              </p>
+            )}
             <p>
               默认从荆州起兵，也可在「征战存档」自选州郡。点击主城旁的田地，派第一军出征。占地获得持续产出，回城补兵后沿相邻领地推进。取得三座城关（含洛阳）并守住洛阳两分钟即可定鼎。
             </p>
@@ -220,6 +231,7 @@ export function Lobby({
           ) : !account.id ? (
             <form className="formBlock" onSubmit={submit}>
               <h3>{reg ? '新建账号' : '登录账号'}</h3>
+              {android && <span className="inviteSeed">山河列阵 · 河洛服 · 账号和战局与网页互通</span>}
               {invite && <span className="inviteSeed">好友邀请 · {invite}　登录后可加入</span>}
               <label>
                 账号

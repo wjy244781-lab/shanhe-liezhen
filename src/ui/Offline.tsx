@@ -1,3 +1,4 @@
+import { android } from '../android'
 import { useEffect, useRef, useState } from 'react'
 import { CheckCircle2, Download, Smartphone, RefreshCw, Trash2 } from 'lucide-react'
 import { Btn, Drawer } from './shared'
@@ -23,7 +24,7 @@ const inApp = () =>
 const available = () => !!installEvent && !inApp()
 const mib = (value: number) => (value / 1048576).toFixed(1) + ' MiB'
 const source = new URL('./offline.js', location.href).href
-if (location.protocol !== 'file:') {
+if (!android && location.protocol !== 'file:') {
   const manifest = document.createElement('link')
   manifest.rel = 'manifest'
   manifest.href = './manifest.webmanifest'

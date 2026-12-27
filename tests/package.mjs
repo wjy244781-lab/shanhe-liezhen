@@ -45,6 +45,17 @@ try {
   for (const book of ['PLAY.md', 'OPERATIONS.md', 'ROSTER.md']) {
     assert.equal(await readFile(join(dir, book), 'utf8'), await readFile(join('docs', book), 'utf8'))
   }
+  assert.equal(
+    await readFile(join(dir, 'RELEASE_CERT_SHA256'), 'utf8'),
+    await readFile('android/RELEASE_CERT_SHA256', 'utf8'),
+  )
+  assert.equal(
+    await readFile(join(dir, 'ANDROID.md'), 'utf8'),
+    (await readFile('docs/ANDROID.md', 'utf8')).replace(
+      '../android/RELEASE_CERT_SHA256',
+      'RELEASE_CERT_SHA256',
+    ),
+  )
   assert.ok((await stat(join(dir, 'start.sh'))).mode & 0o100)
   const executablePath = [
     process.env.CHROME_PATH,

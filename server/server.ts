@@ -1,6 +1,7 @@
 import { tiles, spawnOptions, startZone } from '../src/engine/map'
 import { version } from '../package.json'
-import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
+import type { IncomingMessage, ServerResponse } from 'node:http'
+import { encrypted, gameServer } from './transport'
 import { DatabaseSync } from 'node:sqlite'
 import { randomBytes, randomInt, scrypt, timingSafeEqual, createHash } from 'node:crypto'
 import { promisify } from 'node:util'
@@ -142,15 +143,22 @@ async function body(req: IncomingMessage) {
   } catch {}
   throw new HttpError(400, '请求格式有误')
 }
-const cookie = (v: string, sec: number) =>
-  'shanhe_auth=' +
+const cookieName = (req: IncomingMessage) => (encrypted(req) ? '__Host-shanhe_auth' : 'shanhe_auth')
+const cookie = (req: IncomingMessage, v: string, sec: number) =>
+  cookieName(req) +
+  '=' +
   v +
   '; Path=/; HttpOnly; SameSite=Strict; Max-Age=' +
   sec +
-  (process.env.SECURE_COOKIE === '1' ? '; Secure' : '')
+  (encrypted(req) ? '; Secure' : '')
 function auth(req: IncomingMessage) {
-  const token = req.headers.cookie?.match(/(?:^|;\s*)shanhe_auth=([a-f0-9]{64})(?:;|$)/)?.[1]
-  if (!token) return
+  const prefix = cookieName(req) + '='
+  const token = req.headers.cookie
+    ?.split(';')
+    .map((c) => c.trim())
+    .find((c) => c.startsWith(prefix))
+    ?.slice(prefix.length)
+  if (!token || !/^[a-f0-9]{64}$/.test(token)) return
   const h = hash(token)
   const row = query(
     'SELECT a.id,a.name FROM account a JOIN session s ON s.uid=a.id WHERE hash=? AND expires>?',
@@ -220,7 +228,7 @@ async function api(req: IncomingMessage, res: ServerResponse, path: string, url:
     } else rule(row && timingSafeEqual(derived, Buffer.from(row.verifier, 'hex')), '账号或密码错误')
     const token = randomBytes(32).toString('hex')
     write('INSERT INTO session VALUES(?,?,?)', hash(token), row.id, Date.now() + day * 30)
-    res.setHeader('Set-Cookie', cookie(token, 2592000))
+    res.setHeader('Set-Cookie', cookie(req, token, 2592000))
     return respond(req, res, { id: row.id, name: row.name, rooms: list(row.id) })
   }
   if (!user) throw new HttpError(401, '登录已过期，请重新登录')
@@ -229,7 +237,7 @@ async function api(req: IncomingMessage, res: ServerResponse, path: string, url:
   limit(id, 200, 10000)
   if (path === 'logout') {
     write('DELETE FROM session WHERE hash=?', user.h)
-    res.setHeader('Set-Cookie', cookie('', 0))
+    res.setHeader('Set-Cookie', cookie(req, '', 0))
     return respond(req, res, {})
   }
   if (path === 'create') {
@@ -356,7 +364,7 @@ function serve(req: IncomingMessage, res: ServerResponse, path: string) {
       .on('error', () => res.destroy())
       .pipe(res)
 }
-const server = createServer(async (req, res) => {
+const { server, drain, tls } = gameServer(async (req, res) => {
   headers(res)
   try {
     const url = new URL(req.url || '/', 'http://localhost')
@@ -382,6 +390,7 @@ const port = Number(process.env.PORT || 4180),
   host = process.env.HOST || '127.0.0.1'
 server.listen(port, host, () => {
   const address = server.address()
+  if (tls) console.log('已启用同端口 HTTPS 联机')
   console.log(
     '山河列阵  http://' + host + ':' + (typeof address === 'object' && address ? address.port : port),
   )
@@ -393,4 +402,5 @@ for (const name of ['SIGINT', 'SIGTERM'])
       db.close()
       process.exit(0)
     })
+    drain()
   })

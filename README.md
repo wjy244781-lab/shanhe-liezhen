@@ -2,14 +2,15 @@
 
 汉末群雄题材的中文沙盘策略游戏。开府、招募与编队，从一块沃野打到帝都洛阳。可以在本机单人开局，也可以邀请朋友共用一片大地图。全部充值为模拟操作，不会付款。
 
-[下载最新游戏包](https://github.com/wjy244781-lab/shanhe-liezhen/releases/latest) · [玩法手册](docs/PLAY.md) · [武将与衣装索引](docs/ROSTER.md) · [联机与存档](docs/OPERATIONS.md) · [设计记录](docs/DESIGN.md) · [原画制作](docs/ART.md) · [发行检查](docs/QA.md)
+[下载最新游戏包](https://github.com/wjy244781-lab/shanhe-liezhen/releases/latest) · [安卓安装](docs/ANDROID.md) · [玩法手册](docs/PLAY.md) · [武将与衣装索引](docs/ROSTER.md) · [联机与存档](docs/OPERATIONS.md) · [设计记录](docs/DESIGN.md) · [原画制作](docs/ART.md) · [发行检查](docs/QA.md)
 
 ![山河列阵标题画面](docs/screens/01-title.jpg)
 
 ## 马上开始
 
-从 Releases 下载文件名以 `shanhe-liezhen-v` 开头的游戏 ZIP 并完整解压。GitHub 自动打包的 Source code 需要另行构建。
+从 Releases 下载文件名以 `shanhe-liezhen-v` 开头的游戏文件。安卓设备直接安装 APK。电脑玩家和房主下载 ZIP 并完整解压。GitHub 自动打包的 Source code 需要另行构建。
 
+- **安卓**　Android 8.0 及以上，需较新的系统 WebView。签名 APK 内含单人内容，第一次启动也可断网。点「联机征战」通过 HTTPS 加入同一服务器。网页和安卓之间可用 JSON 文件迁移单人存档，操作见[安卓指南](docs/ANDROID.md)。
 - **单人**　在新版 Chrome 或 Edge 打开 `web/index.html`。点击「单人征战」，或从「征战存档」选择三卷中的一卷并自选起兵州。第一军已经就绪，可点左侧主线箭头选择第一块地，也可以点「军师」或按 H 查看建议。进度保存在浏览器。移动目录或升级前从「设置」导出存档。
 - **联机**　服务器需要 Node.js 22.14 或更新版本。运行包内 `start.cmd`、`./start.sh` 或 `node server.mjs`，访问 [本机游戏](http://127.0.0.1:4180/)，注册后创建或加入战局。用「好友约战」等人到齐再同时开局，或用「随时加入」立即起兵。与其他设备联机见[部署说明](docs/OPERATIONS.md)。
 - **手机与离线网页**　从 HTTPS 站点或开服电脑上的回环地址进入游戏，点击标题页右上角的下载图标。下载完成后，即使服务器关闭，也可在同一浏览器打开原地址单人游玩。支持安装的浏览器可添加到主屏幕。见[离线说明](docs/OPERATIONS.md#安装和离线资源)。
@@ -80,6 +81,12 @@
 
 [手机布阵](docs/screens/71-spar.jpg) · [演武谱](docs/screens/72-challenge.jpg) · [试用未招募武将](docs/screens/73-preview.jpg) · [横屏心愿](docs/screens/74-wish.jpg) · [切磋发令](docs/screens/75-direct.jpg)
 
+| 安卓标题 | 读回网页存档 | 十连招募 |
+| --- | --- | --- |
+| ![安卓启动](docs/screens/76-android.jpg) | ![安卓读档](docs/screens/77-device.jpg) | ![安卓招募](docs/screens/79-apk-ten.jpg) |
+
+[安卓横屏](docs/screens/78-rotate.jpg) · [进入九州](docs/screens/80-upgrade.jpg)
+
 ## 游戏内容
 
 - 54 × 60 的六边形地图，九州、45 座城关和五路电脑势力。单人可选安民、逐鹿或鏖兵。诸侯按库存征兵、经营州郡、派第二军驻防、响应集结，赛季页可查看公开军情。一局最多 11 位真人，支持组建同盟、共享前线、协防、定时集结、停战及分频道聊天。
@@ -112,6 +119,10 @@ npm start
 | `npm run test:offline` | 离线下载、取消与修复、升级回退、断网招募、音轨分段和存档续玩 |
 | `npm run test:api` | 测试常规联机和好友约战的建局、成员变更、就绪、并发下令与重启 |
 | `npm run test:room` | 11 账号满员联机、重试与热备份恢复 |
+| `npm run test:transport` | 同端口 HTTP 与 HTTPS、会话隔离和重连 |
+| `npm run android` | 使用本机 SDK 和项目证书生成签名 APK 与摘要 |
+| `npm run test:apk` | 核对签名与对齐、应用权限和逐个内置文件 |
+| `npm run test:android` | 在专用测试包与模拟器中检查约战、招募和重进 |
 | `npm run backup` | 备份当前联机数据库。校验与恢复见联机说明 |
 | `npm run verify` | 类型检查、单元测试、发行构建、联机与浏览器回归 |
 | `npm run package` | 构建、生成可直接游玩的 ZIP 和 SHA-256 文件 |

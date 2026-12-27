@@ -35,6 +35,8 @@ import { RivalBoard } from './ui/RivalBoard'
 import { River } from './ui/River'
 import { Frontier } from './ui/Frontier'
 import { frontier } from './engine/expansion'
+import { Arrival } from './ui/Arrival'
+import { android } from './android'
 import { client, errorMessage, type Session } from './client'
 import { sound, preferences, type Prefs } from './sound'
 import { Lobby } from './ui/Lobby'
@@ -308,8 +310,31 @@ function App() {
       if (e.key === 'r') open('reports')
       if (e.key === 'h') open('advice')
     }
+    const nativeBack = (event: Event) => {
+      const hasOverlay = Array.from(
+        document.querySelectorAll<HTMLButtonElement>('.drawer > header button'),
+      ).some((el) => el.getClientRects().length)
+      if (event.defaultPrevented || (!session && !hasOverlay && !prompt)) return
+      event.preventDefault()
+      if (prompt || hasOverlay || stack.length) {
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }))
+        return
+      }
+      ask({
+        title: '返回标题',
+        body: session?.code
+          ? '联机战局将继续推进，可从我的战局再次进入。'
+          : '单人进度已保存在本机，可从标题继续征战。',
+        run: quit,
+        ok: '返回标题',
+      })
+    }
     window.addEventListener('keydown', key)
-    return () => window.removeEventListener('keydown', key)
+    if (android) window.addEventListener('shanhe:back', nativeBack)
+    return () => {
+      window.removeEventListener('keydown', key)
+      window.removeEventListener('shanhe:back', nativeBack)
+    }
   })
   function display() {
     if (!session) return <Lobby prefs={settings} set={set} toast={toast} />
@@ -360,6 +385,7 @@ function App() {
                 onViewport={(id, x, y, z) => viewport({ id, x, y, z })}
               />
               <Hud view={view} board={board} />
+              {android && <Arrival key={l.home} home={l.home} />}
             </>
           )}
           {code && (!client.connected || client.reconciling) && (

@@ -1,3 +1,4 @@
+import { invitationLink } from '../android'
 import { useEffect, useRef, useState } from 'react'
 import {
   Check,
@@ -77,10 +78,7 @@ function Invitation() {
   const [copyable, show] = useState('')
   const input = useRef<HTMLInputElement>(null)
   async function copy(link: boolean) {
-    const url = new URL(location.href)
-    url.search = ''
-    url.hash = 'join=' + code
-    const value = link ? url.href : code!
+    const value = link ? invitationLink(code!) : code!
     try {
       await navigator.clipboard.writeText(value)
       show('')

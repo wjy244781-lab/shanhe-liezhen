@@ -1,6 +1,6 @@
 {
   "name": "shanhe-liezhen",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "description": "山河列阵 · 汉末群雄，多人沙盘战略游戏",
   "private": true,
   "type": "module",
@@ -15,14 +15,21 @@
     "check": "tsc --noEmit",
     "test": "node --import tsx --test --experimental-test-isolation=none tests/*.test.ts",
     "test:ui": "node --import tsx tests/browser.mjs",
-    "verify": "npm run check && npm test && npm run build && npm run test:api && npm run test:room && npm run test:offline && npm run test:ui",
+    "verify": "npm run check && npm test && npm run build && npm run test:api && npm run test:room && npm run test:transport && npm run test:offline && npm run test:ui",
     "backup": "node scripts/backup.mjs",
     "test:room": "node tests/room-load.mjs",
     "test:api": "node tests/multiplayer.mjs && node tests/accord-server.mjs",
     "package": "npm run build && node scripts/package.mjs",
     "test:package": "node tests/package.mjs",
     "format": "prettier --write \"src/**/*.{tsx,ts,css}\" \"server/**/*.ts\" \"scripts/*.{mjs,ts}\" \"tests/*.{ts,mjs}\"",
-    "test:offline": "node tests/offline.mjs"
+    "test:offline": "node tests/offline.mjs",
+    "test:transport": "node tests/transport.mjs",
+    "android:key": "node scripts/android-key.mjs",
+    "android": "npm run build && node scripts/android.mjs",
+    "android:qa": "node scripts/android-lab.mjs --prepare && npm run build && node scripts/android.mjs --qa",
+    "test:apk": "node tests/android-artifact.mjs",
+    "test:android": "node tests/android-device.mjs",
+    "android:lab": "node scripts/android-lab.mjs"
   },
   "dependencies": {
     "@fontsource/ma-shan-zheng": "6.0.0",

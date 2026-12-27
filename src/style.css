@@ -1362,3 +1362,47 @@ th {
 .syncIssue b {
   color: var(--sun);
 }
+.enterMap {
+  position: absolute;
+  inset: 0;
+  z-index: 28;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(#071e2b60, #041719b0),
+    url(./art/banner.webp) 50% 50% / cover #122328;
+}
+.enterMap > div {
+  text-align: center;
+  width: min(68vw, 295px);
+  padding: 22px 8px;
+  color: #fff1d0;
+  text-shadow:
+    0 3px 8px #201006,
+    0 0 16px #301707;
+}
+.enterMap b {
+  display: block;
+  margin: 10px auto 22px;
+  font: clamp(52px, 10vh, 86px)/1.2 var(--brush);
+  color: #fff1bd;
+}
+.enterMap span,
+.enterMap small {
+  letter-spacing: 0.24em;
+  font-weight: 700;
+}
+.enterMap div > div {
+  position: relative;
+  height: 3px;
+  background: #110d09a0;
+  margin-bottom: 14px;
+  box-shadow: 0 0 0 1px #f6c27577;
+}
+.enterMap i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #b87530, #ffedb0);
+  box-shadow: 0 0 12px #ffc66bf0;
+  transition: width 0.3s;
+}

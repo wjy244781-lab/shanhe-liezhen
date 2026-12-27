@@ -40,7 +40,11 @@ node server.mjs
 | HOST | 127.0.0.1 | 监听网卡 |
 | PORT | 4180 | HTTP 端口 |
 | GAME_DATA | ./data | 以运行时的当前目录为基准。生产使用固定绝对路径。 |
-| SECURE_COOKIE | 0 | HTTPS 反向代理后设为 1 |
+| SECURE_COOKIE | 0 | 仅通过 HTTPS 反向代理提供游戏时设为 1。游戏直接处理 TLS 时自动区分两种连接。 |
+| GAME_TLS_CERT | 未设 | 服务端证书链的 PEM 路径，须和 GAME_TLS_KEY 同时设置 |
+| GAME_TLS_KEY | 未设 | 服务端私钥的 PEM 路径。只允许服务读取，勿放在网页目录。 |
+
+同端口启用 TLS 时，安卓应用使用 HTTPS 通道，原 HTTP 网页仍可访问。此时不要统一设置 SECURE_COOKIE。HTTPS 使用独立的 Secure 登录 cookie。原 HTTP 连接不会自动加密。Android 包只信任指定游戏 IP 的内置签发证书，普通浏览器仍需域名和受信证书才能安全使用 HTTPS。详情见安卓操作说明。
 
 `GET /api/health` 返回当前版本与运行状态。服务器依赖系统时钟推进赛季，维护时保持时钟一致。玩家重新连接和提交指令时结算积压事件。长时间无人在线时限制电脑补行动次数。每日按北京时间结算。
 

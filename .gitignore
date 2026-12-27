@@ -16,3 +16,15 @@ coverage/
 *.db*
 *.dat
 .DS_Store
+*.keystore
+*.jks
+*.p12
+*.key
+*.pk8
+*.apk
+*.aab
+*.idsig
+*.pass
+local.properties
+.android-sdk/
+android/.gradle/

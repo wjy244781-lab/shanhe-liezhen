@@ -109,6 +109,8 @@ export class Client {
   private fresh = 0
   constructor() {
     window.addEventListener('pagehide', () => this.persist(true))
+    window.addEventListener('shanhe:sleep', () => this.persist(true))
+    window.addEventListener('shanhe:wake', () => void this.refresh())
     window.addEventListener('online', () => {
       if (this.session?.code) void this.refresh()
     })
